@@ -151,7 +151,15 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: ytUrl.trim() }),
       });
-      const data = await res.json();
+      const responseText = await res.text();
+      let data: any;
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        throw new Error(
+          'The YouTube API returned a web page instead of JSON. Open this app using its Render deployment URL so the backend API is available.'
+        );
+      }
       if (!res.ok) {
         throw new Error(data.error || 'Failed to fetch channel.');
       }
