@@ -14,7 +14,7 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: [
           'assets/studio-app-icon.svg',
-
+          'assets/Ai studio/IMG_7fc7d0fc-44d9-4d29-b99f-4c5244cd99a7_93257b71.png',
         ],
         manifest: {
           id: '/',
@@ -28,6 +28,12 @@ export default defineConfig(() => {
           start_url: '/',
           scope: '/',
           icons: [
+            {
+              src: '/assets/Ai%20studio/IMG_7fc7d0fc-44d9-4d29-b99f-4c5244cd99a7_93257b71.png',
+              sizes: '225x225',
+              type: 'image/png',
+              purpose: 'any',
+            },
             {
               src: '/assets/studio-app-icon.svg',
               sizes: 'any',
