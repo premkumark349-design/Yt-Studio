@@ -14,7 +14,7 @@ export const PWAInstallButton: React.FC = () => {
     <div className="bg-[#1f1f1f] rounded-xl p-3.5 border border-white/[0.06] flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         <img
-          src="/pwa-192x192.png"
+          src="/assets/pwa-192x192.png"
           alt="Installed app icon"
           className="w-10 h-10 rounded-xl shrink-0 border border-white/10"
         />
@@ -59,7 +59,7 @@ export const PWAInstallButton: React.FC = () => {
           >
             <div className="flex items-center gap-2.5">
               <img
-                src="/pwa-192x192.png"
+                src="/assets/pwa-192x192.png"
                 alt="App icon"
                 className="w-10 h-10 rounded-xl"
               />
