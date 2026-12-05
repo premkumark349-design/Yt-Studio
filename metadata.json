@@ -1,0 +1,6 @@
+{
+  "name": "Studio Analytics Pro",
+  "description": "Customizable creator analytics dashboard with compact mobile layout, monetized and non-monetized channel modes, live YouTube channel import, and full metric editing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
