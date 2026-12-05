@@ -13,11 +13,8 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [
-          'favicon.png',
-          'apple-touch-icon.png',
-          'assets/pwa-192x192.png',
-          'assets/pwa-512x512.png',
-          'assets/pwa-maskable-512x512.png',
+          'assets/studio-app-icon.svg',
+
         ],
         manifest: {
           id: '/',
@@ -32,22 +29,10 @@ export default defineConfig(() => {
           scope: '/',
           icons: [
             {
-              src: '/assets/pwa-192x192.png',
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: '/assets/pwa-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: '/assets/pwa-maskable-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable',
+              src: '/assets/studio-app-icon.svg',
+              sizes: 'any',
+              type: 'image/svg+xml',
+              purpose: 'any maskable',
             },
           ],
         },
