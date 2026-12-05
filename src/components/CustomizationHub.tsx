@@ -146,12 +146,21 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
     setFetchSuccess('');
 
     try {
-      const res = await fetch('/api/youtube/fetch', {
+      const apiBaseUrl = 'https://studio-analytics-pro.onrender.com';
+      const res = await fetch(`${apiBaseUrl}/api/youtube/fetch`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: ytUrl.trim() }),
       });
-      const data = await res.json();
+      const responseText = await res.text();
+      let data: any;
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        throw new Error(
+          'The YouTube API returned an invalid response. Please try again in a moment.'
+        );
+      }
       if (!res.ok) {
         throw new Error(data.error || 'Failed to fetch channel.');
       }
