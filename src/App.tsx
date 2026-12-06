@@ -140,9 +140,25 @@ export default function App() {
   const [askStudioOpen, setAskStudioOpen] = useState(false);
   const [contentSearchOpen, setContentSearchOpen] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [showMonetizationWelcome, setShowMonetizationWelcome] = useState(false);
 
   const activeChannel =
     channels.find((c) => c.id === activeChannelId) || channels[0];
+
+  useEffect(() => {
+    setShowMonetizationWelcome(
+      activeChannel.mode === 'monetized' && Boolean(activeChannel.monetizationWelcomePending)
+    );
+  }, [activeChannel.id, activeChannel.mode, activeChannel.monetizationWelcomePending]);
+
+  const dismissMonetizationWelcome = () => {
+    setChannels((prev) => prev.map((ch) =>
+      ch.id === activeChannel.id
+        ? { ...ch, monetizationWelcomePending: false }
+        : ch
+    ));
+    setShowMonetizationWelcome(false);
+  };
 
   const selectedVideo = selectedVideoId
     ? activeChannel.videos.find((v) => v.id === selectedVideoId) || null
@@ -584,6 +600,34 @@ export default function App() {
           })}
         </nav>
       </div>
+
+      {showMonetizationWelcome && activeChannel.mode === 'monetized' && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 px-5 py-8">
+          <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-[#171717] p-7 text-center shadow-2xl">
+            <div className="mx-auto mb-5 flex justify-center">
+              <ChannelAvatar
+                src={activeChannel.avatar}
+                name={activeChannel.name}
+                accent={activeChannel.avatarAccent}
+                size="lg"
+              />
+            </div>
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#2ba640]/15 text-[#4ade80]">
+              <span className="text-3xl">✓</span>
+            </div>
+            <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-[#4ade80]">Congratulations!</p>
+            <h2 className="mb-2 text-2xl font-bold text-white">You're a YouTube Partner</h2>
+            <p className="mb-6 text-sm text-[#bdbdbd]">{activeChannel.name} is now in Monetized mode.</p>
+            <button
+              type="button"
+              onClick={dismissMonetizationWelcome}
+              className="w-full rounded-full bg-white px-5 py-3 text-sm font-bold text-[#111] transition-transform active:scale-[0.98]"
+            >
+              Let's Go
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Authentic YT Studio Sheets */}
       {createSheetOpen && (
