@@ -71,6 +71,100 @@ function parseAbbreviatedNumber(raw: string | undefined | null): number {
   }
 }
 
+
+function parseSubscriberCountText(raw: string): number | null {
+  const match = raw.match(/([\d,.]+)\s*(lakh|crore|cr|k|m|b)?\s+subscribers?/i);
+  if (!match) return null;
+  return parseAbbreviatedNumber(match[1] + (match[2] || ''));
+}
+
+function collectAllStrings(value: unknown, collector: string[], depth = 0): void {
+  if (value == null || depth > 18) return;
+  if (typeof value === 'string') {
+    if (value.length > 0 && value.length < 200) collector.push(value);
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectAllStrings(item, collector, depth + 1);
+    return;
+  }
+  if (typeof value === 'object') {
+    for (const child of Object.values(value as Record<string, unknown>)) {
+      collectAllStrings(child, collector, depth + 1);
+    }
+  }
+}
+
+function extractLikeCountFromButton(button: unknown): number | null {
+  const labels: string[] = [];
+  const titles: string[] = [];
+
+  const visit = (value: unknown, depth = 0): void => {
+    if (value == null || depth > 14) return;
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item, depth + 1);
+      return;
+    }
+    if (typeof value !== 'object') return;
+
+    for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+      if (typeof child === 'string') {
+        if (/^(accessibilityText|label)$/i.test(key)) labels.push(child);
+        if (/^(title|simpleText|text|content)$/i.test(key)) titles.push(child);
+      } else {
+        visit(child, depth + 1);
+      }
+    }
+  };
+  visit(button);
+
+  for (const label of labels) {
+    const exact = label.match(/(?:like this video )?along with\s+([\d,]+)\s+other/i);
+    if (exact) return Number.parseInt(exact[1].replace(/,/g, ''), 10);
+    const factoid = label.match(/([\d.,]+\s*[KMBkmb]?)\s+likes?/i);
+    if (factoid) return parseAbbreviatedNumber(factoid[1]);
+  }
+
+  for (const title of titles) {
+    const clean = title.trim();
+    if (/^[\d.,]+\s*[KMBkmb]?$/.test(clean)) {
+      return parseAbbreviatedNumber(clean);
+    }
+  }
+  return null;
+}
+
+function extractVideoLikeCount(ytData: unknown): number | null {
+  const buttons: unknown[] = [];
+  const visit = (value: unknown, depth = 0): void => {
+    if (value == null || depth > 24) return;
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item, depth + 1);
+      return;
+    }
+    if (typeof value !== 'object') return;
+
+    const record = value as Record<string, unknown>;
+    if (record.segmentedLikeDislikeButtonViewModel) {
+      buttons.push(record.segmentedLikeDislikeButtonViewModel);
+    }
+    if (record.segmentedLikeDislikeButtonRenderer) {
+      buttons.push(record.segmentedLikeDislikeButtonRenderer);
+    }
+    if (record.toggleButtonRenderer) {
+      buttons.push(record.toggleButtonRenderer);
+    }
+    for (const child of Object.values(record)) visit(child, depth + 1);
+  };
+  visit(ytData);
+
+  for (const button of buttons) {
+    const count = extractLikeCountFromButton(button);
+    if (count !== null && Number.isFinite(count)) return count;
+  }
+  return null;
+}
+
 function extractBalancedJson(html: string, marker: string): unknown | null {
   const idx = html.indexOf(marker);
   if (idx === -1) return null;
@@ -275,7 +369,7 @@ async function safeFetchText(url: string, timeoutMs = 9000): Promise<string> {
 }
 
 interface ParsedVideoStats {
-  likes: number;
+  likes: number | null;
   comments: number;
   views?: number;
   isShort?: boolean;
@@ -285,7 +379,7 @@ interface ParsedVideoStats {
 async function fetchVideoEngagement(videoId: string): Promise<ParsedVideoStats> {
   try {
     const html = await safeFetchText(`https://www.youtube.com/watch?v=${videoId}`, 5000);
-    let likes = 0;
+    let likes: number | null = null;
     let comments = 0;
     let views: number | undefined;
     let duration: string | undefined;
@@ -304,21 +398,20 @@ async function fetchVideoEngagement(videoId: string): Promise<ParsedVideoStats> 
       duration = `${m}:${s.toString().padStart(2, '0')}`;
     }
 
-    // Modern YouTube likes format: "accessibilityText":"like this video along with 1,234 other people"
-    const likeAccMatch = html.match(/like this video along with ([\d,]+) other/i);
-    if (likeAccMatch) {
-      likes = parseInt(likeAccMatch[1].replace(/,/g, ''), 10) || 0;
-    } else {
-      const likeFactoid = html.match(/"label"\s*:\s*"([\d.,]+[KMBkmb]?)\s+likes?"/i);
-      if (likeFactoid) {
-        likes = parseAbbreviatedNumber(likeFactoid[1]);
+    // Parse YouTube's current segmented button model, then use HTML fallbacks.
+    const ytInitialData = extractBalancedJson(html, 'var ytInitialData =');
+    likes = extractVideoLikeCount(ytInitialData);
+    if (likes === null) {
+      const likeAccMatch = html.match(/(?:like this video )?along with ([\d,]+) other/i);
+      if (likeAccMatch) {
+        likes = Number.parseInt(likeAccMatch[1].replace(/,/g, ''), 10);
       } else {
+        const likeFactoid = html.match(/"label"\s*:\s*"([\d.,]+[KMBkmb]?)\s+likes?"/i);
         const defaultTextMatch = html.match(
-          /"likeButtonViewModel"[\s\S]{0,600}?"title"\s*:\s*"([\d.,]+[KMBkmb]?)"/
+          /"buttonViewModel"\s*:\s*\{[\s\S]{0,900}?"title"\s*:\s*"([\d.,]+\s*[KMBkmb]?)"/
         );
-        if (defaultTextMatch) {
-          likes = parseAbbreviatedNumber(defaultTextMatch[1]);
-        }
+        const fallbackText = likeFactoid?.[1] || defaultTextMatch?.[1];
+        if (fallbackText) likes = parseAbbreviatedNumber(fallbackText);
       }
     }
 
@@ -337,7 +430,7 @@ async function fetchVideoEngagement(videoId: string): Promise<ParsedVideoStats> 
 
     return { likes, comments, views, isShort, duration };
   } catch {
-    return { likes: 0, comments: 0 };
+    return { likes: null, comments: 0 };
   }
 }
 
@@ -346,7 +439,7 @@ interface RawVideoItem {
   title: string;
   thumbnail: string;
   views: number;
-  likes: number;
+  likes: number | null;
   comments: number;
   publishedAt: string;
   publishedLabel: string;
@@ -413,7 +506,7 @@ async function fetchYouTubeChannelData(rawUrl: string) {
   let handle = '';
   let avatar = '';
   let description = '';
-  let subscribers = 0;
+  let subscribers: number | null = null;
   let totalVideos = 0;
 
   if (ytData) {
@@ -452,8 +545,9 @@ async function fetchYouTubeChannelData(rawUrl: string) {
       for (const s of metaStrings) {
         const trimmedS = s.trim();
         if (!handle && /^@[a-zA-Z0-9._-]+$/.test(trimmedS)) handle = trimmedS;
-        if (!subscribers && /^[\d.,]+\s*[KMBkmb]?\s+subscribers?$/i.test(trimmedS)) {
-          subscribers = parseAbbreviatedNumber(trimmedS);
+        if (subscribers === null) {
+          const parsedSubscribers = parseSubscriberCountText(trimmedS);
+          if (parsedSubscribers !== null) subscribers = parsedSubscribers;
         }
         if (!totalVideos && /^[\d.,]+\s*[KMBkmb]?\s+videos?$/i.test(trimmedS)) {
           totalVideos = parseAbbreviatedNumber(trimmedS);
@@ -468,8 +562,8 @@ async function fetchYouTubeChannelData(rawUrl: string) {
       if (!handle && c4.channelHandleText?.runs?.[0]?.text) {
         handle = c4.channelHandleText.runs[0].text;
       }
-      if (!subscribers && c4.subscriberCountText?.simpleText) {
-        subscribers = parseAbbreviatedNumber(c4.subscriberCountText.simpleText);
+      if (subscribers === null && c4.subscriberCountText?.simpleText) {
+        subscribers = parseSubscriberCountText(c4.subscriberCountText.simpleText);
       }
       if (!totalVideos && c4.videosCountText?.runs?.[0]?.text) {
         totalVideos = parseAbbreviatedNumber(c4.videosCountText.runs[0].text);
@@ -486,9 +580,20 @@ async function fetchYouTubeChannelData(rawUrl: string) {
     const ogImg = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i);
     if (ogImg && isAllowedImageUrl(ogImg[1])) avatar = ogImg[1];
   }
-  if (!subscribers) {
-    const subFallback = html.match(/"([\d.,]+[KMBkmb]?)\s+subscribers?"/i);
-    if (subFallback) subscribers = parseAbbreviatedNumber(subFallback[1]);
+  if (subscribers === null && ytData) {
+    const channelStrings: string[] = [];
+    collectAllStrings(ytData, channelStrings);
+    for (const value of channelStrings) {
+      const parsedSubscribers = parseSubscriberCountText(value);
+      if (parsedSubscribers !== null) {
+        subscribers = parsedSubscribers;
+        break;
+      }
+    }
+  }
+  if (subscribers === null) {
+    const subFallback = html.match(/([\d.,]+\s*(?:lakh|crore|cr|k|m|b)?\s+subscribers?)/i);
+    if (subFallback) subscribers = parseSubscriberCountText(subFallback[1]);
   }
   if (!totalVideos) {
     const vidFallback = html.match(/"([\d.,]+[KMBkmb]?)\s+videos?"/i);
@@ -531,7 +636,7 @@ async function fetchYouTubeChannelData(rawUrl: string) {
               ? thumbUrl
               : `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`,
             views: parseInt(viewsStr, 10) || 0,
-            likes: 0,
+            likes: null,
             comments: 0,
             publishedAt,
             publishedLabel: parseRelativeAge(publishedAt),
@@ -547,7 +652,7 @@ async function fetchYouTubeChannelData(rawUrl: string) {
 
   // Enrich top 6 videos with real likes & comment counts in parallel
   if (videos.length > 0) {
-    const enrichCount = Math.min(6, videos.length);
+    const enrichCount = videos.length;
     const enriched = await Promise.allSettled(
       videos.slice(0, enrichCount).map((v) => fetchVideoEngagement(v.id))
     );
@@ -566,7 +671,7 @@ async function fetchYouTubeChannelData(rawUrl: string) {
   }
 
   const totalRecentViews = videos.reduce((sum, v) => sum + v.views, 0);
-  const totalRecentLikes = videos.reduce((sum, v) => sum + v.likes, 0);
+  const totalRecentLikes = videos.reduce((sum, v) => sum + (v.likes ?? 0), 0);
   const totalRecentComments = videos.reduce((sum, v) => sum + v.comments, 0);
   const estimatedWatchHours = Math.max(
     1,
