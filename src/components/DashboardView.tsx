@@ -10,6 +10,7 @@ import {
   ArrowUpCircle,
   Heart,
   CircleDollarSign,
+  ArrowUp,
 } from 'lucide-react';
 import {
   ChannelProfile,
@@ -139,7 +140,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     isCompact ? 'text-[21px]' : 'text-[24px]'
                   }`}
                 >
-                  {m.value}
+                  <span className="inline-flex items-center gap-1.5">
+                    {m.value}
+                    <span
+                      aria-label="Up"
+                      className="inline-flex items-center justify-center w-[15px] h-[15px] rounded-full bg-[#2ba640] text-white shrink-0"
+                    >
+                      <ArrowUp className="w-[10px] h-[10px]" strokeWidth={3} />
+                    </span>
+                  </span>
                 </div>
               </button>
             ))}
