@@ -38,6 +38,7 @@ import {
 const STORAGE_CHANNELS_KEY = 'studio_pro_channels_v1';
 const STORAGE_ACTIVE_ID_KEY = 'studio_pro_active_channel_v1';
 const STORAGE_LAYOUT_KEY = 'studio_pro_layout_v1';
+const STORAGE_THEME_KEY = 'studio_pro_theme_v1';
 
 function loadSavedChannels(): ChannelProfile[] {
   try {
@@ -99,6 +100,36 @@ export default function App() {
     }
   });
   const [layout, setLayout] = useState<LayoutConfig>(loadSavedLayout);
+
+  const [theme, setTheme] = useState<'system' | 'light' | 'dark'>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_THEME_KEY);
+      return saved === 'light' || saved === 'dark' ? saved : 'system';
+    } catch {
+      return 'system';
+    }
+  });
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = () => {
+      const resolved = theme === 'system' ? (media.matches ? 'dark' : 'light') : theme;
+      document.documentElement.dataset.theme = resolved;
+      document.documentElement.style.colorScheme = resolved;
+    };
+    applyTheme();
+    if (theme !== 'system') return;
+    media.addEventListener('change', applyTheme);
+    return () => media.removeEventListener('change', applyTheme);
+  }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_THEME_KEY, theme);
+    } catch {
+      // Keep the current session theme if storage is unavailable.
+    }
+  }, [theme]);
 
   const [activeTab, setActiveTab] = useState<StudioTab>('dashboard');
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
@@ -574,6 +605,8 @@ export default function App() {
         channels={channels}
         activeChannel={activeChannel}
         layout={layout}
+        theme={theme}
+        onThemeChange={setTheme}
         onClose={() => setCustomizeOpen(false)}
         onSelectChannel={handleSelectChannel}
         onAddChannel={handleAddChannel}
