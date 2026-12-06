@@ -17,6 +17,9 @@ import {
   LayoutGrid,
   AlertCircle,
   CheckCircle2,
+  Sun,
+  Moon,
+  Monitor,
 } from 'lucide-react';
 import {
   AnalyticsWidgetId,
@@ -49,6 +52,8 @@ interface CustomizationHubProps {
   channels: ChannelProfile[];
   activeChannel: ChannelProfile;
   layout: LayoutConfig;
+  theme: 'system' | 'light' | 'dark';
+  onThemeChange: (theme: 'system' | 'light' | 'dark') => void;
   onClose: () => void;
   onSelectChannel: (id: string) => void;
   onAddChannel: (channel: ChannelProfile) => void;
@@ -86,6 +91,8 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
   channels,
   activeChannel,
   layout,
+  theme,
+  onThemeChange,
   onClose,
   onSelectChannel,
   onAddChannel,
@@ -2377,6 +2384,34 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
           {/* TAB 5: LAYOUT & DASHBOARD CUSTOMIZATION */}
           {activeTab === 'layout' && (
             <>
+              <div className="bg-[#1f1f1f] rounded-xl p-3.5 border border-white/[0.06] space-y-3">
+                <div>
+                  <div className="text-[12.5px] font-bold text-white">App theme</div>
+                  <p className="text-[11px] text-[#aaaaaa] mt-1">Choose the look for the whole app</p>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {([
+                    { id: 'system', label: 'System', Icon: Monitor, note: 'Phone setting' },
+                    { id: 'light', label: 'Light', Icon: Sun, note: 'White theme' },
+                    { id: 'dark', label: 'Dark', Icon: Moon, note: 'Dark theme' },
+                  ] as const).map(({ id, label, Icon, note }) => {
+                    const selected = theme === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => onThemeChange(id)}
+                        className={`rounded-xl border p-3 text-left transition-colors ${selected ? 'border-[#3ea6ff] bg-[#3ea6ff]/10' : 'border-white/10 bg-[#151515] hover:bg-[#242424]'}`}
+                      >
+                        <Icon className={`w-5 h-5 mb-2 ${selected ? 'text-[#3ea6ff]' : 'text-[#aaaaaa]'}`} />
+                        <div className="text-[12px] font-semibold text-white">{label}</div>
+                        <div className="text-[10px] text-[#aaaaaa] mt-0.5">{note}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               <PWAInstallButton />
 
               {/* Density, Number Format, Chart Style */}
