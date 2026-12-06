@@ -606,23 +606,23 @@ export default function App() {
       </div>
 
       {showMonetizationWelcome && activeChannel.mode === 'monetized' && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 px-4 py-6">
-          <div className="relative w-full max-w-sm overflow-hidden rounded-[30px] bg-gradient-to-b from-[#1728ed] via-[#2510c9] to-[#10106f] px-6 pb-7 pt-6 text-center shadow-2xl">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 px-3 py-4 sm:px-5 sm:py-6">
+          <div className="relative flex min-h-[74vh] max-h-[92vh] w-full max-w-[620px] flex-col justify-between overflow-y-auto rounded-[34px] bg-gradient-to-b from-[#1728ed] via-[#2510c9] to-[#10106f] px-6 pb-7 pt-7 text-center shadow-2xl sm:px-10 sm:pb-9 sm:pt-8">
             <div className="absolute left-5 top-24 text-2xl text-white/80">⌁</div>
             <div className="absolute right-8 top-28 rotate-12 text-2xl text-pink-300">▪</div>
             <div className="absolute left-12 top-[56%] -rotate-12 text-2xl text-pink-300">▪</div>
             <div className="absolute right-7 top-[57%] text-2xl text-white/80">◂</div>
-            <div className="relative z-10 mb-7 flex items-center justify-center gap-2 text-white">
-              <span className="flex h-6 w-8 items-center justify-center rounded-md bg-[#ff0033]">
-                <svg viewBox="0 0 16 16" className="ml-0.5 h-4 w-4 fill-white" aria-hidden="true">
+            <div className="relative z-10 mb-5 flex items-center justify-center gap-3 text-white sm:mb-6">
+              <span className="flex h-8 w-10 items-center justify-center rounded-md bg-[#ff0033] sm:h-10 sm:w-12">
+                <svg viewBox="0 0 16 16" className="ml-0.5 h-5 w-5 fill-white sm:h-6 sm:w-6" aria-hidden="true">
                   <polygon points="4,2.5 13.5,8 4,13.5" />
                 </svg>
               </span>
-              <span className="text-lg font-bold tracking-tight">YouTube Studio</span>
+              <span className="text-xl font-bold tracking-tight sm:text-2xl">YouTube Studio</span>
             </div>
 
-            <div className="relative z-10 mx-auto mb-8 flex h-52 w-52 items-center justify-center rounded-full border-[7px] border-[#ffd400] bg-[#132bdc] shadow-[0_0_0_7px_rgba(255,212,0,0.18)]">
-              <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-full border-[5px] border-[#ffd400] bg-[#2464e8]">
+            <div className="relative z-10 mx-auto my-3 flex h-[min(58vw,25rem)] w-[min(58vw,25rem)] max-h-[34vh] max-w-[34vh] shrink-0 items-center justify-center rounded-full border-[7px] border-[#ffd400] bg-[#132bdc] shadow-[0_0_0_7px_rgba(255,212,0,0.18)] sm:my-5 sm:max-h-[38vh] sm:max-w-[38vh]">
+              <div className="flex h-[78%] w-[78%] items-center justify-center overflow-hidden rounded-full border-[5px] border-[#ffd400] bg-[#2464e8]">
                 <ChannelAvatar
                   src={activeChannel.avatar}
                   name={activeChannel.name}
@@ -630,33 +630,33 @@ export default function App() {
                   size="lg"
                 />
               </div>
-              <div className="absolute -bottom-1 left-1/2 flex h-12 w-16 -translate-x-1/2 items-center justify-center rounded-xl bg-[#ff0033] shadow-lg">
+              <div className="absolute -bottom-1 left-1/2 flex h-14 w-20 -translate-x-1/2 items-center justify-center rounded-xl bg-[#ff0033] shadow-lg sm:h-16 sm:w-24">
                 <svg viewBox="0 0 16 16" className="ml-1 h-7 w-7 fill-white" aria-hidden="true">
                   <polygon points="4,2.5 13.5,8 4,13.5" />
                 </svg>
               </div>
             </div>
 
-            <div className="relative z-10 mb-5 text-white">
-              <div className="mb-2 text-[25px] font-extrabold leading-tight">Congrats, you're a</div>
-              <div className="text-[25px] font-extrabold leading-tight">YouTube Partner!</div>
-              <p className="mx-auto mt-3 max-w-[270px] text-[13px] leading-relaxed text-white/85">
+            <div className="relative z-10 my-3 text-white sm:my-5">
+              <div className="mb-2 text-[clamp(1.7rem,5.5vw,2.8rem)] font-extrabold leading-tight">Congrats, you're a</div>
+              <div className="text-[clamp(1.7rem,5.5vw,2.8rem)] font-extrabold leading-tight">YouTube Partner!</div>
+              <p className="mx-auto mt-4 max-w-[440px] text-base leading-relaxed text-white/85 sm:text-lg">
                 {activeChannel.name}, your passion can now pay off. Get started by setting up your channel.
               </p>
             </div>
 
-            <div className="relative z-10 space-y-2">
+            <div className="relative z-10 mt-3 space-y-3 sm:mt-5">
               <button
                 type="button"
                 onClick={dismissMonetizationWelcome}
-                className="w-full rounded-full bg-[#f4eaff] px-5 py-3.5 text-[14px] font-bold text-[#24205d] shadow-md transition-transform active:scale-[0.98]"
+                className="w-full rounded-full bg-[#f4eaff] px-5 py-5 text-lg font-bold text-[#24205d] shadow-md transition-transform active:scale-[0.98] sm:py-6 sm:text-xl"
               >
                 Let's Go
               </button>
               <button
                 type="button"
                 onClick={dismissMonetizationWelcome}
-                className="w-full rounded-full px-5 py-2 text-[13px] font-semibold text-white/90 transition-colors hover:bg-white/10"
+                className="w-full rounded-full px-5 py-3 text-base font-semibold text-white/90 transition-colors hover:bg-white/10 sm:py-4 sm:text-lg"
               >
                 Not now
               </button>
