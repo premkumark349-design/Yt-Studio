@@ -219,7 +219,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         </span>
                         <span className="flex items-center gap-1.5">
                           <ThumbsUp className="w-[15px] h-[15px] text-[#aaaaaa]" />
-                          {formatStudioNumber(video.likes, layout.numberSystem)}
+                          {video.likesUnavailable
+                            ? '–'
+                            : formatStudioNumber(video.likes, layout.numberSystem)}
                         </span>
                         <span className="flex items-center gap-1.5">
                           <MessageSquare className="w-[15px] h-[15px] text-[#aaaaaa]" />
@@ -279,12 +281,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <div className="flex items-center justify-between text-[#d4d4d4]">
                           <span>Likes</span>
                           <span className="font-medium text-[#f1f1f1] tabular-nums">
-                            {video.likes > 0
-                              ? formatStudioNumber(
+                            {video.likesUnavailable || video.likes <= 0
+                              ? '–'
+                              : formatStudioNumber(
                                   video.likes,
                                   layout.numberSystem
-                                )
-                              : '–'}
+                                )}
                           </span>
                         </div>
                       </div>
@@ -381,7 +383,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {channel.name}
           </h1>
           <div className="text-[26px] font-bold text-[#ffffff] leading-tight tabular-nums tracking-tight">
-            {formatExactSubscribers(channel.subscribers, layout.numberSystem)}
+            {channel.subscribersUnavailable
+              ? '—'
+              : formatExactSubscribers(channel.subscribers, layout.numberSystem)}
           </div>
           <div className="text-[12px] text-[#aaaaaa] mt-0.5">
             Total subscribers
