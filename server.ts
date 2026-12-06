@@ -434,6 +434,63 @@ async function fetchVideoEngagement(videoId: string): Promise<ParsedVideoStats> 
   }
 }
 
+async function fetchYouTubeApiJson(endpoint: string, params: Record<string, string>): Promise<any | null> {
+  const apiKey = process.env.YOUTUBE_API_KEY;
+  if (!apiKey) return null;
+  const url = new URL(`https://www.googleapis.com/youtube/v3/${endpoint}`);
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+  url.searchParams.set('key', apiKey);
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) {
+      // Do not log the URL: it contains the private API key.
+      console.error(`YouTube Data API request failed: ${response.status}`);
+      return null;
+    }
+    return await response.json();
+  } catch {
+    console.error('YouTube Data API request failed.');
+    return null;
+  }
+}
+
+async function fetchOfficialChannelStats(channelId: string): Promise<number | null> {
+  if (!process.env.YOUTUBE_API_KEY || !channelId) return null;
+  const data = await fetchYouTubeApiJson('channels', {
+    part: 'statistics',
+    id: channelId,
+  });
+  const item = data?.items?.[0];
+  if (!item || item.statistics?.hiddenSubscriberCount === true) return null;
+  const count = Number(item.statistics?.subscriberCount);
+  return Number.isFinite(count) && count >= 0 ? count : null;
+}
+
+async function fetchOfficialVideoStats(videoIds: string[]): Promise<Map<string, { likes: number | null; comments: number; views: number }>> {
+  const results = new Map<string, { likes: number | null; comments: number; views: number }>();
+  if (!process.env.YOUTUBE_API_KEY || videoIds.length === 0) return results;
+  // YouTube Data API accepts up to 50 video IDs per request.
+  for (let i = 0; i < videoIds.length; i += 50) {
+    const ids = videoIds.slice(i, i + 50);
+    const data = await fetchYouTubeApiJson('videos', {
+      part: 'statistics',
+      id: ids.join(','),
+    });
+    for (const item of data?.items || []) {
+      const stats = item.statistics || {};
+      const parsedLikes = stats.likeCount == null ? null : Number(stats.likeCount);
+      const parsedComments = stats.commentCount == null ? 0 : Number(stats.commentCount);
+      const parsedViews = stats.viewCount == null ? 0 : Number(stats.viewCount);
+      results.set(item.id, {
+        likes: Number.isFinite(parsedLikes) ? parsedLikes : null,
+        comments: Number.isFinite(parsedComments) ? parsedComments : 0,
+        views: Number.isFinite(parsedViews) ? parsedViews : 0,
+      });
+    }
+  }
+  return results;
+}
+
 interface RawVideoItem {
   id: string;
   title: string;
@@ -608,6 +665,12 @@ async function fetchYouTubeChannelData(rawUrl: string) {
     handle = '@' + name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20);
   }
 
+  // Prefer official YouTube Data API statistics when a server-side key is configured.
+  if (channelId && process.env.YOUTUBE_API_KEY) {
+    const officialSubscribers = await fetchOfficialChannelStats(channelId);
+    if (officialSubscribers !== null) subscribers = officialSubscribers;
+  }
+
   // Fetch recent videos via YouTube RSS Feed (fast, reliable, includes exact view counts!)
   const videos: RawVideoItem[] = [];
   if (channelId) {
@@ -650,22 +713,35 @@ async function fetchYouTubeChannelData(rawUrl: string) {
     }
   }
 
-  // Enrich top 6 videos with real likes & comment counts in parallel
+  // Use official YouTube Data API statistics when configured; retain HTML parsing as fallback.
+  if (videos.length > 0 && process.env.YOUTUBE_API_KEY) {
+    const officialStats = await fetchOfficialVideoStats(videos.map((video) => video.id));
+    for (const video of videos) {
+      const stats = officialStats.get(video.id);
+      if (stats) {
+        video.likes = stats.likes;
+        video.comments = stats.comments;
+        if (stats.views > 0) video.views = stats.views;
+      }
+    }
+  }
+
+  // Enrich only videos that still lack official likes, using the existing HTML fallback.
+
   if (videos.length > 0) {
-    const enrichCount = videos.length;
+    const missingLikeVideos = videos.filter((video) => video.likes === null);
     const enriched = await Promise.allSettled(
-      videos.slice(0, enrichCount).map((v) => fetchVideoEngagement(v.id))
+      missingLikeVideos.map((v) => fetchVideoEngagement(v.id))
     );
     enriched.forEach((result, i) => {
       if (result.status === 'fulfilled') {
         const stats = result.value;
-        videos[i].likes = stats.likes;
-        videos[i].comments = stats.comments;
-        if (typeof stats.views === 'number' && stats.views > videos[i].views) {
-          videos[i].views = stats.views;
-        }
-        if (stats.isShort !== undefined) videos[i].isShort = stats.isShort;
-        if (stats.duration) videos[i].duration = stats.duration;
+        const video = missingLikeVideos[i];
+        video.likes = stats.likes;
+        video.comments = stats.comments;
+        if (typeof stats.views === 'number' && stats.views > video.views) video.views = stats.views;
+        if (stats.isShort !== undefined) video.isShort = stats.isShort;
+        if (stats.duration) video.duration = stats.duration;
       }
     });
   }
