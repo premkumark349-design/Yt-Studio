@@ -158,6 +158,8 @@ export interface ChannelProfile {
   subscribersUnavailable?: boolean;
   totalVideos: number;
   mode: ChannelMode;
+  /** Set only when the user explicitly switches this channel to Monetized. */
+  monetizationWelcomePending?: boolean;
   analytics: AnalyticsData;
   earnings: EarningsData;
   eligibility: EligibilityData;
