@@ -3,7 +3,7 @@ import {
   LayoutGrid,
   PlaySquare,
   BarChart2,
-  Users,
+  MessageSquare,
   CircleDollarSign,
   PlusCircle,
   Bell,
@@ -82,7 +82,7 @@ const NAV_ITEMS: {
   { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
   { id: 'content', label: 'Content', icon: PlaySquare },
   { id: 'analytics', label: 'Analytics', icon: BarChart2 },
-  { id: 'community', label: 'Community', icon: Users },
+  { id: 'community', label: 'Community', icon: MessageSquare },
   { id: 'earn', label: 'Earn', icon: CircleDollarSign },
 ];
 
