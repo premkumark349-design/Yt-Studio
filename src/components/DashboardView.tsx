@@ -378,7 +378,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   };
 
   return (
-    <div className={`${sectionGap} pb-4`}>
+    <div data-theme-surface="dashboard" className={`${sectionGap} pb-4`}>
       {/* Channel Header */}
       <div className="flex items-center gap-3.5 pt-1">
         <ChannelAvatar
