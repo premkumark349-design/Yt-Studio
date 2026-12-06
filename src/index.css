@@ -34,3 +34,58 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+
+/* Light theme: remap the app's existing dark utility classes without changing layout. */
+html[data-theme="light"] body {
+  background-color: #f5f6f8;
+  color: #202124;
+}
+html[data-theme="light"] [class*="bg-[#0f0f0f]"],
+html[data-theme="light"] [class*="bg-[#070707]"] {
+  background-color: #f5f6f8 !important;
+}
+html[data-theme="light"] [class*="bg-[#161616]"],
+html[data-theme="light"] [class*="bg-[#151515]"],
+html[data-theme="light"] [class*="bg-[#121212]"],
+html[data-theme="light"] [class*="bg-[#1f1f1f]"],
+html[data-theme="light"] [class*="bg-[#242424]"],
+html[data-theme="light"] [class*="bg-[#272727]"],
+html[data-theme="light"] [class*="bg-[#2a2a2a]"],
+html[data-theme="light"] [class*="bg-[#2b2b2b]"] {
+  background-color: #ffffff !important;
+}
+html[data-theme="light"] [class*="bg-white/"] {
+  background-color: rgb(0 0 0 / 0.045) !important;
+}
+html[data-theme="light"] [class*="text-white"],
+html[data-theme="light"] [class*="text-[#f1f1f1]"],
+html[data-theme="light"] [class*="text-[#e5e5e5]"],
+html[data-theme="light"] [class*="text-[#cccccc]"] {
+  color: #202124 !important;
+}
+html[data-theme="light"] [class*="text-[#aaaaaa]"],
+html[data-theme="light"] [class*="text-[#888888]"],
+html[data-theme="light"] [class*="text-[#666666]"] {
+  color: #62666d !important;
+}
+html[data-theme="light"] [class*="border-white/"] {
+  border-color: rgb(32 33 36 / 0.12) !important;
+}
+html[data-theme="light"] input,
+html[data-theme="light"] textarea,
+html[data-theme="light"] select {
+  color: #202124;
+}
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder {
+  color: #777b82;
+}
+html[data-theme="light"] header,
+html[data-theme="light"] aside,
+html[data-theme="light"] nav {
+  color: #202124;
+}
+html[data-theme="light"] .shadow-2xl {
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.14);
+}
