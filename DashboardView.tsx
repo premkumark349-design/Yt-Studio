@@ -8,6 +8,7 @@ import {
   ChevronRight,
   ArrowDownCircle,
   ArrowUpCircle,
+  ArrowUp,
   Heart,
   CircleDollarSign,
 } from 'lucide-react';
@@ -139,7 +140,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     isCompact ? 'text-[21px]' : 'text-[24px]'
                   }`}
                 >
-                  {m.value}
+                  <span className="inline-flex items-center gap-1.5">
+                    {m.value}
+                    <span
+                      aria-label="Up"
+                      className="inline-flex items-center justify-center w-[15px] h-[15px] rounded-full bg-[#2ba640] text-white shrink-0"
+                    >
+                      <ArrowUp className="w-[10px] h-[10px]" strokeWidth={3} />
+                    </span>
+                  </span>
                 </div>
               </button>
             ))}
@@ -222,7 +231,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           {formatStudioNumber(video.likes, layout.numberSystem)}
                         </span>
                         <span className="flex items-center gap-1.5">
-                          <MessageSquare className="w-[15px] h-[15px] text-[#aaaaaa]" />
+                          <MessageSquare className="w-[17px] h-[17px] text-[#aaaaaa]" strokeWidth={2.1} />
                           {formatStudioNumber(
                             video.comments,
                             layout.numberSystem
