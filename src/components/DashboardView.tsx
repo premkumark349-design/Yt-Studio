@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   BarChart2,
   ThumbsUp,
-  MessageSquare,
+  MessageSquareText,
   ChevronUp,
   ChevronDown,
   ChevronRight,
@@ -233,7 +233,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             : formatStudioNumber(video.likes, layout.numberSystem)}
                         </span>
                         <span className="flex items-center gap-1.5">
-                          <MessageSquare className="w-[15px] h-[15px] text-[#aaaaaa]" />
+                          <MessageSquareText className="w-[15px] h-[15px] text-[#aaaaaa]" />
                           {formatStudioNumber(
                             video.comments,
                             layout.numberSystem
