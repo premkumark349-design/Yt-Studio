@@ -350,10 +350,10 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
             <div className="flex items-center justify-between text-[#e5e5e5]">
               <span>Likes</span>
               <span className="flex items-center gap-2 font-medium text-[#f1f1f1] tabular-nums">
-                {video.likes > 0
-                  ? formatStudioNumber(video.likes, layout.numberSystem)
-                  : '–'}
-                {video.likes > 0 && (
+                {video.likesUnavailable || video.likes <= 0
+                  ? '–'
+                  : formatStudioNumber(video.likes, layout.numberSystem)}
+                {!video.likesUnavailable && video.likes > 0 && (
                   <span className="w-[18px] h-[18px] rounded-full bg-[#2ba640] flex items-center justify-center">
                     <ArrowUp className="w-3 h-3 text-[#0f0f0f] stroke-[3]" />
                   </span>
@@ -773,7 +773,9 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
                 <ThumbsUp className="w-3.5 h-3.5" /> Likes
               </div>
               <div className="text-[22px] font-bold text-white tabular-nums mt-1.5">
-                {formatStudioNumber(video.likes, layout.numberSystem)}
+                {video.likesUnavailable
+                  ? '–'
+                  : formatStudioNumber(video.likes, layout.numberSystem)}
               </div>
             </div>
             <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
