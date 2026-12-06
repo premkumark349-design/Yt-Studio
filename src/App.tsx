@@ -145,11 +145,15 @@ export default function App() {
   const activeChannel =
     channels.find((c) => c.id === activeChannelId) || channels[0];
 
+  // Check the pending welcome only once when the app starts.
+  // Turning monetization on during this session queues it for the next app opening.
   useEffect(() => {
     setShowMonetizationWelcome(
       activeChannel.mode === 'monetized' && Boolean(activeChannel.monetizationWelcomePending)
     );
-  }, [activeChannel.id, activeChannel.mode, activeChannel.monetizationWelcomePending]);
+    // Intentionally run only on initial app load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const dismissMonetizationWelcome = () => {
     setChannels((prev) => prev.map((ch) =>
@@ -602,29 +606,61 @@ export default function App() {
       </div>
 
       {showMonetizationWelcome && activeChannel.mode === 'monetized' && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 px-5 py-8">
-          <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-[#171717] p-7 text-center shadow-2xl">
-            <div className="mx-auto mb-5 flex justify-center">
-              <ChannelAvatar
-                src={activeChannel.avatar}
-                name={activeChannel.name}
-                accent={activeChannel.avatarAccent}
-                size="lg"
-              />
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 px-4 py-6">
+          <div className="relative w-full max-w-sm overflow-hidden rounded-[30px] bg-gradient-to-b from-[#1728ed] via-[#2510c9] to-[#10106f] px-6 pb-7 pt-6 text-center shadow-2xl">
+            <div className="absolute left-5 top-24 text-2xl text-white/80">⌁</div>
+            <div className="absolute right-8 top-28 rotate-12 text-2xl text-pink-300">▪</div>
+            <div className="absolute left-12 top-[56%] -rotate-12 text-2xl text-pink-300">▪</div>
+            <div className="absolute right-7 top-[57%] text-2xl text-white/80">◂</div>
+            <div className="relative z-10 mb-7 flex items-center justify-center gap-2 text-white">
+              <span className="flex h-6 w-8 items-center justify-center rounded-md bg-[#ff0033]">
+                <svg viewBox="0 0 16 16" className="ml-0.5 h-4 w-4 fill-white" aria-hidden="true">
+                  <polygon points="4,2.5 13.5,8 4,13.5" />
+                </svg>
+              </span>
+              <span className="text-lg font-bold tracking-tight">YouTube Studio</span>
             </div>
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#2ba640]/15 text-[#4ade80]">
-              <span className="text-3xl">✓</span>
+
+            <div className="relative z-10 mx-auto mb-8 flex h-52 w-52 items-center justify-center rounded-full border-[7px] border-[#ffd400] bg-[#132bdc] shadow-[0_0_0_7px_rgba(255,212,0,0.18)]">
+              <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-full border-[5px] border-[#ffd400] bg-[#2464e8]">
+                <ChannelAvatar
+                  src={activeChannel.avatar}
+                  name={activeChannel.name}
+                  accent={activeChannel.avatarAccent}
+                  size="lg"
+                />
+              </div>
+              <div className="absolute -bottom-1 left-1/2 flex h-12 w-16 -translate-x-1/2 items-center justify-center rounded-xl bg-[#ff0033] shadow-lg">
+                <svg viewBox="0 0 16 16" className="ml-1 h-7 w-7 fill-white" aria-hidden="true">
+                  <polygon points="4,2.5 13.5,8 4,13.5" />
+                </svg>
+              </div>
             </div>
-            <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-[#4ade80]">Congratulations!</p>
-            <h2 className="mb-2 text-2xl font-bold text-white">You're a YouTube Partner</h2>
-            <p className="mb-6 text-sm text-[#bdbdbd]">{activeChannel.name} is now in Monetized mode.</p>
-            <button
-              type="button"
-              onClick={dismissMonetizationWelcome}
-              className="w-full rounded-full bg-white px-5 py-3 text-sm font-bold text-[#111] transition-transform active:scale-[0.98]"
-            >
-              Let's Go
-            </button>
+
+            <div className="relative z-10 mb-5 text-white">
+              <div className="mb-2 text-[25px] font-extrabold leading-tight">Congrats, you're a</div>
+              <div className="text-[25px] font-extrabold leading-tight">YouTube Partner!</div>
+              <p className="mx-auto mt-3 max-w-[270px] text-[13px] leading-relaxed text-white/85">
+                {activeChannel.name}, your passion can now pay off. Get started by setting up your channel.
+              </p>
+            </div>
+
+            <div className="relative z-10 space-y-2">
+              <button
+                type="button"
+                onClick={dismissMonetizationWelcome}
+                className="w-full rounded-full bg-[#f4eaff] px-5 py-3.5 text-[14px] font-bold text-[#24205d] shadow-md transition-transform active:scale-[0.98]"
+              >
+                Let's Go
+              </button>
+              <button
+                type="button"
+                onClick={dismissMonetizationWelcome}
+                className="w-full rounded-full px-5 py-2 text-[13px] font-semibold text-white/90 transition-colors hover:bg-white/10"
+              >
+                Not now
+              </button>
+            </div>
           </div>
         </div>
       )}
