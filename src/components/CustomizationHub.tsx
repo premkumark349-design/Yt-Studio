@@ -460,7 +460,16 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
                         key={m.id}
                         type="button"
                         onClick={() =>
-                          onUpdateChannel((ch) => ({ ...ch, mode: m.id }))
+                          onUpdateChannel((ch) => ({
+                            ...ch,
+                            mode: m.id,
+                            monetizationWelcomePending:
+                              m.id === 'monetized' && ch.mode !== 'monetized'
+                                ? true
+                                : m.id === 'non-monetized'
+                                  ? false
+                                  : ch.monetizationWelcomePending,
+                          }))
                         }
                         className={`text-left p-2.5 rounded-xl border transition-all ${
                           selected
@@ -1090,7 +1099,11 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
                   <button
                     type="button"
                     onClick={() =>
-                      onUpdateChannel((ch) => ({ ...ch, mode: 'monetized' }))
+                      onUpdateChannel((ch) => ({
+                        ...ch,
+                        mode: 'monetized',
+                        monetizationWelcomePending: true,
+                      }))
                     }
                     className="px-3 py-1.5 rounded-lg bg-[#2ba640] text-white text-[12px] font-semibold whitespace-nowrap shrink-0"
                   >
