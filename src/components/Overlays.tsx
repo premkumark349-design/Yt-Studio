@@ -19,7 +19,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { ChannelProfile, LayoutConfig } from '../types/studio';
-import { formatStudioNumber } from '../utils/format';
+import { formatExactSubscribers } from '../utils/format';
 import { ChannelAvatar, VideoThumbnail } from './MediaThumb';
 
 interface NotificationsOverlayProps {
@@ -200,7 +200,7 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
                   {ch.name}
                 </div>
                 <div className="text-[11px] text-[#aaaaaa] tabular-nums">
-                  {formatStudioNumber(ch.subscribers, layout.numberSystem)} subs
+                  {formatExactSubscribers(ch.subscribers, layout.numberSystem)} subs
                 </div>
               </div>
               {ch.id === activeChannel.id && (
