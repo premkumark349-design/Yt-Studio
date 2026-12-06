@@ -41,10 +41,7 @@ export function formatStudioNumber(
 }
 
 export function formatExactSubscribers(value: number, system: NumberSystem = 'indian'): string {
-  if (value < 10_000) {
-    return value.toLocaleString(system === 'indian' ? 'en-IN' : 'en-US');
-  }
-  return formatStudioNumber(value, system);
+  return Math.max(0, value).toLocaleString(system === 'indian' ? 'en-IN' : 'en-US');
 }
 
 export function getCurrencySymbol(currency: CurrencyCode): string {
