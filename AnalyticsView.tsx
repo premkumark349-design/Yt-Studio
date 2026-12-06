@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import {
   ArrowLeft,
+  ArrowUp,
   Calendar,
   Search,
   Sparkles,
@@ -250,7 +251,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     {card.label}
                   </div>
                   <div className="text-[22px] font-bold text-[#ffffff] tabular-nums mt-0.5 tracking-tight">
-                    {card.value}
+                    <span className="inline-flex items-center gap-1.5">
+                      {card.value}
+                      <span aria-label="Up" className="inline-flex items-center justify-center w-[15px] h-[15px] rounded-full bg-[#2ba640] text-white shrink-0">
+                        <ArrowUp className="w-[10px] h-[10px]" strokeWidth={3} />
+                      </span>
+                    </span>
                   </div>
                 </div>
                 <div className="mt-2">
