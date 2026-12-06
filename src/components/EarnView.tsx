@@ -95,7 +95,7 @@ export const EarnView: React.FC<EarnViewProps> = ({
     ];
 
     return (
-      <div className="space-y-5 pb-6">
+      <div data-theme-surface="earn" className="space-y-5 pb-6">
         {/* Page Heading */}
         <div className="pt-1">
           <h1 className="text-[24px] font-bold text-[#f1f1f1] leading-tight tracking-tight">
@@ -295,7 +295,7 @@ export const EarnView: React.FC<EarnViewProps> = ({
   );
 
   return (
-    <div className="space-y-4 pb-6">
+    <div data-theme-surface="earn" className="space-y-4 pb-6">
       <div className="pt-1">
         <h1 className="text-[24px] font-bold text-white leading-tight tracking-tight">
           Become a YouTube partner
