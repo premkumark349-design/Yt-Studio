@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   ThumbsUp,
   ThumbsDown,
-  MessageSquare,
+  MessageSquareText,
   Heart,
   X,
   Send,
@@ -178,7 +178,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                     }
                     className="hover:text-white transition-colors flex items-center gap-1 text-[12px]"
                   >
-                    <MessageSquare className="w-3.5 h-3.5" />
+                    <MessageSquareText className="w-3.5 h-3.5" />
                     {c.replies.length > 0 && (
                       <span className="tabular-nums">{c.replies.length}</span>
                     )}
