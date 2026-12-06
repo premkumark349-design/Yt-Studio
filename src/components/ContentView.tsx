@@ -3,7 +3,7 @@ import {
   Search,
   BarChart2,
   ThumbsUp,
-  MessageSquare,
+  MessageSquareText,
   Globe,
   Lock,
   Link2,
@@ -394,7 +394,7 @@ export const ContentView: React.FC<ContentViewProps> = ({
                       </span>
 
                       <span className="flex items-center gap-1">
-                        <MessageSquare className="w-[14px] h-[14px] shrink-0" />
+                        <MessageSquareText className="w-[14px] h-[14px] shrink-0" />
                         <span>
                           {formatStudioNumber(
                             video.comments,
