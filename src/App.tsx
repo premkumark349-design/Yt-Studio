@@ -606,60 +606,60 @@ export default function App() {
       </div>
 
       {showMonetizationWelcome && activeChannel.mode === 'monetized' && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 px-3 py-4 sm:px-5 sm:py-6">
-          <div className="relative flex min-h-[74vh] max-h-[92vh] w-full max-w-[620px] flex-col justify-between overflow-y-auto rounded-[34px] bg-gradient-to-b from-[#1728ed] via-[#2510c9] to-[#10106f] px-6 pb-7 pt-7 text-center shadow-2xl sm:px-10 sm:pb-9 sm:pt-8">
-            <div className="absolute left-5 top-24 text-2xl text-white/80">⌁</div>
-            <div className="absolute right-8 top-28 rotate-12 text-2xl text-pink-300">▪</div>
-            <div className="absolute left-12 top-[56%] -rotate-12 text-2xl text-pink-300">▪</div>
-            <div className="absolute right-7 top-[57%] text-2xl text-white/80">◂</div>
-            <div className="relative z-10 mb-5 flex items-center justify-center gap-3 text-white sm:mb-6">
-              <span className="flex h-8 w-10 items-center justify-center rounded-md bg-[#ff0033] sm:h-10 sm:w-12">
-                <svg viewBox="0 0 16 16" className="ml-0.5 h-5 w-5 fill-white sm:h-6 sm:w-6" aria-hidden="true">
+        <div className="fixed inset-0 z-[100] h-[100dvh] w-screen overflow-hidden bg-[#17121d]">
+          <div className="relative flex h-full min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#31005f] via-[#26003f] to-[#171717] px-6 pb-[max(28px,env(safe-area-inset-bottom))] pt-[max(42px,env(safe-area-inset-top))] text-center text-white">
+            {/* Festive hand-drawn accents from the reference screen */}
+            <div className="pointer-events-none absolute left-[8%] top-[11%] -rotate-12 text-5xl font-light text-white">〰</div>
+            <div className="pointer-events-none absolute right-[12%] top-[16%] rotate-12 text-3xl text-pink-400">▪</div>
+            <div className="pointer-events-none absolute left-[4%] top-[51%] -rotate-12 text-5xl text-white">〰</div>
+            <div className="pointer-events-none absolute right-[7%] top-[54%] rotate-12 text-3xl text-pink-300">◁</div>
+            <div className="pointer-events-none absolute bottom-[29%] left-[24%] -rotate-12 text-3xl text-pink-400">⌣</div>
+            <div className="pointer-events-none absolute bottom-[24%] right-[10%] rotate-6 text-5xl text-white">〰</div>
+
+            <div className="relative z-10 flex shrink-0 items-center justify-center gap-2.5 pt-1">
+              <span className="flex h-8 w-10 items-center justify-center rounded-md bg-[#ff0033]">
+                <svg viewBox="0 0 16 16" className="ml-0.5 h-5 w-5 fill-white" aria-hidden="true">
                   <polygon points="4,2.5 13.5,8 4,13.5" />
                 </svg>
               </span>
-              <span className="text-xl font-bold tracking-tight sm:text-2xl">YouTube Studio</span>
+              <span className="text-[clamp(1.35rem,5vw,2rem)] font-bold tracking-tight">YouTube Studio</span>
             </div>
 
-            <div className="relative z-10 mx-auto my-3 flex h-[min(58vw,25rem)] w-[min(58vw,25rem)] max-h-[34vh] max-w-[34vh] shrink-0 items-center justify-center rounded-full border-[7px] border-[#ffd400] bg-[#132bdc] shadow-[0_0_0_7px_rgba(255,212,0,0.18)] sm:my-5 sm:max-h-[38vh] sm:max-w-[38vh]">
-              <div className="flex h-[78%] w-[78%] items-center justify-center overflow-hidden rounded-full border-[5px] border-[#ffd400] bg-[#2464e8]">
+            <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-center">
+              <div className="flex h-[min(76vw,39vh)] w-[min(76vw,39vh)] max-h-[390px] max-w-[390px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f5f4fb] shadow-[0_10px_45px_rgba(0,0,0,0.18)]">
                 <ChannelAvatar
                   src={activeChannel.avatar}
                   name={activeChannel.name}
                   accent={activeChannel.avatarAccent}
                   size="lg"
+                  className="!h-full !w-full !border-0 !rounded-full"
                 />
               </div>
-              <div className="absolute -bottom-1 left-1/2 flex h-14 w-20 -translate-x-1/2 items-center justify-center rounded-xl bg-[#ff0033] shadow-lg sm:h-16 sm:w-24">
-                <svg viewBox="0 0 16 16" className="ml-1 h-7 w-7 fill-white" aria-hidden="true">
-                  <polygon points="4,2.5 13.5,8 4,13.5" />
-                </svg>
-              </div>
             </div>
 
-            <div className="relative z-10 my-3 text-white sm:my-5">
-              <div className="mb-2 text-[clamp(1.7rem,5.5vw,2.8rem)] font-extrabold leading-tight">Congrats, you're a</div>
-              <div className="text-[clamp(1.7rem,5.5vw,2.8rem)] font-extrabold leading-tight">YouTube Partner!</div>
-              <p className="mx-auto mt-4 max-w-[440px] text-base leading-relaxed text-white/85 sm:text-lg">
-                {activeChannel.name}, your passion can now pay off. Get started by setting up your channel.
+            <div className="relative z-10 w-full shrink-0 pb-1">
+              <h1 className="mx-auto max-w-[560px] text-[clamp(1.8rem,7vw,2.7rem)] font-extrabold leading-[1.16] tracking-tight">
+                Congrats, you're a<br />YouTube Partner!
+              </h1>
+              <p className="mx-auto mt-5 max-w-[520px] text-[clamp(1rem,4.2vw,1.25rem)] leading-relaxed text-white/90">
+                Your passion can now pay off! Get started by setting up a way to earn.
               </p>
-            </div>
-
-            <div className="relative z-10 mt-3 space-y-3 sm:mt-5">
-              <button
-                type="button"
-                onClick={dismissMonetizationWelcome}
-                className="w-full rounded-full bg-[#f4eaff] px-5 py-5 text-lg font-bold text-[#24205d] shadow-md transition-transform active:scale-[0.98] sm:py-6 sm:text-xl"
-              >
-                Let's Go
-              </button>
-              <button
-                type="button"
-                onClick={dismissMonetizationWelcome}
-                className="w-full rounded-full px-5 py-3 text-base font-semibold text-white/90 transition-colors hover:bg-white/10 sm:py-4 sm:text-lg"
-              >
-                Not now
-              </button>
+              <div className="mt-7 space-y-5">
+                <button
+                  type="button"
+                  onClick={dismissMonetizationWelcome}
+                  className="w-full rounded-full bg-[#f7f7f7] px-5 py-[19px] text-[clamp(1.15rem,4.8vw,1.45rem)] font-medium text-[#171717] shadow-md transition-transform active:scale-[0.98]"
+                >
+                  Let's go
+                </button>
+                <button
+                  type="button"
+                  onClick={dismissMonetizationWelcome}
+                  className="w-full rounded-full px-5 py-3 text-[clamp(1rem,4.4vw,1.25rem)] font-semibold text-white transition-colors hover:bg-white/10"
+                >
+                  Not now
+                </button>
+              </div>
             </div>
           </div>
         </div>
