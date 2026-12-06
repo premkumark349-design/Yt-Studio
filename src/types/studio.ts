@@ -16,6 +16,7 @@ export interface VideoItem {
   publishedDate: string;
   views: number;
   likes: number;
+  likesUnavailable?: boolean;
   comments: number;
   ranking: number;
   rankingOutOf: number;
@@ -154,6 +155,7 @@ export interface ChannelProfile {
   avatar: string;
   avatarAccent: string;
   subscribers: number;
+  subscribersUnavailable?: boolean;
   totalVideos: number;
   mode: ChannelMode;
   analytics: AnalyticsData;
