@@ -794,6 +794,53 @@ async function startServer() {
     res.json({ status: 'ok' });
   });
 
+  // Safe diagnostic endpoint: never returns or logs the API key.
+  app.get('/api/youtube/diagnostics', async (req, res) => {
+    try {
+      const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
+      if (!rawUrl.trim()) {
+        res.status(400).json({ error: 'Add a YouTube channel URL in the url query parameter.' });
+        return;
+      }
+
+      const keyConfigured = Boolean(process.env.YOUTUBE_API_KEY);
+      const channelData = await fetchYouTubeChannelData(rawUrl);
+      const channelApiData = keyConfigured && channelData.channelId
+        ? await fetchYouTubeApiJson('channels', {
+            part: 'statistics',
+            id: channelData.channelId,
+          })
+        : null;
+      const sampleVideoIds = channelData.videos.slice(0, 3).map((video: RawVideoItem) => video.id);
+      const videoApiData = keyConfigured && sampleVideoIds.length > 0
+        ? await fetchYouTubeApiJson('videos', {
+            part: 'statistics',
+            id: sampleVideoIds.join(','),
+          })
+        : null;
+      const channelItem = channelApiData?.items?.[0];
+      const videoItems = Array.isArray(videoApiData?.items) ? videoApiData.items : [];
+
+      res.json({
+        apiKeyConfigured: keyConfigured,
+        channelIdFound: Boolean(channelData.channelId),
+        channelApiStatus: !keyConfigured ? 'missing_key' : channelApiData ? 'success' : 'failed',
+        officialSubscriberCount: channelItem?.statistics?.subscriberCount ?? null,
+        fallbackOrFinalSubscriberCount: channelData.subscribers,
+        sampleVideoCount: sampleVideoIds.length,
+        videoApiStatus: !keyConfigured ? 'missing_key' : videoApiData ? 'success' : 'failed',
+        returnedVideoCount: videoItems.length,
+        sampleVideoLikes: videoItems.map((item: any) => ({
+          videoId: item.id,
+          likeCount: item.statistics?.likeCount ?? null,
+        })),
+      });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Diagnostic failed.';
+      res.status(400).json({ error: message });
+    }
+  });
+
   // Fetch public YouTube channel analytics by URL or @handle
   app.post('/api/youtube/fetch', async (req, res) => {
     try {
