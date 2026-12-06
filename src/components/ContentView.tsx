@@ -387,7 +387,9 @@ export const ContentView: React.FC<ContentViewProps> = ({
                       <span className="flex items-center gap-1">
                         <ThumbsUp className="w-[14px] h-[14px] shrink-0" />
                         <span>
-                          {formatStudioNumber(video.likes, layout.numberSystem)}
+                          {video.likesUnavailable
+                            ? '–'
+                            : formatStudioNumber(video.likes, layout.numberSystem)}
                         </span>
                       </span>
 
