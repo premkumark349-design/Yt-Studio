@@ -10,7 +10,7 @@ import {
   Share2,
   Play,
   ThumbsUp,
-  MessageSquare,
+  MessageSquareText,
 } from 'lucide-react';
 import { ChannelProfile, LayoutConfig, VideoItem } from '../types/studio';
 import { formatCurrency, formatStudioNumber } from '../utils/format';
@@ -780,7 +780,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
             </div>
             <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
               <div className="flex items-center gap-1.5 text-[12.5px] text-[#aaaaaa]">
-                <MessageSquare className="w-3.5 h-3.5" /> Comments
+                <MessageSquareText className="w-3.5 h-3.5" /> Comments
               </div>
               <div className="text-[22px] font-bold text-white tabular-nums mt-1.5">
                 {formatStudioNumber(video.comments, layout.numberSystem)}
