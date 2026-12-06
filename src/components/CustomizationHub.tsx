@@ -187,7 +187,10 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
               })
             : 'Recently',
           views: Number(v.views) || 0,
-          likes: Number(v.likes) || 0,
+          likes: v.likes == null || !Number.isFinite(Number(v.likes))
+            ? 0
+            : Math.max(0, Number(v.likes)),
+          likesUnavailable: v.likes == null || !Number.isFinite(Number(v.likes)),
           comments: Number(v.comments) || 0,
           ranking: idx + 1,
           rankingOutOf: Math.min(10, Math.max(1, data.videos.length)),
@@ -205,8 +208,16 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
 
       const views28d = Math.max(data.totalRecentViews || 0, 100);
       const watchHours = Math.max(data.estimatedWatchHours || 1, 1);
-      const subsTotal = Number(data.subscribers) || 0;
-      const subs28d = Math.max(1, Math.round(subsTotal * 0.06));
+      const hasSubscriberCount =
+        data.subscribers !== null &&
+        data.subscribers !== undefined &&
+        Number.isFinite(Number(data.subscribers));
+      const subsTotal = hasSubscriberCount
+        ? Math.max(0, Number(data.subscribers))
+        : 0;
+      const subs28d = hasSubscriberCount
+        ? Math.max(1, Math.round(subsTotal * 0.06))
+        : activeChannel.analytics.subscribers28d;
       const likes28d =
         data.totalRecentLikes > 0
           ? data.totalRecentLikes
@@ -215,8 +226,11 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
         (s, v) => s + v.realtimeViews48h,
         0
       );
-      const inferredMode: ChannelMode =
-        subsTotal >= 1000 ? 'monetized' : 'non-monetized';
+      const inferredMode: ChannelMode = hasSubscriberCount
+        ? subsTotal >= 1000
+          ? 'monetized'
+          : 'non-monetized'
+        : activeChannel.mode;
       const estRevenue = Number(((views28d / 1000) * 0.85).toFixed(2));
 
       const newChannel: ChannelProfile = {
@@ -228,6 +242,7 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
         avatar: data.avatar || '',
         avatarAccent: '#3ea6ff',
         subscribers: subsTotal,
+        subscribersUnavailable: !hasSubscriberCount,
         totalVideos: Number(data.totalVideos) || importedVideos.length,
         mode: inferredMode,
         fetchedFromUrl: ytUrl.trim(),
@@ -642,6 +657,7 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
                         onUpdateChannel((ch) => ({
                           ...ch,
                           subscribers: Math.max(0, Number(e.target.value) || 0),
+                          subscribersUnavailable: false,
                         }))
                       }
                       className="w-full bg-[#121212] border border-white/10 rounded-lg px-2.5 py-1.5 text-[12.5px] text-white tabular-nums focus:outline-none focus:border-[#3ea6ff]"
@@ -1558,6 +1574,7 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
                                         0,
                                         Number(e.target.value) || 0
                                       ),
+                                      likesUnavailable: false,
                                     }
                                   : v
                               ),
