@@ -161,6 +161,7 @@ export interface ChannelProfile {
   mode: ChannelMode;
   /** Set only when the user explicitly switches this channel to Monetized. */
   monetizationWelcomePending?: boolean;
+  monetizationApplicationStage?: 'application' | 'review' | 'approved';
   analytics: AnalyticsData;
   earnings: EarningsData;
   eligibility: EligibilityData;
