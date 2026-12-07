@@ -139,6 +139,7 @@ export interface AnalyticsData {
   deviceTypes: BreakdownItem[];
   ageGroups: BreakdownItem[];
   genderGroups: BreakdownItem[];
+  topGeographies?: BreakdownItem[];
   watchTimeFromSubs: {
     notSubscribed: number;
     subscribed: number;
