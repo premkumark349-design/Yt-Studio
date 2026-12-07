@@ -102,15 +102,17 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<StudioTab>('dashboard');
   const [showTabSpinner, setShowTabSpinner] = useState(false);
+  const tabChangeCount = React.useRef(0);
 
   const handleTabChange = (tab: StudioTab) => {
     if (tab === activeTab) return;
     setActiveTab(tab);
 
-    // Show a very brief Studio-style spinner occasionally, not on every switch.
-    if (Math.random() < 0.5) {
+    // Show a brief Studio-style spinner every third tab change, not every time.
+    tabChangeCount.current += 1;
+    if (tabChangeCount.current % 3 === 0) {
       setShowTabSpinner(true);
-      window.setTimeout(() => setShowTabSpinner(false), 180);
+      window.setTimeout(() => setShowTabSpinner(false), 220);
     }
   };
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
