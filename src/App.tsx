@@ -283,6 +283,10 @@ export default function App() {
     }));
   };
 
+  const handleUpdateMonetizationStage = (stage: 'application' | 'review' | 'approved') => {
+    updateActiveChannel((ch) => ({ ...ch, monetizationApplicationStage: stage }));
+  };
+
   const handleToggleMonetizedWay = (
     key: keyof ChannelProfile['earnings']['activeWays']
   ) => {
@@ -388,6 +392,7 @@ export default function App() {
             channel={activeChannel}
             layout={layout}
             onToggleMonetizedWay={handleToggleMonetizedWay}
+            onUpdateMonetizationStage={handleUpdateMonetizationStage}
           />
         );
     }
