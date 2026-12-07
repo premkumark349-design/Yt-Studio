@@ -463,12 +463,13 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
                           onUpdateChannel((ch) => ({
                             ...ch,
                             mode: m.id,
-                            monetizationWelcomePending:
+                            monetizationWelcomePending: false,
+                            monetizationApplicationStage:
                               m.id === 'monetized' && ch.mode !== 'monetized'
-                                ? true
+                                ? 'application'
                                 : m.id === 'non-monetized'
-                                  ? false
-                                  : ch.monetizationWelcomePending,
+                                  ? undefined
+                                  : ch.monetizationApplicationStage,
                           }))
                         }
                         className={`text-left p-2.5 rounded-xl border transition-all ${
