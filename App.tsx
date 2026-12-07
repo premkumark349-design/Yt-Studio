@@ -108,9 +108,9 @@ export default function App() {
     setActiveTab(tab);
 
     // Show a very brief Studio-style spinner occasionally, not on every switch.
-    if (Math.random() < 0.25) {
+    if (Math.random() < 0.5) {
       setShowTabSpinner(true);
-      window.setTimeout(() => setShowTabSpinner(false), 90);
+      window.setTimeout(() => setShowTabSpinner(false), 180);
     }
   };
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
