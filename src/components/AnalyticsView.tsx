@@ -818,6 +818,28 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             </div>
           )}
 
+          {/* Top geographies is always visible, independent of optional demographics setting */}
+          <div className={`bg-[#1f1f1f] rounded-xl ${cardPad} border border-white/[0.05]`}>
+            <div className="text-[15.5px] font-bold text-[#f1f1f1]">Top geographies</div>
+            <div className="text-[12px] text-[#aaaaaa] mt-0.5 mb-3">Views · {analytics.dateRangeLabel}</div>
+            <div className="space-y-3">
+              {(analytics.topGeographies ?? []).map((g) => (
+                <div key={g.label}>
+                  <div className="flex items-center justify-between text-[12.5px] mb-1">
+                    <span className="text-[#e5e5e5]">{g.label}</span>
+                    <span className="font-semibold text-white tabular-nums">{g.percent.toFixed(1)}%</span>
+                  </div>
+                  <div className="h-1.5 w-full bg-[#2e2e2e] rounded-full overflow-hidden">
+                    <div className="h-full rounded-full" style={{ width: `${Math.min(100, g.percent)}%`, backgroundColor: layout.purpleAccent }} />
+                  </div>
+                </div>
+              ))}
+              {(!analytics.topGeographies || analytics.topGeographies.length === 0) && (
+                <div className="text-[12px] text-[#aaaaaa]">Geography data is not available yet.</div>
+              )}
+            </div>
+          </div>
+
           {/* Device type, Age, Gender, Watch time from subscribers */}
           {layout.showDemographics && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -913,37 +935,6 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 </div>
                 <div className="space-y-2.5">
                   {analytics.genderGroups.map((g) => (
-                    <div key={g.label}>
-                      <div className="flex items-center justify-between text-[12.5px] mb-1">
-                        <span className="text-[#e5e5e5]">{g.label}</span>
-                        <span className="font-semibold text-white tabular-nums">
-                          {g.percent.toFixed(1)}%
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full bg-[#2e2e2e] rounded-full overflow-hidden">
-                        <div
-                          className="h-full rounded-full"
-                          style={{
-                            width: `${Math.min(100, g.percent)}%`,
-                            backgroundColor: layout.purpleAccent,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Top geographies */}
-              <div className={`bg-[#1f1f1f] rounded-xl ${cardPad} border border-white/[0.05]`}>
-                <div className="text-[15.5px] font-bold text-[#f1f1f1]">
-                  Top geographies
-                </div>
-                <div className="text-[12px] text-[#aaaaaa] mt-0.5 mb-3">
-                  Views · {analytics.dateRangeLabel}
-                </div>
-                <div className="space-y-3">
-                  {(analytics.topGeographies ?? []).map((g) => (
                     <div key={g.label}>
                       <div className="flex items-center justify-between text-[12.5px] mb-1">
                         <span className="text-[#e5e5e5]">{g.label}</span>
