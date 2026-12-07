@@ -88,9 +88,7 @@ export const EarnView: React.FC<EarnViewProps> = ({
           ) : (
             <div className="mt-3 border-t border-[#e5e5e5] pt-4">
               <p className="text-[12px] leading-relaxed text-[#606060]">This is a demo status in this app. No real YouTube application or channel review is submitted.</p>
-              <button type="button" onClick={() => onUpdateMonetizationStage('approved')} className="mt-4 w-full rounded-full bg-[#0f0f0f] py-3 text-[13px] font-semibold text-white">
-                Complete demo review
-              </button>
+              {/* Demo approval control is available only in Studio Customization > Earnings. */}
             </div>
           )}
         </div>
