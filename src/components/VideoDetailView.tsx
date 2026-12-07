@@ -812,6 +812,53 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
       {/* AUDIENCE TAB */}
       {subTab === 'audience' && (
         <div className="space-y-3.5">
+          {/* Audience insights matching the YouTube Studio Audience report */}
+          <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
+            <div className="text-[13px] text-[#aaaaaa]">Unique viewers</div>
+            <div className="text-[24px] font-bold text-white tabular-nums mt-1">11.8K</div>
+            <div className="mt-3 flex h-16 items-end gap-1 border-b border-white/[0.08]">
+              {[8, 92, 18, 4, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2].map((v, i) => (
+                <div key={i} className="flex-1 rounded-t-sm bg-[#a855f7]" style={{ height: `${v}%`, opacity: i < 3 ? 1 : 0.55 }} />
+              ))}
+            </div>
+            <div className="mt-1 flex justify-between text-[10px] text-[#888888]"><span>Since published</span><span>Latest</span></div>
+          </div>
+
+          <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
+            <div className="text-[15px] font-bold text-white">Audience by watch behavior</div>
+            <div className="text-[12px] text-[#aaaaaa] mt-0.5 mb-3">Unique viewers · Since published</div>
+            <div className="flex h-2 overflow-hidden rounded-full bg-[#333333]"><div className="bg-[#3b0764]" style={{width:'99.3%'}}/><div className="bg-[#9333ea]" style={{width:'0.7%'}}/><div className="bg-[#c084fc]" style={{width:'0.1%'}}/></div>
+            {[['New viewers','99.3%','#3b0764'],['Casual viewers','0.7%','#9333ea'],['Regular viewers','<0.1%','#c084fc']].map(([label,value,color]) => <div key={label} className="mt-2 flex items-center justify-between text-[12.5px]"><span className="flex items-center gap-2 text-[#dddddd]"><span className="h-2 w-2 rounded-full" style={{backgroundColor:color}}/>{label}</span><span className="text-white">{value}</span></div>)}
+          </div>
+
+          <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
+            <div className="text-[15px] font-bold text-white">Viewers also watch</div>
+            <div className="text-[12px] text-[#aaaaaa] mt-0.5">Last 90 days</div>
+            <div className="mt-4 text-[12.5px] text-[#aaaaaa]">Not enough data to show this report</div>
+          </div>
+
+          {[
+            {title:'Device type',subtitle:'Watch time (hours) · Since published',items:[['Mobile',94.5],['TV',2.7],['Tablet',2.4],['Computer',0.3]]},
+            {title:'Age',subtitle:'Since published · Views',items:[['13–17 years',1.7],['18–24 years',14.8],['25–34 years',61.3],['35–44 years',16.4],['45–54 years',3.2],['55–64 years',1.8],['65+ years',0.7]]},
+            {title:'Gender',subtitle:'Since published · Views',items:[['Male',57.7],['Female',42.3],['User-specified',0.0]]},
+            {title:'Top geographies',subtitle:'Views · Since published',items:[['India',65.1],['Iraq',5.2],['Bangladesh',2.4]]},
+            {title:'Top subtitle/CC languages',subtitle:'Views · Since published',items:[['No subtitles/CC',100.0]]},
+            {title:'Watch time from subscribers',subtitle:'Watch time (hours) · Since published',items:[['Not subscribed',99.7],['Subscribed',0.3]]},
+          ].map((section) => (
+            <div key={section.title} className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
+              <div className="text-[15px] font-bold text-white">{section.title}</div>
+              <div className="text-[12px] text-[#aaaaaa] mt-0.5 mb-3">{section.subtitle}</div>
+              <div className="space-y-3">
+                {section.items.map(([label,percent]) => (
+                  <div key={label}>
+                    <div className="mb-1 flex items-center justify-between text-[12.5px]"><span className="text-[#dddddd]">{label}</span><span className="font-semibold tabular-nums text-white">{Number(percent).toFixed(1)}%</span></div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#303030]"><div className="h-full rounded-full bg-[#a855f7]" style={{width:`${Math.min(100,Number(percent))}%`}}/></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+
           <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
             <div className="text-[13px] text-[#aaaaaa]">Subscribers gained</div>
             <div className="text-[24px] font-bold text-white tabular-nums mt-1">
