@@ -101,6 +101,18 @@ export default function App() {
   const [layout, setLayout] = useState<LayoutConfig>(loadSavedLayout);
 
   const [activeTab, setActiveTab] = useState<StudioTab>('dashboard');
+  const [showTabSpinner, setShowTabSpinner] = useState(false);
+
+  const handleTabChange = (tab: StudioTab) => {
+    if (tab === activeTab) return;
+    setActiveTab(tab);
+
+    // Show a very brief Studio-style spinner occasionally, not on every switch.
+    if (Math.random() < 0.25) {
+      setShowTabSpinner(true);
+      window.setTimeout(() => setShowTabSpinner(false), 90);
+    }
+  };
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
   const [activeOverlay, setActiveOverlay] = useState<
     'none' | 'notifications' | 'account'
@@ -287,7 +299,7 @@ export default function App() {
           onOpenAskStudio={() => setAskStudioOpen(true)}
           onNavigateCommunity={() => {
             setSelectedVideoId(null);
-            setActiveTab('community');
+            handleTabChange('community');
           }}
         />
       );
@@ -299,7 +311,7 @@ export default function App() {
           <DashboardView
             channel={activeChannel}
             layout={layout}
-            onNavigateTab={(t) => setActiveTab(t)}
+            onNavigateTab={handleTabChange}
             onSelectVideo={handleSelectVideo}
           />
         );
@@ -486,7 +498,7 @@ export default function App() {
                       onClick={() => {
                         setSelectedVideoId(null);
                         setActiveOverlay('none');
-                        setActiveTab(item.id);
+                        handleTabChange(item.id);
                       }}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-colors ${
                         active
@@ -534,7 +546,7 @@ export default function App() {
                 onClick={() => {
                   setSelectedVideoId(null);
                   setActiveOverlay('none');
-                  setActiveTab(item.id);
+                  handleTabChange(item.id);
                 }}
                 className={`h-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
                   isActive ? 'text-white' : 'text-[#909090] hover:text-[#cccccc]'
@@ -553,6 +565,15 @@ export default function App() {
           })}
         </nav>
       </div>
+
+      {showTabSpinner && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center pointer-events-none"
+          aria-hidden="true"
+        >
+          <div className="h-8 w-8 rounded-full border-[3px] border-white/25 border-t-white animate-spin shadow-lg" />
+        </div>
+      )}
 
       {/* Authentic YT Studio Sheets */}
       {createSheetOpen && (
