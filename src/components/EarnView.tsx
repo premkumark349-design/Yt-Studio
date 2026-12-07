@@ -25,12 +25,14 @@ interface EarnViewProps {
   onToggleMonetizedWay: (
     key: keyof ChannelProfile['earnings']['activeWays']
   ) => void;
+  onUpdateMonetizationStage: (stage: 'application' | 'review' | 'approved') => void;
 }
 
 export const EarnView: React.FC<EarnViewProps> = ({
   channel,
   layout,
   onToggleMonetizedWay,
+  onUpdateMonetizationStage,
 }) => {
   const [notified, setNotified] = useState(false);
   const [showEarningsInfo, setShowEarningsInfo] = useState(false);
@@ -40,6 +42,60 @@ export const EarnView: React.FC<EarnViewProps> = ({
     desc: string;
     active: boolean;
   } | null>(null);
+
+
+  // Newly enabled monetization first follows the YouTube Partner application flow.
+  if (
+    channel.mode === 'monetized' &&
+    (channel.monetizationApplicationStage === 'application' ||
+      channel.monetizationApplicationStage === 'review')
+  ) {
+    const inReview = channel.monetizationApplicationStage === 'review';
+    return (
+      <div className="space-y-5 pb-6 text-[#f1f1f1]">
+        <div className="pt-1">
+          <h1 className="text-[24px] font-bold">Earn</h1>
+          <p className="mt-2 text-[13px] text-[#aaaaaa]">Complete these steps to start earning with YouTube</p>
+        </div>
+        <div className="rounded-2xl border border-white/[0.08] bg-[#181818] p-4 space-y-4">
+          <div>
+            <h2 className="text-[17px] font-bold">Steps to apply</h2>
+            <p className="mt-1 text-[12px] text-[#aaaaaa]">Your channel needs to complete the following steps</p>
+          </div>
+          {[
+            { title: 'Review Base Terms', desc: 'Accept the YouTube Partner Program base terms', done: true },
+            { title: 'Sign up for AdSense for YouTube', desc: 'Create or connect your AdSense for YouTube account', done: true },
+            { title: 'Get reviewed', desc: 'YouTube will review your channel for policy compliance', done: inReview },
+          ].map((step, index) => (
+            <div key={step.title} className="flex items-start gap-3 border-t border-white/[0.07] pt-4">
+              <div className={'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold ' + (step.done ? 'bg-[#2ba640]/20 text-[#4ade80]' : 'bg-white/10 text-[#aaaaaa]')}>
+                {step.done ? '✓' : index + 1}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-[14px] font-semibold">{step.title}</div>
+                <p className="mt-1 text-[12px] leading-relaxed text-[#aaaaaa]">{step.desc}</p>
+              </div>
+              {index < 2 && <span className="text-[11px] text-[#4ade80]">Completed</span>}
+              {index === 2 && inReview && <span className="text-[11px] text-[#facc15]">In review</span>}
+            </div>
+          ))}
+        </div>
+        {!inReview ? (
+          <button type="button" onClick={() => onUpdateMonetizationStage('review')} className="w-full rounded-full bg-[#f1f1f1] py-3 text-[14px] font-semibold text-[#0f0f0f]">
+            Get reviewed
+          </button>
+        ) : (
+          <div className="rounded-xl border border-[#facc15]/20 bg-[#facc15]/[0.07] p-4">
+            <div className="text-[14px] font-semibold">Your channel is being reviewed</div>
+            <p className="mt-1 text-[12px] text-[#aaaaaa]">This is a demo flow in this app; no real YouTube application or review is submitted.</p>
+            <button type="button" onClick={() => onUpdateMonetizationStage('approved')} className="mt-4 w-full rounded-full bg-[#f1f1f1] py-3 text-[14px] font-semibold text-[#0f0f0f]">
+              Complete demo review
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   // MONETIZED MODE — Dark theme matching the user's Earn screenshot
   if (channel.mode === 'monetized') {
