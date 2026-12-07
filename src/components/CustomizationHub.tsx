@@ -1113,6 +1113,23 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
                 </div>
               )}
 
+              <div className="bg-[#1f1f1f] rounded-xl p-3.5 border border-white/[0.06] space-y-2.5">
+                <div className="text-[12.5px] font-bold text-white">Monetization Review (Demo Control)</div>
+                <p className="text-[11.5px] leading-relaxed text-[#aaaaaa]">Use this editor-only control to simulate the review result. It will not appear on the public-facing Earn screen and does not submit anything to YouTube.</p>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] text-[#e5e5e5]">Current stage</span>
+                  <span className="rounded-md bg-[#242424] px-2 py-1 text-[11px] font-semibold text-[#cccccc]">{activeChannel.monetizationApplicationStage || 'Not started'}</span>
+                </div>
+                <button
+                  type="button"
+                  disabled={activeChannel.monetizationApplicationStage !== 'review'}
+                  onClick={() => onUpdateChannel((ch) => ({ ...ch, monetizationApplicationStage: 'approved' }))}
+                  className="w-full rounded-lg bg-[#2ba640] py-2.5 text-[12px] font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Complete demo review
+                </button>
+              </div>
+
               <div className="bg-[#1f1f1f] rounded-xl p-3.5 border border-white/[0.06] space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-[12.5px] font-bold text-white">
