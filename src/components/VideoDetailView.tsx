@@ -841,7 +841,6 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
             {title:'Device type',subtitle:'Watch time (hours) · Since published',items:[['Mobile',94.5],['TV',2.7],['Tablet',2.4],['Computer',0.3]]},
             {title:'Age',subtitle:'Since published · Views',items:[['13–17 years',1.7],['18–24 years',14.8],['25–34 years',61.3],['35–44 years',16.4],['45–54 years',3.2],['55–64 years',1.8],['65+ years',0.7]]},
             {title:'Gender',subtitle:'Since published · Views',items:[['Male',57.7],['Female',42.3],['User-specified',0.0]]},
-            {title:'Top geographies',subtitle:'Views · Since published',items:[['India',65.1],['Iraq',5.2],['Bangladesh',2.4]]},
             {title:'Top subtitle/CC languages',subtitle:'Views · Since published',items:[['No subtitles/CC',100.0]]},
             {title:'Watch time from subscribers',subtitle:'Watch time (hours) · Since published',items:[['Not subscribed',99.7],['Subscribed',0.3]]},
           ].map((section) => (
@@ -858,6 +857,29 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
               </div>
             </div>
           ))}
+
+          {/* Dedicated Top geographies card */}
+          <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
+            <div className="text-[15px] font-bold text-white">Top geographies</div>
+            <div className="text-[12px] text-[#aaaaaa] mt-0.5 mb-3">Views · Since published</div>
+            <div className="space-y-3">
+              {[
+                { country: 'India', views: 65.1 },
+                { country: 'Iraq', views: 5.2 },
+                { country: 'Bangladesh', views: 2.4 },
+              ].map((item) => (
+                <div key={item.country}>
+                  <div className="mb-1 flex items-center justify-between text-[12.5px]">
+                    <span className="text-[#dddddd]">{item.country}</span>
+                    <span className="font-semibold tabular-nums text-white">{item.views.toFixed(1)}%</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#303030]">
+                    <div className="h-full rounded-full bg-[#a855f7]" style={{ width: `${item.views}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
 
           <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
             <div className="text-[13px] text-[#aaaaaa]">Subscribers gained</div>
