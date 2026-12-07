@@ -44,7 +44,7 @@ export const EarnView: React.FC<EarnViewProps> = ({
   } | null>(null);
 
 
-  // Newly enabled monetization first follows the YouTube Partner application flow.
+  // Full-screen YouTube-style Partner Program application progress page.
   if (
     channel.mode === 'monetized' &&
     (channel.monetizationApplicationStage === 'application' ||
@@ -52,47 +52,44 @@ export const EarnView: React.FC<EarnViewProps> = ({
   ) {
     const inReview = channel.monetizationApplicationStage === 'review';
     return (
-      <div className="space-y-5 pb-6 text-[#f1f1f1]">
-        <div className="pt-1">
-          <h1 className="text-[24px] font-bold">Earn</h1>
-          <p className="mt-2 text-[13px] text-[#aaaaaa]">Complete these steps to start earning with YouTube</p>
-        </div>
-        <div className="rounded-2xl border border-white/[0.08] bg-[#181818] p-4 space-y-4">
-          <div>
-            <h2 className="text-[17px] font-bold">Steps to apply</h2>
-            <p className="mt-1 text-[12px] text-[#aaaaaa]">Your channel needs to complete the following steps</p>
-          </div>
-          {[
-            { title: 'Review Base Terms', desc: 'Accept the YouTube Partner Program base terms', done: true },
-            { title: 'Sign up for AdSense for YouTube', desc: 'Create or connect your AdSense for YouTube account', done: true },
-            { title: 'Get reviewed', desc: 'YouTube will review your channel for policy compliance', done: inReview },
-          ].map((step, index) => (
-            <div key={step.title} className="flex items-start gap-3 border-t border-white/[0.07] pt-4">
-              <div className={'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold ' + (step.done ? 'bg-[#2ba640]/20 text-[#4ade80]' : 'bg-white/10 text-[#aaaaaa]')}>
-                {step.done ? '✓' : index + 1}
-              </div>
+      <div className="-mx-4 -mt-4 min-h-[calc(100dvh-145px)] bg-white px-5 pb-8 pt-5 text-[#0f0f0f]">
+        <div className="mx-auto w-full max-w-2xl">
+          <h1 className="text-[21px] font-semibold leading-tight">Steps to apply</h1>
+          <div className="mt-6 space-y-0">
+            <div className="flex items-start gap-4 border-b border-[#e5e5e5] py-5 first:pt-0">
+              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[16px] font-semibold text-[#606060]">✓</div>
               <div className="min-w-0 flex-1">
-                <div className="text-[14px] font-semibold">{step.title}</div>
-                <p className="mt-1 text-[12px] leading-relaxed text-[#aaaaaa]">{step.desc}</p>
+                <h2 className="text-[14px] font-semibold">Review Base Terms</h2>
+                <p className="mt-1.5 text-[12px] leading-[1.55] text-[#606060]">You have accepted the YouTube Partner Programme terms.</p>
+                <span className="mt-2 inline-flex rounded-sm bg-[#e8f5e9] px-2 py-1 text-[10px] font-medium text-[#188038]">Completed</span>
               </div>
-              {index < 2 && <span className="text-[11px] text-[#4ade80]">Completed</span>}
-              {index === 2 && inReview && <span className="text-[11px] text-[#facc15]">In review</span>}
             </div>
-          ))}
-        </div>
-        {!inReview ? (
-          <button type="button" onClick={() => onUpdateMonetizationStage('review')} className="w-full rounded-full bg-[#f1f1f1] py-3 text-[14px] font-semibold text-[#0f0f0f]">
-            Get reviewed
-          </button>
-        ) : (
-          <div className="rounded-xl border border-[#facc15]/20 bg-[#facc15]/[0.07] p-4">
-            <div className="text-[14px] font-semibold">Your channel is being reviewed</div>
-            <p className="mt-1 text-[12px] text-[#aaaaaa]">This is a demo flow in this app; no real YouTube application or review is submitted.</p>
-            <button type="button" onClick={() => onUpdateMonetizationStage('approved')} className="mt-4 w-full rounded-full bg-[#f1f1f1] py-3 text-[14px] font-semibold text-[#0f0f0f]">
-              Complete demo review
-            </button>
+            <div className="flex items-start gap-4 border-b border-[#e5e5e5] py-5">
+              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold text-[#606060]">2</div>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-[14px] font-semibold">Sign up for AdSense for YouTube</h2>
+                <p className="mt-1.5 text-[12px] leading-[1.55] text-[#606060]">You have successfully linked an AdSense for YouTube account.</p>
+                <span className="mt-2 inline-flex rounded-sm bg-[#f3e8fd] px-2 py-1 text-[10px] font-medium text-[#7b1fa2]">In progress</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-4 py-5">
+              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold text-[#606060]">3</div>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-[14px] font-semibold">Get reviewed</h2>
+                <p className="mt-1.5 text-[12px] leading-[1.55] text-[#606060]">YouTube will review your channel to make sure that it complies with the YouTube monetisation policies. This usually takes about a month.</p>
+                {inReview && <span className="mt-2 inline-flex rounded-sm bg-[#e8f5e9] px-2 py-1 text-[10px] font-medium text-[#188038]">In review</span>}
+              </div>
+            </div>
           </div>
-        )}
+          {inReview && (
+            <div className="mt-3 border-t border-[#e5e5e5] pt-4">
+              <p className="text-[12px] leading-relaxed text-[#606060]">This is a demo status in this app. No real YouTube application or channel review is submitted.</p>
+              <button type="button" onClick={() => onUpdateMonetizationStage('approved')} className="mt-4 w-full rounded-full bg-[#0f0f0f] py-3 text-[13px] font-semibold text-white">
+                Complete demo review
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     );
   }
