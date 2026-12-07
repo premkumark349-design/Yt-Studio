@@ -111,6 +111,14 @@ export const DEFAULT_NON_MONETIZED_CHANNEL: ChannelProfile = {
       { label: 'Female', percent: 51.3 },
       { label: 'User specified', percent: 0.0 },
     ],
+    topGeographies: [
+      { label: 'India', percent: 65.1 },
+      { label: 'Iraq', percent: 5.2 },
+      { label: 'Bangladesh', percent: 2.4 },
+      { label: 'United States', percent: 2.1 },
+      { label: 'Pakistan', percent: 1.8 },
+      { label: 'Other', percent: 23.4 },
+    ],
     watchTimeFromSubs: {
       notSubscribed: 99.8,
       subscribed: 0.2,
