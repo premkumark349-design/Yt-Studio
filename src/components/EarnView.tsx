@@ -69,7 +69,7 @@ export const EarnView: React.FC<EarnViewProps> = ({
               <div className="min-w-0 flex-1">
                 <h2 className="text-[14px] font-semibold">Sign up for AdSense for YouTube</h2>
                 <p className="mt-1.5 text-[12px] leading-[1.55] text-[#606060]">You have successfully linked an AdSense for YouTube account.</p>
-                <span className="mt-2 inline-flex rounded-sm bg-[#f3e8fd] px-2 py-1 text-[10px] font-medium text-[#7b1fa2]">In progress</span>
+                <span className="mt-2 inline-flex rounded-sm bg-[#e8f5e9] px-2 py-1 text-[10px] font-medium text-[#188038]">Completed</span>
               </div>
             </div>
             <div className="flex items-start gap-4 py-5">
@@ -81,7 +81,11 @@ export const EarnView: React.FC<EarnViewProps> = ({
               </div>
             </div>
           </div>
-          {inReview && (
+          {!inReview ? (
+            <button type="button" onClick={() => onUpdateMonetizationStage('review')} className="mt-4 w-full rounded-full bg-[#0f0f0f] py-3 text-[13px] font-semibold text-white">
+              Get reviewed
+            </button>
+          ) : (
             <div className="mt-3 border-t border-[#e5e5e5] pt-4">
               <p className="text-[12px] leading-relaxed text-[#606060]">This is a demo status in this app. No real YouTube application or channel review is submitted.</p>
               <button type="button" onClick={() => onUpdateMonetizationStage('approved')} className="mt-4 w-full rounded-full bg-[#0f0f0f] py-3 text-[13px] font-semibold text-white">
