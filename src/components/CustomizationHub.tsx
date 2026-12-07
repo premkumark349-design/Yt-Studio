@@ -1103,7 +1103,8 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
                       onUpdateChannel((ch) => ({
                         ...ch,
                         mode: 'monetized',
-                        monetizationWelcomePending: true,
+                        monetizationWelcomePending: false,
+                        monetizationApplicationStage: 'application',
                       }))
                     }
                     className="px-3 py-1.5 rounded-lg bg-[#2ba640] text-white text-[12px] font-semibold whitespace-nowrap shrink-0"
@@ -1123,7 +1124,11 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
                 <button
                   type="button"
                   disabled={activeChannel.monetizationApplicationStage !== 'review'}
-                  onClick={() => onUpdateChannel((ch) => ({ ...ch, monetizationApplicationStage: 'approved' }))}
+                  onClick={() => onUpdateChannel((ch) => ({
+                    ...ch,
+                    monetizationApplicationStage: 'approved',
+                    monetizationWelcomePending: true,
+                  }))}
                   className="w-full rounded-lg bg-[#2ba640] py-2.5 text-[12px] font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Complete demo review
