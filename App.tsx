@@ -102,7 +102,44 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<StudioTab>('dashboard');
   const [showTabSpinner, setShowTabSpinner] = useState(false);
+  const [pullDistance, setPullDistance] = useState(0);
+  const [showPullSpinner, setShowPullSpinner] = useState(false);
+  const pullStartY = React.useRef(0);
+  const pullActive = React.useRef(false);
+  const pullResetTimer = React.useRef<number | null>(null);
   const tabChangeCount = React.useRef(0);
+
+  const handlePullStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (window.scrollY > 0 || isInSubView) return;
+    pullStartY.current = event.touches[0]?.clientY ?? 0;
+    pullActive.current = true;
+  };
+
+  const handlePullMove = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (!pullActive.current) return;
+    const distance = (event.touches[0]?.clientY ?? 0) - pullStartY.current;
+    if (distance <= 0) {
+      setPullDistance(0);
+      return;
+    }
+    if (distance > 6 && window.scrollY <= 0) event.preventDefault();
+    setPullDistance(Math.min(88, distance * 0.55));
+  };
+
+  const handlePullEnd = () => {
+    if (!pullActive.current) return;
+    pullActive.current = false;
+    if (pullDistance >= 52) {
+      setShowPullSpinner(true);
+      if (pullResetTimer.current !== null) window.clearTimeout(pullResetTimer.current);
+      pullResetTimer.current = window.setTimeout(() => {
+        setShowPullSpinner(false);
+        setPullDistance(0);
+      }, 750);
+    } else {
+      setPullDistance(0);
+    }
+  };
 
   const handleTabChange = (tab: StudioTab) => {
     if (tab === activeTab) return;
@@ -358,6 +395,10 @@ export default function App() {
 
   return (
     <div
+      onTouchStart={handlePullStart}
+      onTouchMove={handlePullMove}
+      onTouchEnd={handlePullEnd}
+      onTouchCancel={handlePullEnd}
       className={`min-h-screen bg-[#0f0f0f] text-[#f1f1f1] ${
         useMobileFrame
           ? 'lg:flex lg:items-center lg:justify-center lg:py-6 lg:bg-[#070707]'
@@ -568,12 +609,13 @@ export default function App() {
         </nav>
       </div>
 
-      {showTabSpinner && (
+      {(showTabSpinner || showPullSpinner || pullDistance > 0) && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center pointer-events-none"
+          className="fixed left-1/2 z-[60] -translate-x-1/2 pointer-events-none transition-[top,opacity] duration-150"
+          style={{ top: showPullSpinner ? 18 : Math.max(8, pullDistance - 34), opacity: showPullSpinner || pullDistance > 0 ? 1 : 0 }}
           aria-hidden="true"
         >
-          <div className="h-9 w-9 rounded-full border-[4px] border-white/80 border-t-white animate-spin shadow-[0_2px_12px_rgba(0,0,0,0.35)]" />
+          <div className={`h-8 w-8 rounded-full border-[3px] border-white/25 border-t-white shadow-[0_2px_12px_rgba(0,0,0,0.35)] ${showTabSpinner || showPullSpinner ? 'animate-spin' : ''}`} />
         </div>
       )}
 
