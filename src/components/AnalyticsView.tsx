@@ -250,7 +250,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   <div className="text-[12.5px] text-[#606060]">
                     {card.label}
                   </div>
-                  <div className="text-[22px] font-bold text-[#ffffff] tabular-nums mt-0.5 tracking-tight">
+                  <div className="text-[22px] font-bold text-[#0f0f0f] tabular-nums mt-0.5 tracking-tight">
                     <span className="inline-flex items-center gap-1.5">
                       {card.value}
                       <span aria-label="Up" className="inline-flex items-center justify-center w-[15px] h-[15px] rounded-full bg-[#2ba640] text-[#0f0f0f] shrink-0">
@@ -283,7 +283,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 aria-label={`Select ${c.label}`}
                 onClick={() => setOverviewDot(idx)}
                 className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                  overviewDot === idx ? 'bg-white' : 'bg-[#d5d5d5]'
+                  overviewDot === idx ? 'bg-[#0f0f0f]' : 'bg-[#d5d5d5]'
                 }`}
               />
             ))}
@@ -336,7 +336,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               <span
                 key={i}
                 className={`w-1.5 h-1.5 rounded-full ${
-                  recapDot === i ? 'bg-white' : 'bg-[#d5d5d5]'
+                  recapDot === i ? 'bg-[#0f0f0f]' : 'bg-[#d5d5d5]'
                 }`}
               />
             ))}
