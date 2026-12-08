@@ -120,8 +120,9 @@ html[data-theme="light"] [data-theme-surface="dashboard"] [class*="text-[#e5e5e5
 html[data-theme="light"] [data-theme-surface="earn"] [class*="text-[#aaaaaa]"],
 html[data-theme="light"] [data-theme-surface="earn"] [class*="text-[#888888]"],
 html[data-theme="light"] [data-theme-surface="dashboard"] [class*="text-[#aaaaaa]"],
-html[data-theme="light"] [data-theme-surface="dashboard"] [class*="text-[#888888]"] {
-  color: #62666d !important;
+html[data-theme="light"] [data-theme-surface="dashboard"] [class*="text-[#888888]"],
+html[data-theme="light"] [data-theme-surface="dashboard"] [class*="text-[#d4d4d4]"] {
+  color: #5f6368 !important;
 }
 html[data-theme="light"] [data-theme-surface="earn"] [class*="border-white/"],
 html[data-theme="light"] [data-theme-surface="dashboard"] [class*="border-white/"] {
