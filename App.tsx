@@ -106,40 +106,10 @@ export default function App() {
   const [showPullSpinner, setShowPullSpinner] = useState(false);
   const pullStartY = React.useRef(0);
   const pullActive = React.useRef(false);
+  const pullDistanceRef = React.useRef(0);
+  const appRootRef = React.useRef<HTMLDivElement>(null);
   const pullResetTimer = React.useRef<number | null>(null);
   const tabChangeCount = React.useRef(0);
-
-  const handlePullStart = (event: React.TouchEvent<HTMLDivElement>) => {
-    if (window.scrollY > 0 || isInSubView) return;
-    pullStartY.current = event.touches[0]?.clientY ?? 0;
-    pullActive.current = true;
-  };
-
-  const handlePullMove = (event: React.TouchEvent<HTMLDivElement>) => {
-    if (!pullActive.current) return;
-    const distance = (event.touches[0]?.clientY ?? 0) - pullStartY.current;
-    if (distance <= 0) {
-      setPullDistance(0);
-      return;
-    }
-    if (distance > 6 && window.scrollY <= 0) event.preventDefault();
-    setPullDistance(Math.min(88, distance * 0.55));
-  };
-
-  const handlePullEnd = () => {
-    if (!pullActive.current) return;
-    pullActive.current = false;
-    if (pullDistance >= 52) {
-      setShowPullSpinner(true);
-      if (pullResetTimer.current !== null) window.clearTimeout(pullResetTimer.current);
-      pullResetTimer.current = window.setTimeout(() => {
-        setShowPullSpinner(false);
-        setPullDistance(0);
-      }, 750);
-    } else {
-      setPullDistance(0);
-    }
-  };
 
   const handleTabChange = (tab: StudioTab) => {
     if (tab === activeTab) return;
@@ -306,6 +276,71 @@ export default function App() {
   const isInSubView = selectedVideo !== null || activeOverlay !== 'none';
   const useMobileFrame = layout.mobileFrameOnDesktop;
 
+  useEffect(() => {
+    const root = appRootRef.current;
+    if (!root) return;
+    let startY = 0;
+    let pulling = false;
+    let distance = 0;
+
+    const getScrollTop = () => Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
+    const onStart = (event: TouchEvent) => {
+      if (isInSubView || getScrollTop() > 0 || event.touches.length !== 1) {
+        pulling = false;
+        return;
+      }
+      startY = event.touches[0].clientY;
+      distance = 0;
+      pulling = true;
+    };
+    const onMove = (event: TouchEvent) => {
+      if (!pulling || event.touches.length !== 1) return;
+      const delta = event.touches[0].clientY - startY;
+      if (delta <= 0) {
+        distance = 0;
+        pullDistanceRef.current = 0;
+        setPullDistance(0);
+        return;
+      }
+      if (getScrollTop() <= 0) {
+        event.preventDefault();
+        distance = Math.min(104, delta * 0.65);
+        pullDistanceRef.current = distance;
+        setPullDistance(distance);
+      } else {
+        pulling = false;
+      }
+    };
+    const onEnd = () => {
+      if (!pulling) return;
+      pulling = false;
+      if (distance >= 48) {
+        setShowPullSpinner(true);
+        if (pullResetTimer.current !== null) window.clearTimeout(pullResetTimer.current);
+        pullResetTimer.current = window.setTimeout(() => {
+          setShowPullSpinner(false);
+          setPullDistance(0);
+          pullDistanceRef.current = 0;
+        }, 850);
+      } else {
+        setPullDistance(0);
+        pullDistanceRef.current = 0;
+      }
+      distance = 0;
+    };
+
+    root.addEventListener('touchstart', onStart, { passive: true });
+    root.addEventListener('touchmove', onMove, { passive: false });
+    root.addEventListener('touchend', onEnd, { passive: true });
+    root.addEventListener('touchcancel', onEnd, { passive: true });
+    return () => {
+      root.removeEventListener('touchstart', onStart);
+      root.removeEventListener('touchmove', onMove);
+      root.removeEventListener('touchend', onEnd);
+      root.removeEventListener('touchcancel', onEnd);
+    };
+  }, [isInSubView]);
+
   const renderMainContent = () => {
     if (activeOverlay === 'notifications') {
       return (
@@ -395,10 +430,8 @@ export default function App() {
 
   return (
     <div
-      onTouchStart={handlePullStart}
-      onTouchMove={handlePullMove}
-      onTouchEnd={handlePullEnd}
-      onTouchCancel={handlePullEnd}
+      ref={appRootRef}
+      style={{ overscrollBehaviorY: 'contain' }}
       className={`min-h-screen bg-[#0f0f0f] text-[#f1f1f1] ${
         useMobileFrame
           ? 'lg:flex lg:items-center lg:justify-center lg:py-6 lg:bg-[#070707]'
