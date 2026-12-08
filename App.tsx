@@ -283,7 +283,8 @@ export default function App() {
     let pulling = false;
     let distance = 0;
 
-    const getScrollTop = () => Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
+    const scrollContainer = root.querySelector<HTMLElement>('[data-studio-scroll-container]');
+    const getScrollTop = () => Math.max(scrollContainer?.scrollTop || 0, window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
     const onStart = (event: TouchEvent) => {
       if (isInSubView || getScrollTop() > 0 || event.touches.length !== 1) {
         pulling = false;
@@ -329,15 +330,15 @@ export default function App() {
       distance = 0;
     };
 
-    root.addEventListener('touchstart', onStart, { passive: true });
-    root.addEventListener('touchmove', onMove, { passive: false });
-    root.addEventListener('touchend', onEnd, { passive: true });
-    root.addEventListener('touchcancel', onEnd, { passive: true });
+    window.addEventListener('touchstart', onStart, { passive: true, capture: true });
+    window.addEventListener('touchmove', onMove, { passive: false, capture: true });
+    window.addEventListener('touchend', onEnd, { passive: true, capture: true });
+    window.addEventListener('touchcancel', onEnd, { passive: true, capture: true });
     return () => {
-      root.removeEventListener('touchstart', onStart);
-      root.removeEventListener('touchmove', onMove);
-      root.removeEventListener('touchend', onEnd);
-      root.removeEventListener('touchcancel', onEnd);
+      window.removeEventListener('touchstart', onStart, true);
+      window.removeEventListener('touchmove', onMove, true);
+      window.removeEventListener('touchend', onEnd, true);
+      window.removeEventListener('touchcancel', onEnd, true);
     };
   }, [isInSubView]);
 
@@ -431,7 +432,6 @@ export default function App() {
   return (
     <div
       ref={appRootRef}
-      style={{ overscrollBehaviorY: 'contain' }}
       className={`min-h-screen bg-[#0f0f0f] text-[#f1f1f1] ${
         useMobileFrame
           ? 'lg:flex lg:items-center lg:justify-center lg:py-6 lg:bg-[#070707]'
