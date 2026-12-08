@@ -150,3 +150,20 @@ html[data-theme="dark"] [data-theme-surface="analytics"] [class*="border-[#e5e5e
 html[data-theme="dark"] [data-theme-surface="analytics"] [class*="shadow-\\["] {
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.22) !important;
 }
+
+
+/* Bottom tab bar follows the selected Studio theme. */
+html[data-theme="dark"] [data-theme-surface="bottom-nav"] {
+  background-color: #0f0f0f !important;
+  border-top-color: rgb(255 255 255 / 0.12) !important;
+}
+html[data-theme="dark"] [data-theme-surface="bottom-nav"] [data-nav-item] {
+  color: #bdbdbd !important;
+}
+html[data-theme="dark"] [data-theme-surface="bottom-nav"] [data-nav-item].text-\\[\\#0f0f0f\\] {
+  color: #ffffff !important;
+}
+html[data-theme="dark"] [data-theme-surface="bottom-nav"] [data-nav-item] span.bg-\\[\\#0f0f0f\\] {
+  background-color: #ffffff !important;
+  color: #0f0f0f !important;
+}
