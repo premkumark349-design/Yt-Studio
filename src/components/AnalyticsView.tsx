@@ -244,16 +244,16 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               <div
                 key={card.id}
                 onClick={() => setOverviewDot(idx)}
-                className={`min-w-[84%] sm:min-w-[46%] lg:min-w-[32%] snap-start bg-[#1f1f1f] rounded-xl ${cardPad} border border-white/[0.05]`}
+                className={`min-w-[84%] sm:min-w-[46%] lg:min-w-[32%] snap-start bg-white rounded-xl ${cardPad} border border-[#e5e5e5]`}
               >
                 <div>
-                  <div className="text-[12.5px] text-[#aaaaaa]">
+                  <div className="text-[12.5px] text-[#606060]">
                     {card.label}
                   </div>
                   <div className="text-[22px] font-bold text-[#ffffff] tabular-nums mt-0.5 tracking-tight">
                     <span className="inline-flex items-center gap-1.5">
                       {card.value}
-                      <span aria-label="Up" className="inline-flex items-center justify-center w-[15px] h-[15px] rounded-full bg-[#2ba640] text-white shrink-0">
+                      <span aria-label="Up" className="inline-flex items-center justify-center w-[15px] h-[15px] rounded-full bg-[#2ba640] text-[#0f0f0f] shrink-0">
                         <ArrowUp className="w-[10px] h-[10px]" strokeWidth={3} />
                       </span>
                     </span>
@@ -268,6 +268,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     numberSystem={layout.numberSystem}
                     styleMode={layout.chartStyle}
                     showGrid={layout.chartGridLines}
+                    height={132}
                     valuePrefix={card.prefix}
                   />
                 </div>
@@ -282,7 +283,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 aria-label={`Select ${c.label}`}
                 onClick={() => setOverviewDot(idx)}
                 className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                  overviewDot === idx ? 'bg-white' : 'bg-[#555555]'
+                  overviewDot === idx ? 'bg-white' : 'bg-[#d5d5d5]'
                 }`}
               />
             ))}
@@ -312,13 +313,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 key={r.title}
                 type="button"
                 onClick={() => setRecapDot(i)}
-                className="min-w-[85%] sm:min-w-[48%] snap-start bg-[#1f1f1f] hover:bg-[#262626] rounded-xl px-3.5 py-3 border border-white/[0.05] flex items-center justify-between gap-3 text-left transition-colors"
+                className="min-w-[85%] sm:min-w-[48%] snap-start bg-white hover:bg-[#f7f7f7] rounded-xl px-3.5 py-3 border border-[#e5e5e5] flex items-center justify-between gap-3 text-left transition-colors"
               >
                 <div>
-                  <div className="text-[13.5px] font-semibold text-[#f1f1f1]">
+                  <div className="text-[13.5px] font-semibold text-[#0f0f0f]">
                     {r.title}
                   </div>
-                  <div className="text-[11.5px] text-[#aaaaaa] mt-0.5">
+                  <div className="text-[11.5px] text-[#606060] mt-0.5">
                     {r.subtitle}
                   </div>
                 </div>
@@ -335,7 +336,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               <span
                 key={i}
                 className={`w-1.5 h-1.5 rounded-full ${
-                  recapDot === i ? 'bg-white' : 'bg-[#555555]'
+                  recapDot === i ? 'bg-white' : 'bg-[#d5d5d5]'
                 }`}
               />
             ))}
@@ -348,7 +349,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       return (
         <div
           key="topContent"
-          className={`bg-[#1f1f1f] rounded-xl ${cardPad} border border-white/[0.05]`}
+          className={`bg-white rounded-xl ${cardPad} border border-[#e5e5e5]`}
         >
           <button
             type="button"
@@ -356,14 +357,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             className="w-full text-left mb-3 group"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-[15.5px] font-bold text-[#f1f1f1]">
+              <h3 className="text-[15.5px] font-bold text-[#0f0f0f]">
                 Top content
               </h3>
               <span className="text-[11.5px] text-[#3ea6ff] group-hover:underline">
                 See all
               </span>
             </div>
-            <div className="text-[12px] text-[#aaaaaa] mt-0.5">
+            <div className="text-[12px] text-[#606060] mt-0.5">
               Views · {analytics.dateRangeLabel}
             </div>
           </button>
@@ -374,7 +375,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 key={v.id}
                 type="button"
                 onClick={() => onSelectVideo(v)}
-                className="w-full text-left flex items-center gap-2.5 hover:bg-white/[0.03] rounded-lg p-1 -mx-1 transition-colors"
+                className="w-full text-left flex items-center gap-2.5 hover:bg-[#f7f7f7] rounded-lg p-1 -mx-1 transition-colors"
               >
                 <VideoThumbnail
                   src={v.thumbnail}
@@ -383,10 +384,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   isShort={v.isShort}
                   size="xs"
                 />
-                <div className="text-[13px] text-[#f1f1f1] truncate flex-1">
+                <div className="text-[13px] text-[#0f0f0f] truncate flex-1">
                   {v.title}
                 </div>
-                <div className="text-[13px] font-medium text-[#f1f1f1] tabular-nums shrink-0 pl-2">
+                <div className="text-[13px] font-medium text-[#0f0f0f] tabular-nums shrink-0 pl-2">
                   {formatStudioNumber(v.views, layout.numberSystem)}
                 </div>
               </button>
@@ -400,17 +401,17 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       return (
         <div
           key="realtime"
-          className={`bg-[#1f1f1f] rounded-xl ${cardPad} border border-white/[0.05]`}
+          className={`bg-white rounded-xl ${cardPad} border border-[#e5e5e5]`}
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="text-[15.5px] font-bold text-[#f1f1f1]">
+              <h3 className="text-[15.5px] font-bold text-[#0f0f0f]">
                 Real time
               </h3>
-              <div className="text-[22px] font-bold text-white tabular-nums mt-0.5">
+              <div className="text-[22px] font-bold text-[#0f0f0f] tabular-nums mt-0.5">
                 {formatStudioNumber(analytics.realtimeViews48h, layout.numberSystem)}
               </div>
-              <div className="text-[12px] text-[#aaaaaa]">Views · 48 hours</div>
+              <div className="text-[12px] text-[#606060]">Views · 48 hours</div>
             </div>
             <div className="w-[54%] pt-2">
               <RealtimeBarChart
@@ -426,7 +427,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 key={v.id}
                 type="button"
                 onClick={() => onSelectVideo(v)}
-                className="w-full text-left flex items-center gap-2.5 hover:bg-white/[0.03] rounded-lg p-1 -mx-1 transition-colors"
+                className="w-full text-left flex items-center gap-2.5 hover:bg-[#f7f7f7] rounded-lg p-1 -mx-1 transition-colors"
               >
                 <VideoThumbnail
                   src={v.thumbnail}
@@ -435,14 +436,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   isShort={v.isShort}
                   size="xs"
                 />
-                <div className="text-[13px] text-[#f1f1f1] truncate flex-1">
+                <div className="text-[13px] text-[#0f0f0f] truncate flex-1">
                   {v.title}
                 </div>
-                <div className="text-[13px] font-medium text-[#f1f1f1] tabular-nums shrink-0 w-9 text-right">
+                <div className="text-[13px] font-medium text-[#0f0f0f] tabular-nums shrink-0 w-9 text-right">
                   {formatStudioNumber(v.realtimeViews48h, layout.numberSystem)}
                 </div>
                 {/* Mini spark bars matching 0:24 */}
-                <div className="flex items-end gap-[1.5px] h-4 w-11 shrink-0 border-b border-[#333333]">
+                <div className="flex items-end gap-[1.5px] h-4 w-11 shrink-0 border-b border-[#e5e5e5]">
                   {[2, 5, 1, 8, 3, 6, 2, 4, 1, 3].map((h, idx) => (
                     <span
                       key={idx}
@@ -468,7 +469,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   return (
     <div className="space-y-3.5 pb-4">
       {/* Sub-navigation bar */}
-      <div className="flex items-center gap-5 border-b border-white/[0.08] -mx-3 px-3 overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-5 border-b border-[#e5e5e5] -mx-3 px-3 overflow-x-auto no-scrollbar">
         {subTabs.map((tab) => (
           <button
             key={tab.id}
@@ -476,13 +477,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             onClick={() => setSubTab(tab.id)}
             className={`pb-2.5 text-[13.5px] font-medium whitespace-nowrap relative transition-colors ${
               activeSubTab === tab.id
-                ? 'text-white'
-                : 'text-[#aaaaaa] hover:text-white'
+                ? 'text-[#0f0f0f]'
+                : 'text-[#606060] hover:text-[#0f0f0f]'
             }`}
           >
             {tab.label}
             {activeSubTab === tab.id && (
-              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-white rounded-full" />
+              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0f0f0f] rounded-full" />
             )}
           </button>
         ))}
