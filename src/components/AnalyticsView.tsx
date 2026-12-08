@@ -244,19 +244,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               <div
                 key={card.id}
                 onClick={() => setOverviewDot(idx)}
-                className={`min-w-[84%] sm:min-w-[46%] lg:min-w-[32%] snap-start bg-white rounded-xl ${cardPad} border border-[#e5e5e5]`}
+                className={`min-w-[86%] sm:min-w-[46%] lg:min-w-[32%] snap-start bg-white rounded-xl ${cardPad} border border-[#e5e5e5]`}
               >
                 <div>
                   <div className="text-[12.5px] text-[#606060]">
                     {card.label}
                   </div>
                   <div className="text-[22px] font-bold text-[#0f0f0f] tabular-nums mt-0.5 tracking-tight">
-                    <span className="inline-flex items-center gap-1.5">
-                      {card.value}
-                      <span aria-label="Up" className="inline-flex items-center justify-center w-[15px] h-[15px] rounded-full bg-[#2ba640] text-[#0f0f0f] shrink-0">
-                        <ArrowUp className="w-[10px] h-[10px]" strokeWidth={3} />
-                      </span>
-                    </span>
+{card.value}
                   </div>
                 </div>
                 <div className="mt-2">
@@ -268,7 +263,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     numberSystem={layout.numberSystem}
                     styleMode={layout.chartStyle}
                     showGrid={layout.chartGridLines}
-                    height={132}
+                    height={148}
                     valuePrefix={card.prefix}
                   />
                 </div>
@@ -293,55 +288,19 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     }
 
     if (widgetId === 'recapBanner') {
-      const recaps = [
-        {
-          title: 'Your November recap is here',
-          subtitle: `${formatStudioNumber(analytics.views28d, layout.numberSystem)} views in 28 days`,
-          iconBg: 'bg-[#3ea6ff]/15 text-[#3ea6ff]',
-        },
-        {
-          title: 'Your weekly recap is here',
-          subtitle: 'See what viewers loved most this week',
-          iconBg: 'bg-[#a78bfa]/15 text-[#a78bfa]',
-        },
-      ];
       return (
-        <div key="recapBanner">
-          <div className="flex gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-3 px-3">
-            {recaps.map((r, i) => (
-              <button
-                key={r.title}
-                type="button"
-                onClick={() => setRecapDot(i)}
-                className="min-w-[85%] sm:min-w-[48%] snap-start bg-white hover:bg-[#f7f7f7] rounded-xl px-3.5 py-3 border border-[#e5e5e5] flex items-center justify-between gap-3 text-left transition-colors"
-              >
-                <div>
-                  <div className="text-[13.5px] font-semibold text-[#0f0f0f]">
-                    {r.title}
-                  </div>
-                  <div className="text-[11.5px] text-[#606060] mt-0.5">
-                    {r.subtitle}
-                  </div>
-                </div>
-                <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${r.iconBg}`}
-                >
-                  <Calendar className="w-5 h-5" />
-                </div>
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center justify-center gap-1.5 mt-2">
-            {[0, 1].map((i) => (
-              <span
-                key={i}
-                className={`w-1.5 h-1.5 rounded-full ${
-                  recapDot === i ? 'bg-[#0f0f0f]' : 'bg-[#d5d5d5]'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
+        <button
+          key="recapBanner"
+          type="button"
+          className="w-full min-h-[88px] bg-white hover:bg-[#fafafa] rounded-2xl px-4 py-4 border border-[#e5e5e5] shadow-[0_2px_8px_rgba(0,0,0,0.07)] flex items-center justify-between gap-3 text-left transition-colors"
+        >
+          <span className="text-[15px] font-semibold text-[#0f0f0f]">
+            Your weekly recap is here
+          </span>
+          <span className="w-12 h-12 flex items-center justify-center shrink-0 text-[#a855f7]">
+            <Calendar className="w-11 h-11" strokeWidth={1.8} />
+          </span>
+        </button>
       );
     }
 
