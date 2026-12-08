@@ -3,7 +3,7 @@ import {
   LayoutGrid,
   PlaySquare,
   BarChart2,
-  MessageSquareText,
+  UsersRound,
   CircleDollarSign,
   PlusCircle,
   Bell,
@@ -83,7 +83,7 @@ const NAV_ITEMS: {
   { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
   { id: 'content', label: 'Content', icon: PlaySquare },
   { id: 'analytics', label: 'Analytics', icon: BarChart2 },
-  { id: 'community', label: 'Community', icon: MessageSquareText },
+  { id: 'community', label: 'Community', icon: UsersRound },
   { id: 'earn', label: 'Earn', icon: CircleDollarSign },
 ];
 
@@ -571,14 +571,15 @@ export default function App() {
           </main>
         </div>
 
-        {/* FIXED BOTTOM TAB BAR (Exact 5 tabs matching screenshot) */}
+        {/* FIXED BOTTOM TAB BAR — YouTube Studio reference layout */}
         <nav
           aria-label="Studio navigation"
-          className={`${
+          data-theme-surface="bottom-nav"
+          className={` ${
             useMobileFrame
               ? 'sticky bottom-0 left-0 right-0'
               : 'fixed bottom-0 left-0 right-0 lg:hidden'
-          } z-30 h-[56px] bg-[#0f0f0f]/95 backdrop-blur-md border-t border-white/[0.08] grid grid-cols-5 items-center shrink-0`}
+          } z-30 h-[64px] bg-white border-t border-[#e5e5e5] grid grid-cols-5 items-center shrink-0 px-1`}
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -592,16 +593,23 @@ export default function App() {
                   setActiveOverlay('none');
                   setActiveTab(item.id);
                 }}
-                className={`h-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
-                  isActive ? 'text-white' : 'text-[#909090] hover:text-[#cccccc]'
+                data-nav-item
+                className={`h-full min-w-0 flex flex-col items-center justify-center gap-[3px] transition-colors ${
+                  isActive ? 'text-[#0f0f0f]' : 'text-[#303030] hover:text-black'
                 }`}
               >
-                <Icon
-                  className={`w-[20px] h-[20px] ${
-                    isActive ? 'stroke-[2.2]' : 'stroke-[1.7]'
-                  }`}
-                />
-                <span className="text-[10px] font-medium leading-none tracking-tight">
+                <span className={`w-[26px] h-[26px] flex items-center justify-center shrink-0 ${
+                  isActive && item.id === 'analytics'
+                    ? 'rounded-[3px] bg-[#0f0f0f] text-white'
+                    : ''
+                }`}>
+                  <Icon
+                    className={`w-[23px] h-[23px] ${
+                      isActive ? 'stroke-[2.4]' : 'stroke-[2]'
+                    }`}
+                  />
+                </span>
+                <span className="block max-w-[68px] truncate text-[10px] font-medium leading-[12px] tracking-[-0.15px]">
                   {item.label}
                 </span>
               </button>
