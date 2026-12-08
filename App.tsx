@@ -112,7 +112,7 @@ export default function App() {
     tabChangeCount.current += 1;
     if (tabChangeCount.current % 3 === 0) {
       setShowTabSpinner(true);
-      window.setTimeout(() => setShowTabSpinner(false), 400);
+      window.setTimeout(() => setShowTabSpinner(false), 650);
     }
   };
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
@@ -573,7 +573,7 @@ export default function App() {
           className="fixed inset-0 z-[60] flex items-center justify-center pointer-events-none"
           aria-hidden="true"
         >
-          <div className="h-8 w-8 rounded-full border-[3px] border-white/25 border-t-white animate-spin shadow-lg" />
+          <div className="h-9 w-9 rounded-full border-[4px] border-[#8a8a8a] border-t-[#ff0033] animate-spin shadow-[0_2px_12px_rgba(0,0,0,0.35)]" />
         </div>
       )}
 
