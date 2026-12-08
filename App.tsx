@@ -112,7 +112,7 @@ export default function App() {
     tabChangeCount.current += 1;
     if (tabChangeCount.current % 3 === 0) {
       setShowTabSpinner(true);
-      window.setTimeout(() => setShowTabSpinner(false), 220);
+      window.setTimeout(() => setShowTabSpinner(false), 400);
     }
   };
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
