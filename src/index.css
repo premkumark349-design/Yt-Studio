@@ -128,3 +128,25 @@ html[data-theme="light"] [data-theme-surface="earn"] [class*="border-white/"],
 html[data-theme="light"] [data-theme-surface="dashboard"] [class*="border-white/"] {
   border-color: rgb(32 33 36 / 0.12) !important;
 }
+
+
+/* Analytics cards follow the active app theme instead of staying white in dark mode. */
+html[data-theme="dark"] [data-theme-surface="analytics"] [class*="bg-white"] {
+  background-color: #1f1f1f !important;
+}
+html[data-theme="dark"] [data-theme-surface="analytics"] [class*="hover\\:bg-[#fafafa]"]:hover,
+html[data-theme="dark"] [data-theme-surface="analytics"] [class*="hover\\:bg-[#f7f7f7]"]:hover {
+  background-color: #292929 !important;
+}
+html[data-theme="dark"] [data-theme-surface="analytics"] [class*="text-[#0f0f0f]"] {
+  color: #f1f1f1 !important;
+}
+html[data-theme="dark"] [data-theme-surface="analytics"] [class*="text-[#606060]"] {
+  color: #aaaaaa !important;
+}
+html[data-theme="dark"] [data-theme-surface="analytics"] [class*="border-[#e5e5e5]"] {
+  border-color: rgb(255 255 255 / 0.10) !important;
+}
+html[data-theme="dark"] [data-theme-surface="analytics"] [class*="shadow-\\["] {
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.22) !important;
+}
