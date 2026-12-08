@@ -321,254 +321,124 @@ export const EarnView: React.FC<EarnViewProps> = ({
     );
   }
 
-  // NON-MONETIZED MODE (Exact match to screen recording 1:11–1:15)
+  // NON-MONETIZED MODE — YouTube Partner onboarding layout.
   const { eligibility } = channel;
-  const subM1Pct = Math.min(
-    100,
-    (channel.subscribers / Math.max(1, eligibility.milestone1SubsGoal)) * 100
+  const uploads = eligibility.videosUploadedLast90Days ?? Math.min(channel.videos.length, 3);
+  const firstWatchGoal = 3000;
+  const firstShortsGoal = 3000000;
+  const fullWatchGoal = 4000;
+  const fullShortsGoal = 10000000;
+  const watchPct = Math.min(100, (eligibility.watchHoursQualified / firstWatchGoal) * 100);
+  const shortsPct = Math.min(100, (eligibility.shortsViewsQualified / firstShortsGoal) * 100);
+  const fullWatchPct = Math.min(100, (eligibility.watchHoursQualified / fullWatchGoal) * 100);
+  const fullShortsPct = Math.min(100, (eligibility.shortsViewsQualified / fullShortsGoal) * 100);
+
+  const progress = (value: number, goal: number) => (
+    <div className="h-[5px] w-full overflow-hidden rounded-full bg-[#e5e5e5]">
+      <div className="h-full rounded-full bg-[#065fd4]" style={{ width: `${Math.max(value > 0 ? 1.5 : 0, Math.min(100, value / goal * 100))}%` }} />
+    </div>
   );
-  const subM2Pct = Math.min(
-    100,
-    (channel.subscribers / Math.max(1, eligibility.milestone2SubsGoal)) * 100
+
+  const eligibilityNotice = (
+    <div className="flex items-start gap-2 rounded-xl bg-[#f8f8f8] px-3 py-3">
+      <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#606060]" />
+      <div className="text-[12px]">
+        <div className="font-medium text-[#0f0f0f]">Showing data as of: {eligibility.dataAsOf}</div>
+        <div className="mt-0.5 text-[#065fd4] underline">Learn more</div>
+      </div>
+    </div>
   );
-  const watchPct = Math.min(
-    100,
-    (eligibility.watchHoursQualified /
-      Math.max(1, eligibility.watchHoursGoal)) *
-      100
-  );
-  const shortsPct = Math.min(
-    100,
-    (eligibility.shortsViewsQualified /
-      Math.max(1, eligibility.shortsViewsGoal)) *
-      100
+
+  const metric = (label: string, value: number, goal: number, suffix: string, period: string, pct: number) => (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between gap-3 text-[12.5px] tabular-nums">
+        <span className="font-medium text-[#0f0f0f]">{label}</span>
+        <span className="shrink-0 text-[#606060]">{goal.toLocaleString()}</span>
+      </div>
+      {progress(value, goal)}
+      <div className="text-[11px] text-[#606060]">{period}</div>
+    </div>
   );
 
   return (
-    <div data-theme-surface="earn" className="space-y-4 pb-6">
-      <div className="pt-1">
-        <h1 className="text-[24px] font-bold text-white leading-tight tracking-tight">
-          Become a YouTube partner
-        </h1>
-      </div>
-
-      {/* Milestone 1 */}
-      <div className="space-y-2.5">
-        <div className="flex items-center gap-1.5 text-[12px] text-[#aaaaaa]">
-          <span>Next milestone</span>
-          <Lock className="w-3.5 h-3.5" />
-        </div>
-        <h2 className="text-[16.5px] font-bold text-white -mt-1">
-          Start your earning journey
-        </h2>
-        <p className="text-[12.5px] text-[#aaaaaa] leading-snug">
-          Earn income while connecting with your fans and gain access to support
-          forums and creator tools
-        </p>
-
-        <div className="grid grid-cols-2 gap-2.5 pt-1">
-          <div className="bg-[#1f1f1f] rounded-2xl p-3.5 border border-white/[0.05] text-center">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 mx-auto flex items-center justify-center mb-2.5">
-              <Sparkles className="w-6 h-6" />
-            </div>
-            <div className="text-[14px] font-bold text-white">Memberships</div>
-            <p className="text-[11.5px] text-[#aaaaaa] mt-1 leading-snug">
-              Create a fan club of members paying monthly for access to exclusive
-              perks
-            </p>
-          </div>
-          <div className="bg-[#1f1f1f] rounded-2xl p-3.5 border border-white/[0.05] text-center">
-            <div className="w-12 h-12 rounded-2xl bg-violet-500/15 text-violet-400 mx-auto flex items-center justify-center mb-2.5">
-              <HeartHandshake className="w-6 h-6" />
-            </div>
-            <div className="text-[14px] font-bold text-white">Supers</div>
-            <p className="text-[11.5px] text-[#aaaaaa] mt-1 leading-snug">
-              Engage with fans who show support through one-time, interactive
-              purchases
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Eligibility Block 1 */}
-      <div className="space-y-2.5">
-        <h3 className="text-[15.5px] font-bold text-white">Eligibility</h3>
-
-        <div className="bg-[#1f1f1f] rounded-xl p-3 border border-white/[0.05] flex items-start gap-2.5">
-          <Info className="w-4 h-4 text-[#f1f1f1] shrink-0 mt-0.5" />
-          <div className="text-[12.5px]">
-            <div className="text-[#f1f1f1] font-medium">
-              Showing data as of: {eligibility.dataAsOf}
-            </div>
-            <div className="text-[#3ea6ff] text-[12px] mt-0.5">Learn more</div>
-          </div>
-        </div>
-
+    <div data-theme-surface="earn" className="-mx-3 -mt-2.5 min-h-screen bg-white px-3 pb-8 pt-3 text-[#0f0f0f]">
+      <div className="space-y-5">
         <div className="pt-1">
-          <div className="flex items-center justify-between text-[13px] tabular-nums mb-1.5">
-            <span className="font-semibold text-white">
-              {channel.subscribers.toLocaleString()} subscribers
-            </span>
-            <span className="text-[#aaaaaa]">
-              {eligibility.milestone1SubsGoal.toLocaleString()}
-            </span>
-          </div>
-          <div className="h-2 w-full bg-[#303030] rounded-full overflow-hidden">
-            <div
-              className="h-full bg-[#3ea6ff] rounded-full transition-all"
-              style={{ width: `${Math.max(3, subM1Pct)}%` }}
-            />
-          </div>
+          <h1 className="text-[21px] font-bold leading-tight tracking-tight">Become a YouTube Partner</h1>
         </div>
 
-        <div className="space-y-2 pt-1">
-          <button
-            type="button"
-            onClick={() => setNotified((v) => !v)}
-            className="w-full py-2.5 rounded-full bg-[#272727] hover:bg-[#333333] text-[13px] font-semibold text-white transition-colors"
-          >
-            {notified ? 'Notification enabled ✓' : 'Get notified'}
-          </button>
-          <div className="text-center text-[11.5px] text-[#aaaaaa]">
-            Complete 2-Step Verification to apply
-          </div>
-        </div>
-      </div>
-
-      {/* Future Milestone */}
-      <div className="space-y-2.5 pt-2 border-t border-white/[0.08]">
-        <div className="flex items-center gap-1.5 text-[12px] text-[#aaaaaa]">
-          <span>Future milestone</span>
-          <Lock className="w-3.5 h-3.5" />
-        </div>
-        <h2 className="text-[16.5px] font-bold text-white -mt-1">
-          Continue to grow
-        </h2>
-        <p className="text-[12.5px] text-[#aaaaaa] leading-snug">
-          Unlock even more ways to earn, including the option to show ads on
-          videos
-        </p>
-
-        <div className="grid grid-cols-2 gap-2.5 pt-1">
-          <div className="bg-[#1f1f1f] rounded-2xl p-3.5 border border-white/[0.05] text-center">
-            <div className="w-12 h-12 rounded-2xl bg-sky-500/15 text-sky-400 mx-auto flex items-center justify-center mb-2.5">
-              <PlaySquare className="w-6 h-6" />
+        <section className="space-y-2">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#606060]"><span>Next milestone</span><Lock className="h-3 w-3" /></div>
+          <h2 className="text-[14px] font-bold">Start your earning journey</h2>
+          <p className="text-[11.5px] leading-snug text-[#606060]">Earn income while connecting with your fans and gain access to support forums and creator tools</p>
+          <div className="flex gap-2.5 overflow-x-auto pb-1">
+            <div className="min-w-[145px] flex-1 rounded-xl border border-[#eeeeee] p-3 text-center shadow-sm">
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-[#e8f5e9] text-[#20a34a]"><Sparkles className="h-7 w-7" /></div>
+              <div className="text-[13px] font-bold">Memberships</div>
+              <p className="mt-1 text-[10.5px] leading-snug text-[#606060]">Create a fan club of members paying monthly for access to exclusive perks</p>
             </div>
-            <div className="text-[14px] font-bold text-white">
-              Watch page ads
+            <div className="min-w-[145px] flex-1 rounded-xl border border-[#eeeeee] p-3 text-center shadow-sm">
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-[#f1e8ff] text-[#8954d8]"><HeartHandshake className="h-7 w-7" /></div>
+              <div className="text-[13px] font-bold">Supers</div>
+              <p className="mt-1 text-[10.5px] leading-snug text-[#606060]">Engage with fans who show support through one-time, interactive purchases</p>
             </div>
-            <p className="text-[11.5px] text-[#aaaaaa] mt-1 leading-snug">
-              Earn from ads and YouTube Premium on the watch page
-            </p>
           </div>
-          <div className="bg-[#1f1f1f] rounded-2xl p-3.5 border border-white/[0.05] text-center">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 mx-auto flex items-center justify-center mb-2.5">
-              <Tv className="w-6 h-6" />
+        </section>
+
+        <section className="space-y-3">
+          <h3 className="text-[14px] font-bold">Eligibility</h3>
+          {eligibilityNotice}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[12.5px]"><span className="font-medium">{uploads} video uploads</span><span className="text-[#606060]">3</span></div>
+            {progress(uploads, 3)}
+            <div className="text-[11px] text-[#606060]">last 90 days</div>
+          </div>
+          <div className="py-0.5 text-center text-[11px] text-[#606060]">and one of the following</div>
+          {metric("Qualified watch hours", eligibility.watchHoursQualified, firstWatchGoal, "", "last 365 days", watchPct)}
+          {metric(`${formatStudioNumber(eligibility.shortsViewsQualified, layout.numberSystem)} qualified Shorts views`, eligibility.shortsViewsQualified, firstShortsGoal, "", "last 90 days", shortsPct)}
+          <div className="space-y-2 border-t border-[#eeeeee] pt-3">
+            <div className="flex items-center gap-2 text-[12.5px] font-semibold"><Lock className="h-4 w-4 text-[#606060]" />2-Step Verification</div>
+            <button type="button" onClick={() => setNotified(v => !v)} className="w-full rounded-full bg-[#f1f1f1] py-2.5 text-[12px] font-semibold text-[#0f0f0f]">{notified ? "Notification enabled ✓" : "Get notified"}</button>
+            <div className="text-center text-[10.5px] text-[#606060]">Complete 2-step verification to apply</div>
+          </div>
+        </section>
+
+        <section className="space-y-2.5 border-t border-[#eeeeee] pt-4">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#606060]"><span>Future milestone</span><Lock className="h-3 w-3" /></div>
+          <h2 className="text-[14px] font-bold">Continue to grow</h2>
+          <p className="text-[11.5px] leading-snug text-[#606060]">Unlock even more ways to earn — including the option to show ads on videos</p>
+          <div className="flex gap-2.5 overflow-x-auto pb-1">
+            <div className="min-w-[145px] flex-1 rounded-xl border border-[#eeeeee] p-3 text-center shadow-sm">
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-[#fff0e8] text-[#e87525]"><PlaySquare className="h-7 w-7" /></div>
+              <div className="text-[13px] font-bold">Watch Page Ads</div>
+              <p className="mt-1 text-[10.5px] leading-snug text-[#606060]">Earn from ads and YouTube Premium on the Watch Page</p>
             </div>
-            <div className="text-[14px] font-bold text-white">
-              Shorts Feed ads
+            <div className="min-w-[145px] flex-1 rounded-xl border border-[#eeeeee] p-3 text-center shadow-sm">
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-[#fff8df] text-[#d49b00]"><Tv className="h-7 w-7" /></div>
+              <div className="text-[13px] font-bold">Shorts Feed Ads</div>
+              <p className="mt-1 text-[10.5px] leading-snug text-[#606060]">Earn from ads and YouTube Premium in the Shorts Feed</p>
             </div>
-            <p className="text-[11.5px] text-[#aaaaaa] mt-1 leading-snug">
-              Earn from ads and YouTube Premium in the Shorts Feed
-            </p>
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* Eligibility Block 2 */}
-      <div className="space-y-3">
-        <h3 className="text-[15.5px] font-bold text-white">Eligibility</h3>
+        <section className="space-y-3">
+          <h3 className="text-[14px] font-bold">Eligibility</h3>
+          {eligibilityNotice}
+          {metric("Qualified watch hours", eligibility.watchHoursQualified, fullWatchGoal, "", "last 365 days", fullWatchPct)}
+          {metric(`${formatStudioNumber(eligibility.shortsViewsQualified, layout.numberSystem)} qualified Shorts views`, eligibility.shortsViewsQualified, fullShortsGoal, "", "last 90 days", fullShortsPct)}
+        </section>
 
-        <div>
-          <div className="flex items-center justify-between text-[13px] tabular-nums mb-1.5">
-            <span className="font-semibold text-white">
-              {channel.subscribers.toLocaleString()} subscribers
-            </span>
-            <span className="text-[#aaaaaa]">
-              {eligibility.milestone2SubsGoal.toLocaleString()}
-            </span>
-          </div>
-          <div className="h-2 w-full bg-[#303030] rounded-full overflow-hidden">
-            <div
-              className="h-full bg-[#3ea6ff] rounded-full"
-              style={{ width: `${Math.max(2, subM2Pct)}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="text-center text-[12px] text-[#aaaaaa]">
-          and one of the following
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between text-[13px] tabular-nums mb-1">
-            <span className="font-semibold text-white">
-              {eligibility.watchHoursQualified.toLocaleString()} qualified watch
-              hours
-            </span>
-            <span className="text-[#aaaaaa]">
-              {eligibility.watchHoursGoal.toLocaleString()}
-            </span>
-          </div>
-          <div className="h-2 w-full bg-[#303030] rounded-full overflow-hidden">
-            <div
-              className="h-full bg-[#3ea6ff] rounded-full"
-              style={{ width: `${watchPct}%` }}
-            />
-          </div>
-          <div className="text-[11.5px] text-[#aaaaaa] mt-1">last 365 days</div>
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between text-[13px] tabular-nums mb-1">
-            <span className="font-semibold text-white">
-              {formatStudioNumber(
-                eligibility.shortsViewsQualified,
-                layout.numberSystem
-              )}{' '}
-              qualified Shorts views
-            </span>
-            <span className="text-[#aaaaaa]">
-              {formatStudioNumber(
-                eligibility.shortsViewsGoal,
-                layout.numberSystem
-              )}
-            </span>
-          </div>
-          <div className="h-2 w-full bg-[#303030] rounded-full overflow-hidden">
-            <div
-              className="h-full bg-[#3ea6ff] rounded-full"
-              style={{ width: `${Math.max(1.5, shortsPct)}%` }}
-            />
-          </div>
-          <div className="text-[11.5px] text-[#aaaaaa] mt-1">last 90 days</div>
-        </div>
-      </div>
-
-      {/* Creator resources and tools */}
-      <div className="pt-2 border-t border-white/[0.08] space-y-2">
-        <h3 className="text-[15.5px] font-bold text-white">
-          Creator resources and tools
-        </h3>
-        {[
-          { label: 'YouTube Creator Support', icon: MessageCircle },
-          { label: 'Copyright Match Tool', icon: Copyright },
-          { label: 'Video end screens', icon: LayoutTemplate },
-        ].map((item) => {
-          const Icon = item.icon;
-          return (
-            <div
-              key={item.label}
-              className="w-full flex items-center justify-between py-2.5 text-left rounded-lg px-1.5 -mx-1.5"
-            >
-              <span className="flex items-center gap-3 text-[13.5px] text-[#f1f1f1]">
-                <Icon className="w-4 h-4 text-[#cccccc]" />
-                {item.label}
-              </span>
-              <ChevronRight className="w-4 h-4 text-[#aaaaaa]" />
-            </div>
-          );
-        })}
+        <section className="space-y-1 border-t border-[#eeeeee] pt-3">
+          <h3 className="mb-2 text-[14px] font-bold">Creator resources &amp; tools</h3>
+          {[
+            { label: "YouTube Creator Support", icon: MessageCircle },
+            { label: "Copyright Match Tool", icon: Copyright },
+            { label: "Video end screens", icon: LayoutTemplate },
+          ].map(item => {
+            const Icon = item.icon;
+            return <div key={item.label} className="flex items-center justify-between border-b border-[#f0f0f0] py-3 text-[12.5px]"><span className="flex items-center gap-3"><Icon className="h-4 w-4 text-[#606060]" />{item.label}</span><ChevronRight className="h-4 w-4 text-[#606060]" /></div>;
+          })}
+        </section>
       </div>
     </div>
   );
