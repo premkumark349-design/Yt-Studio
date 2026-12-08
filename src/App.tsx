@@ -563,8 +563,8 @@ export default function App() {
           <main
             className={`flex-1 min-w-0 px-3 pt-2.5 ${
               useMobileFrame
-                ? 'pb-[68px]'
-                : 'pb-[72px] lg:pb-8 lg:px-6 lg:max-w-4xl lg:mx-auto'
+                ? 'pb-[calc(68px+env(safe-area-inset-bottom))]'
+                : 'pb-[calc(72px+env(safe-area-inset-bottom))] lg:pb-8 lg:px-6 lg:max-w-4xl lg:mx-auto'
             }`}
           >
             {renderMainContent()}
@@ -579,11 +579,10 @@ export default function App() {
             useMobileFrame
               ? 'sticky bottom-0 left-0 right-0'
               : 'fixed bottom-0 left-0 right-0 lg:hidden'
-          } z-30 h-[64px] bg-white border-t border-[#e5e5e5] grid grid-cols-5 items-center shrink-0 px-1`}
+          } z-30 h-[calc(64px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-white border-t border-[#e5e5e5] grid grid-cols-5 items-center shrink-0 px-1`}
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const isActive = !isInSubView && activeTab === item.id;
             return (
               <button
                 key={item.id}
@@ -594,22 +593,13 @@ export default function App() {
                   setActiveTab(item.id);
                 }}
                 data-nav-item
-                className={`h-full min-w-0 flex flex-col items-center justify-center gap-[3px] transition-colors ${
-                  isActive ? 'text-[#0f0f0f]' : 'text-[#303030] hover:text-black'
-                }`}
+                aria-current={!isInSubView && activeTab === item.id ? 'page' : undefined}
+                className="h-full min-w-0 flex flex-col items-center justify-center gap-[3px] text-[#0f0f0f] transition-colors"
               >
-                <span className={`w-[26px] h-[26px] flex items-center justify-center shrink-0 ${
-                  isActive && item.id === 'analytics'
-                    ? 'rounded-[3px] bg-[#0f0f0f] text-white'
-                    : ''
-                }`}>
-                  <Icon
-                    className={`w-[23px] h-[23px] ${
-                      isActive ? 'stroke-[2.4]' : 'stroke-[2]'
-                    }`}
-                  />
+                <span className="w-[32px] h-[32px] flex items-center justify-center shrink-0">
+                  <Icon className={`w-[30px] h-[30px] ${item.id === 'dashboard' ? 'fill-current' : ''} stroke-[2.2]`} />
                 </span>
-                <span className="block max-w-[68px] truncate text-[10px] font-medium leading-[12px] tracking-[-0.15px]">
+                <span className="block w-full max-w-[78px] truncate text-center text-[14px] font-normal leading-[17px] tracking-[-0.2px]">
                   {item.label}
                 </span>
               </button>
