@@ -88,7 +88,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       1
     );
     return (
-      <div className="space-y-3 pb-6">
+      <div data-theme-surface="analytics" className="space-y-3 pb-6">
         <div className="flex items-center gap-2 -mx-3 px-3 py-1.5 border-b border-white/[0.08]">
           <button
             type="button"
@@ -426,7 +426,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   };
 
   return (
-    <div className="space-y-3.5 pb-4">
+    <div data-theme-surface="analytics" className="space-y-3.5 pb-4">
       {/* Sub-navigation bar */}
       <div className="flex items-center gap-5 border-b border-[#e5e5e5] -mx-3 px-3 overflow-x-auto no-scrollbar">
         {subTabs.map((tab) => (
