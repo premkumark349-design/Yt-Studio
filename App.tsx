@@ -612,7 +612,7 @@ export default function App() {
       {(showTabSpinner || showPullSpinner || pullDistance > 0) && (
         <div
           className="fixed left-1/2 z-[60] -translate-x-1/2 pointer-events-none transition-[top,opacity] duration-150"
-          style={{ top: showPullSpinner ? 18 : Math.max(8, pullDistance - 34), opacity: showPullSpinner || pullDistance > 0 ? 1 : 0 }}
+          style={{ top: showPullSpinner ? 72 : Math.max(58, 58 + pullDistance * 0.35), opacity: showPullSpinner || pullDistance > 0 ? 1 : 0 }}
           aria-hidden="true"
         >
           <div className={`h-8 w-8 rounded-full border-[3px] border-white/25 border-t-white shadow-[0_2px_12px_rgba(0,0,0,0.35)] ${showTabSpinner || showPullSpinner ? 'animate-spin' : ''}`} />
