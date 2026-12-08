@@ -152,18 +152,18 @@ html[data-theme="dark"] [data-theme-surface="analytics"] [class*="shadow-\\["] {
 }
 
 
-/* Bottom tab bar follows the selected Studio theme. */
+/* Bottom tab bar mirrors the reference layout and adapts to the app theme. */
+html[data-theme="light"] [data-theme-surface="bottom-nav"] {
+  background-color: #ffffff !important;
+  border-top-color: #e5e5e5 !important;
+}
+html[data-theme="light"] [data-theme-surface="bottom-nav"] [data-nav-item] {
+  color: #0f0f0f !important;
+}
 html[data-theme="dark"] [data-theme-surface="bottom-nav"] {
   background-color: #0f0f0f !important;
   border-top-color: rgb(255 255 255 / 0.12) !important;
 }
 html[data-theme="dark"] [data-theme-surface="bottom-nav"] [data-nav-item] {
-  color: #bdbdbd !important;
-}
-html[data-theme="dark"] [data-theme-surface="bottom-nav"] [data-nav-item].text-\\[\\#0f0f0f\\] {
   color: #ffffff !important;
-}
-html[data-theme="dark"] [data-theme-surface="bottom-nav"] [data-nav-item] span.bg-\\[\\#0f0f0f\\] {
-  background-color: #ffffff !important;
-  color: #0f0f0f !important;
 }
