@@ -573,7 +573,7 @@ export default function App() {
           className="fixed inset-0 z-[60] flex items-center justify-center pointer-events-none"
           aria-hidden="true"
         >
-          <div className="h-9 w-9 rounded-full border-[4px] border-[#8a8a8a] border-t-[#ff0033] animate-spin shadow-[0_2px_12px_rgba(0,0,0,0.35)]" />
+          <div className="h-9 w-9 rounded-full border-[4px] border-white/80 border-t-white animate-spin shadow-[0_2px_12px_rgba(0,0,0,0.35)]" />
         </div>
       )}
 
