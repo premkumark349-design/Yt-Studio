@@ -75,7 +75,7 @@ export const StudioLineChart: React.FC<StudioLineChartProps> = ({
     <div className="relative select-none touch-pan-y">
       {hoverIdx !== null && (
         <div
-          className="absolute -top-6 right-1 bg-[#2b2b2b] border border-white/10 text-[11px] text-[#f1f1f1] px-2 py-0.5 rounded-md tabular-nums pointer-events-none z-10"
+          className="absolute -top-6 right-1 bg-white border border-[#e5e5e5] text-[11px] text-[#0f0f0f] shadow-sm px-2 py-0.5 rounded-md tabular-nums pointer-events-none z-10"
         >
           Day {hoverIdx + 1}:{' '}
           <span className="font-semibold" style={{ color }}>
@@ -115,7 +115,7 @@ export const StudioLineChart: React.FC<StudioLineChartProps> = ({
                   y1={y}
                   x2={width - padRight}
                   y2={y}
-                  stroke="#303030"
+                  stroke="#e5e5e5"
                   strokeWidth="0.75"
                 />
               )}
@@ -152,8 +152,8 @@ export const StudioLineChart: React.FC<StudioLineChartProps> = ({
               y1={padTop}
               x2={getX(hoverIdx)}
               y2={padTop + chartH}
-              stroke="#ffffff"
-              strokeOpacity="0.35"
+              stroke="#777777"
+              strokeOpacity="0.45"
               strokeWidth="1"
               strokeDasharray="2 2"
             />
@@ -162,7 +162,7 @@ export const StudioLineChart: React.FC<StudioLineChartProps> = ({
               cy={getY(safeData[hoverIdx])}
               r="3.5"
               fill={color}
-              stroke="#0f0f0f"
+              stroke="#ffffff"
               strokeWidth="1.5"
             />
           </g>
@@ -201,12 +201,12 @@ export const RealtimeBarChart: React.FC<RealtimeBarChartProps> = ({
   return (
     <div className="relative">
       {activeBar !== null && (
-        <div className="absolute -top-6 right-0 bg-[#2b2b2b] text-[10px] text-[#f1f1f1] px-2 py-0.5 rounded tabular-nums border border-white/10">
+        <div className="absolute -top-6 right-0 bg-white text-[10px] text-[#0f0f0f] px-2 py-0.5 rounded tabular-nums border border-[#e5e5e5] shadow-sm">
           {48 - activeBar}h ago · <span style={{ color }}>{safeBars[activeBar]} views</span>
         </div>
       )}
       <div
-        className="flex items-end gap-[2px] h-14 border-b border-[#333333] pt-2"
+        className="flex items-end gap-[2px] h-14 border-b border-[#e5e5e5] pt-2"
         onMouseLeave={() => setActiveBar(null)}
       >
         {safeBars.map((val, idx) => {
@@ -224,7 +224,7 @@ export const RealtimeBarChart: React.FC<RealtimeBarChartProps> = ({
                 className="w-full rounded-t-[1px] transition-opacity"
                 style={{
                   height: `${pct}%`,
-                  backgroundColor: val > 0 ? color : '#333333',
+                  backgroundColor: val > 0 ? color : '#e5e5e5',
                   opacity: activeBar === null || activeBar === idx ? 1 : 0.45,
                 }}
               />
