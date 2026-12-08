@@ -11,6 +11,7 @@ import {
   Heart,
   CircleDollarSign,
   ArrowUp,
+  X,
 } from 'lucide-react';
 import {
   ChannelProfile,
@@ -53,6 +54,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       setExpandedIds(firstId ? { [firstId]: true } : {});
     }
   }, [channel.id, channel.mode]);
+
+  const [showCreatorRoundup, setShowCreatorRoundup] = useState(true);
 
   const isCompact = layout.density === 'compact';
   const cardPad = isCompact ? 'px-3.5 py-3' : 'px-4 py-3.5';
@@ -406,6 +409,60 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <div className={sectionGap}>
         {layout.dashboardOrder.map((secId) => renderSection(secId))}
       </div>
+
+      {showCreatorRoundup && (
+        <section
+          aria-label="YouTube Creator Roundup"
+          className="overflow-hidden rounded-2xl border border-black/[0.06] bg-white text-[#0f0f0f] shadow-[0_2px_8px_rgba(0,0,0,0.10)]"
+        >
+          <div className="relative h-[112px] overflow-hidden bg-white">
+            <div className="absolute left-3 top-3 z-10 rounded-md bg-[#f2f2f2] px-2 py-1 text-[10px] font-semibold text-[#333]">
+              News
+            </div>
+            <button
+              type="button"
+              aria-label="Dismiss Creator Roundup"
+              onClick={() => setShowCreatorRoundup(false)}
+              className="absolute right-2 top-2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-[#222] hover:bg-[#eeeeee]"
+            >
+              <X className="h-4 w-4" strokeWidth={2} />
+            </button>
+            <svg viewBox="0 0 620 224" className="h-full w-full" role="img" aria-label="YouTube Creator RoundUp">
+              <defs>
+                <linearGradient id="roundup-sky" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#f5f8ff" />
+                  <stop offset="55%" stopColor="#dcecff" />
+                  <stop offset="100%" stopColor="#f7e9f4" />
+                </linearGradient>
+                <linearGradient id="roundup-star" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#ffffff" />
+                  <stop offset="55%" stopColor="#b9c9dc" />
+                  <stop offset="100%" stopColor="#758ba7" />
+                </linearGradient>
+              </defs>
+              <rect x="0" y="158" width="620" height="66" fill="url(#roundup-sky)" />
+              <rect x="186" y="13" width="248" height="38" rx="19" fill="#050505" />
+              <text x="310" y="38" textAnchor="middle" fontSize="19" fontWeight="700" fill="#fff">YouTube Creator</text>
+              <text x="310" y="151" textAnchor="middle" fontSize="112" fontWeight="900" letterSpacing="-5" fill="#050505">RoundUp</text>
+              <path d="M76 166 L103 186 L133 164 L119 199 L139 219 L101 211 L77 229 L82 198 Z" fill="url(#roundup-star)" stroke="#91a3b8" strokeWidth="3" />
+              <circle cx="548" cy="26" r="37" fill="#f5b6d2" />
+              <circle cx="538" cy="20" r="5" fill="#161616" />
+              <circle cx="559" cy="20" r="5" fill="#161616" />
+              <path d="M535 36 Q549 51 565 34" fill="none" stroke="#161616" strokeWidth="4" strokeLinecap="round" />
+              <path d="M524 2 Q545 -20 566 0" fill="none" stroke="#fff" strokeWidth="8" opacity=".75" />
+            </svg>
+          </div>
+          <div className="px-4 pb-4 pt-3">
+            <h3 className="text-[15px] font-semibold leading-snug text-[#0f0f0f]">
+              Monthly Creator Roundup
+            </h3>
+            <p className="mt-1.5 text-[13px] leading-[1.4] text-[#303030]">
+              Catch up on the latest news, features, and trending updates from top YouTube Creators to help your channel grow
+            </p>
+            <p className="mt-1.5 text-[12px] text-[#606060]">3 weeks ago</p>
+          </div>
+        </section>
+      )}
     </div>
   );
 };
