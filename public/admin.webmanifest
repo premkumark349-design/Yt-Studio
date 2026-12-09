@@ -1,0 +1,20 @@
+{
+  "id": "/admin",
+  "name": "YT Admin Panel",
+  "short_name": "Admin",
+  "description": "Private Studio Analytics Pro license administration panel.",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0f0f0f",
+  "background_color": "#0f0f0f",
+  "icons": [
+    {
+      "src": "/assets/Ai%20studio/IMG_7fc7d0fc-44d9-4d29-b99f-4c5244cd99a7_93257b71.png",
+      "sizes": "225x225",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
