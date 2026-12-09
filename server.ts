@@ -775,6 +775,7 @@ async function fetchYouTubeChannelData(rawUrl: string) {
 async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
+  app.set('trust proxy', 1);
 
   // Allow the Android Capacitor WebView and browser frontend to call this public API.
   app.use((req, res, next) => {
