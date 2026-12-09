@@ -1,5 +1,7 @@
 name: License feature build
 on:
+  push:
+    branches: [feature/web-license-activation]
   pull_request:
     branches: [main]
   workflow_dispatch:
