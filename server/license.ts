@@ -386,7 +386,7 @@ export function registerLicenseRoutes(app: Express): void {
     }
   });
 
-  app.delete('/api/admin/licenses/:id/devices', requireAdmin, async (req, res) =>
+  app.delete('/api/admin/licenses/:id/devices', requireAdmin, async (req, res) => {
     if (!ensureConfigured(res)) return;
     try {
       await ensureSchema();
