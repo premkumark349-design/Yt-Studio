@@ -10,5 +10,5 @@ import './index.css';
 // activate new deployments instead of remaining on an older cached bundle.
 registerSW({immediate: true});
 
-const isAdminRoute = window.location.pathname.replace(/\\/+$/, '') === '/admin';
+const isAdminRoute = window.location.pathname.replace(/\/+$/, '') === '/admin';
 createRoot(document.getElementById('root')!).render(isAdminRoute ? <AdminApp /> : <LicenseGate />);
