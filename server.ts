@@ -885,7 +885,7 @@ async function startServer() {
       try {
         const html = fs.readFileSync(indexHtml, 'utf8');
         const adminHtml = html.replace(
-          /href=["'][^"']*manifest\\.webmanifest(?:\\?[^"']*)?["']/i,
+          /href=["'][^"']*manifest\.webmanifest(?:\?[^"']*)?["']/i,
           'href="/admin.webmanifest"'
         );
         res.setHeader('Cache-Control', 'no-store');
