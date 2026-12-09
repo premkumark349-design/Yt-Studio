@@ -18,6 +18,7 @@ const dateInput = (date: Date) => {
 
 export default function AdminApp() {
   const [authenticated, setAuthenticated] = useState(false);
+  const [testMode, setTestMode] = useState(false);
   const [checking, setChecking] = useState(true);
   const [password, setPassword] = useState('');
   const [licenses, setLicenses] = useState<License[]>([]);
@@ -34,7 +35,7 @@ export default function AdminApp() {
   }, []);
 
   useEffect(() => {
-    request('/api/admin/me').then(() => { setAuthenticated(true); return load(); }).catch(() => setAuthenticated(false)).finally(() => setChecking(false));
+    request<{ testMode?: boolean }>('/api/admin/me').then((result) => { setAuthenticated(true); setTestMode(result.testMode === true); return load(); }).catch(() => setAuthenticated(false)).finally(() => setChecking(false));
   }, [load]);
 
   const login = async (event: React.FormEvent) => {
@@ -55,6 +56,12 @@ export default function AdminApp() {
 
   const update = async (id: string, body: object) => {
     try { await request('/api/admin/licenses/' + id, { method: 'PATCH', body: JSON.stringify(body) }); await load(); }
+    catch (error) { setMessage((error as Error).message); }
+  };
+
+  const testExpire = async (id: string) => {
+    if (!window.confirm('Expire this TEST license immediately? This is only for staging verification.')) return;
+    try { await request('/api/admin/licenses/' + id + '/test-expire', { method: 'POST' }); await load(); setMessage('TEST license expired. Verify it in the customer app.'); }
     catch (error) { setMessage((error as Error).message); }
   };
 
@@ -121,6 +128,7 @@ export default function AdminApp() {
               <div className="mt-3 flex flex-wrap gap-2">
                 <button onClick={() => void update(license.id, { status: active ? 'revoked' : 'active' })} className="rounded-lg border border-white/10 px-3 py-2 text-xs">{active ? <><XCircle className="mr-1 inline h-3.5 w-3.5" /> Deactivate</> : <><Check className="mr-1 inline h-3.5 w-3.5" /> Reactivate</>}</button>
                 <button onClick={() => void resetDevices(license.id)} className="rounded-lg border border-white/10 px-3 py-2 text-xs">Reset devices</button>
+                {testMode && license.note.toUpperCase().startsWith('TEST') && <button onClick={() => void testExpire(license.id)} className="rounded-lg border border-amber-400/30 px-3 py-2 text-xs text-amber-300">Expire now (test)</button>}
                 <button onClick={() => { const value = window.prompt('Enter new expiry date (YYYY-MM-DD):', dateInput(new Date(license.expires_at))); if (value) void update(license.id, { expiresAt: value }); }} className="rounded-lg border border-white/10 px-3 py-2 text-xs">Extend expiry</button>
               </div>
             </article>;
