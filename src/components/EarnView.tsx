@@ -34,7 +34,6 @@ export const EarnView: React.FC<EarnViewProps> = ({
   onToggleMonetizedWay,
   onUpdateMonetizationStage,
 }) => {
-  const [notified, setNotified] = useState(false);
   const [showEarningsInfo, setShowEarningsInfo] = useState(false);
   const [activeWaySheet, setActiveWaySheet] = useState<{
     key?: keyof ChannelProfile['earnings']['activeWays'];
@@ -344,7 +343,7 @@ export const EarnView: React.FC<EarnViewProps> = ({
       <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#aaaaaa]" />
       <div className="text-[12px]">
         <div className="font-medium text-[#f1f1f1]">Showing data as of: {eligibility.dataAsOf}</div>
-        <div className="mt-0.5 text-[#065fd4] underline">Learn more</div>
+        <a href="https://support.google.com/youtube/answer/72851?hl=en" target="_blank" rel="noreferrer" className="mt-0.5 inline-block text-[#3ea6ff] underline">Learn more about YPP eligibility</a>
       </div>
     </div>
   );
@@ -398,8 +397,8 @@ export const EarnView: React.FC<EarnViewProps> = ({
           {metric(`${formatStudioNumber(eligibility.shortsViewsQualified, layout.numberSystem)} qualified Shorts views`, eligibility.shortsViewsQualified, firstShortsGoal, "", "last 90 days", shortsPct)}
           <div className="space-y-2 border-t border-white/[0.08] pt-3">
             <div className="flex items-center gap-2 text-[12.5px] font-semibold"><Lock className="h-4 w-4 text-[#aaaaaa]" />2-Step Verification</div>
-            <button type="button" onClick={() => setNotified(v => !v)} className="w-full rounded-full bg-[#2a2a2a] py-2.5 text-[12px] font-semibold text-[#f1f1f1]">{notified ? "Notification enabled ✓" : "Get notified"}</button>
-            <div className="text-center text-[10.5px] text-[#aaaaaa]">Complete 2-step verification to apply</div>
+            <a href="https://support.google.com/accounts/answer/185839?hl=en" target="_blank" rel="noreferrer" className="block w-full rounded-full bg-[#2a2a2a] py-2.5 text-center text-[12px] font-semibold text-[#f1f1f1]">Set up 2-Step Verification</a>
+            <div className="text-center text-[10.5px] text-[#aaaaaa]">Complete 2-step verification in your Google Account to apply</div>
           </div>
         </section>
 
@@ -431,12 +430,12 @@ export const EarnView: React.FC<EarnViewProps> = ({
         <section className="space-y-1 border-t border-white/[0.08] pt-3">
           <h3 className="mb-2 text-[14px] font-bold">Creator resources &amp; tools</h3>
           {[
-            { label: "YouTube Creator Support", icon: MessageCircle },
-            { label: "Copyright Match Tool", icon: Copyright },
-            { label: "Video end screens", icon: LayoutTemplate },
+            { label: "YouTube Creator Support", icon: MessageCircle, href: "https://support.google.com/youtube/answer/6249136?hl=en" },
+            { label: "Copyright Match Tool", icon: Copyright, href: "https://support.google.com/youtube/answer/7648743?hl=en" },
+            { label: "Video end screens", icon: LayoutTemplate, href: "https://support.google.com/youtube/answer/6388789?hl=en" },
           ].map(item => {
             const Icon = item.icon;
-            return <div key={item.label} className="flex items-center justify-between border-b border-white/[0.08] py-3 text-[12.5px]"><span className="flex items-center gap-3"><Icon className="h-4 w-4 text-[#aaaaaa]" />{item.label}</span><ChevronRight className="h-4 w-4 text-[#aaaaaa]" /></div>;
+            return <a key={item.label} href={item.href} target="_blank" rel="noreferrer" className="flex items-center justify-between border-b border-white/[0.08] py-3 text-[12.5px] hover:bg-white/[0.04]"><span className="flex items-center gap-3"><Icon className="h-4 w-4 text-[#aaaaaa]" />{item.label}</span><ChevronRight className="h-4 w-4 text-[#aaaaaa]" /></a>;
           })}
         </section>
       </div>
