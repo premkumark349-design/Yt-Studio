@@ -288,7 +288,7 @@ export function registerLicenseRoutes(app: Express): void {
     res.json({ success: true });
   });
 
-  app.get('/api/admin/me', requireAdmin, (_req, res) => res.json({ authenticated: true }));
+  app.get('/api/admin/me', requireAdmin, (_req, res) => res.json({ authenticated: true, testMode: process.env.LICENSE_TEST_MODE === 'true' }));
 
   app.get('/api/admin/licenses', requireAdmin, async (_req, res) => {
     if (!ensureConfigured(res)) return;
@@ -362,7 +362,31 @@ export function registerLicenseRoutes(app: Express): void {
     }
   });
 
-  app.delete('/api/admin/licenses/:id/devices', requireAdmin, async (req, res) => {
+  app.post('/api/admin/licenses/:id/test-expire', requireAdmin, async (req, res) => {
+    if (process.env.LICENSE_TEST_MODE !== 'true') {
+      res.status(404).json({ error: 'Not found.' });
+      return;
+    }
+    if (!ensureConfigured(res)) return;
+    try {
+      await ensureSchema();
+      const result = await pool!.query(
+        `UPDATE app_licenses SET expires_at = NOW() - INTERVAL '1 minute', updated_at = NOW()
+         WHERE id = $1 AND note ILIKE 'TEST%' RETURNING id`,
+        [req.params.id]
+      );
+      if ((result.rowCount ?? 0) === 0) {
+        res.status(404).json({ error: 'Only TEST licenses can be expired in test mode.' });
+        return;
+      }
+      res.json({ success: true, expired: true });
+    } catch (error) {
+      console.error('Test expiry action failed:', error);
+      res.status(503).json({ error: 'Could not expire this test license.' });
+    }
+  });
+
+  app.delete('/api/admin/licenses/:id/devices', requireAdmin, async (req, res) =>
     if (!ensureConfigured(res)) return;
     try {
       await ensureSchema();
