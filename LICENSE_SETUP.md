@@ -30,6 +30,8 @@ Do not put these values in GitHub, frontend code, or this file.
 
 ## Database
 
+Do not use Render's Free Postgres for a permanent customer license store: Render documents that Free Postgres expires after 30 days, has a 1 GB cap, and has no backups. Use a durable managed PostgreSQL plan or a free provider whose current terms meet your retention needs. Render's current limits are documented at https://render.com/docs/free.
+
 The server creates `app_licenses` and `app_license_devices` automatically on first use. Keep regular database backups.
 
 ## Security notes
