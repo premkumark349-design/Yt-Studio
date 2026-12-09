@@ -40,7 +40,7 @@ export default function AdminApp() {
 
   const login = async (event: React.FormEvent) => {
     event.preventDefault(); setBusy(true); setMessage('');
-    try { await request('/api/admin/login', { method: 'POST', body: JSON.stringify({ password }) }); setAuthenticated(true); setPassword(''); await load(); }
+    try { await request('/api/admin/login', { method: 'POST', body: JSON.stringify({ password }) }); const me = await request<{ testMode?: boolean }>('/api/admin/me'); setTestMode(me.testMode === true); setAuthenticated(true); setPassword(''); await load(); }
     catch (error) { setMessage((error as Error).message); }
     finally { setBusy(false); }
   };
