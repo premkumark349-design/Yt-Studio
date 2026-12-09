@@ -198,7 +198,7 @@ export function registerLicenseRoutes(app: Express): void {
           'SELECT id FROM app_license_devices WHERE license_id = $1 AND device_hash = $2',
           [license.id, deviceHash]
         );
-        if (!existing.rowCount) {
+        if ((existing.rowCount ?? 0) === 0) {
           const count = await client.query(
             'SELECT COUNT(*)::int AS count FROM app_license_devices WHERE license_id = $1',
             [license.id]
