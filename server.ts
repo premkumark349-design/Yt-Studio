@@ -3,7 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
-import { registerLicenseRoutes } from './server/license';
+import { registerLicenseRoutes, requireActiveLicense } from './server/license';
 
 dotenv.config();
 
@@ -800,7 +800,7 @@ async function startServer() {
   });
 
   // Safe diagnostic endpoint: never returns or logs the API key.
-  app.get('/api/youtube/diagnostics', async (req, res) => {
+  app.get('/api/youtube/diagnostics', requireActiveLicense, async (req, res) => {
     try {
       const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
       if (!rawUrl.trim()) {
@@ -847,7 +847,7 @@ async function startServer() {
   });
 
   // Fetch public YouTube channel analytics by URL or @handle
-  app.post('/api/youtube/fetch', async (req, res) => {
+  app.post('/api/youtube/fetch', requireActiveLicense, async (req, res) => {
     try {
       const rawUrl = typeof req.body?.url === 'string' ? req.body.url : '';
       if (!rawUrl.trim()) {
