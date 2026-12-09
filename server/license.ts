@@ -162,6 +162,45 @@ async function withLicenseTransaction<T>(work: (client: PoolClient) => Promise<T
   }
 }
 
+
+/**
+ * Protects paid app data endpoints with the same opaque session token issued
+ * during PIN activation. The token is never accepted from a query parameter.
+ */
+export async function requireActiveLicense(req: Request, res: Response, next: NextFunction): Promise<void> {
+  if (!ensureConfigured(res)) return;
+  const authorization = req.headers.authorization || '';
+  const token = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
+  if (!token || token.length > 200) {
+    res.status(401).json({ error: 'A valid app license is required.', code: 'LICENSE_REQUIRED' });
+    return;
+  }
+  try {
+    await ensureSchema();
+    const result = await pool!.query(
+      `SELECT l.status, l.expires_at
+       FROM app_license_devices d
+       JOIN app_licenses l ON l.id = d.license_id
+       WHERE d.session_hash = $1
+       LIMIT 1`,
+      [hmac('session:' + token)]
+    );
+    const license = result.rows[0];
+    if (!license || license.status !== 'active') {
+      res.status(403).json({ error: 'This license is no longer active.', code: 'REVOKED' });
+      return;
+    }
+    if (new Date(license.expires_at).getTime() <= Date.now()) {
+      res.status(403).json({ error: 'Your license has expired.', code: 'EXPIRED' });
+      return;
+    }
+    next();
+  } catch (error) {
+    console.error('Protected license check failed:', error);
+    res.status(503).json({ error: 'License verification is temporarily unavailable.' });
+  }
+}
+
 export function registerLicenseRoutes(app: Express): void {
   app.get('/api/license/health', async (_req, res) => {
     if (!ensureConfigured(res)) return;
