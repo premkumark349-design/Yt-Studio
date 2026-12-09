@@ -873,6 +873,28 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
+
+    // Serve the Admin route with its own PWA manifest so Chrome installs it
+    // as a separate app and launches directly into /admin.
+    app.get('/admin', (req, res, next) => {
+      const indexHtml = path.join(distDir, 'index.html');
+      if (!fs.existsSync(indexHtml)) {
+        res.status(404).send('Build not found');
+        return;
+      }
+      try {
+        const html = fs.readFileSync(indexHtml, 'utf8');
+        const adminHtml = html.replace(
+          /href=["'][^"']*manifest\\.webmanifest(?:\\?[^"']*)?["']/i,
+          'href="/admin.webmanifest"'
+        );
+        res.setHeader('Cache-Control', 'no-store');
+        res.type('html').send(adminHtml);
+      } catch (error) {
+        next(error);
+      }
+    });
+
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       const indexHtml = path.join(distDir, 'index.html');
