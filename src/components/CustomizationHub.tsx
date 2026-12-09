@@ -153,10 +153,17 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
     setFetchSuccess('');
 
     try {
-      const apiBaseUrl = 'https://studio-analytics-pro.onrender.com';
-      const res = await fetch(`${apiBaseUrl}/api/youtube/fetch`, {
+      const sessionToken = localStorage.getItem('studio_license_session_v1');
+      if (!sessionToken) {
+        throw new Error('Your app license is not active. Please activate your PIN again.');
+      }
+      const res = await fetch('/api/youtube/fetch', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${sessionToken}`,
+        },
+        credentials: 'same-origin',
         body: JSON.stringify({ url: ytUrl.trim() }),
       });
       const responseText = await res.text();
