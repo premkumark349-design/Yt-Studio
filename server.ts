@@ -3,6 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import { registerLicenseRoutes, requireActiveLicense } from './server/license';
 
 dotenv.config();
 
@@ -774,6 +775,7 @@ async function fetchYouTubeChannelData(rawUrl: string) {
 async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
+  app.set('trust proxy', 1);
 
   // Allow the Android Capacitor WebView and browser frontend to call this public API.
   app.use((req, res, next) => {
@@ -789,13 +791,16 @@ async function startServer() {
 
   app.use(express.json({ limit: '1mb' }));
 
+  // License routes are registered before the SPA fallback so API requests never return index.html.
+  registerLicenseRoutes(app);
+
   // Health endpoint
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
 
   // Safe diagnostic endpoint: never returns or logs the API key.
-  app.get('/api/youtube/diagnostics', async (req, res) => {
+  app.get('/api/youtube/diagnostics', requireActiveLicense, async (req, res) => {
     try {
       const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
       if (!rawUrl.trim()) {
@@ -842,7 +847,7 @@ async function startServer() {
   });
 
   // Fetch public YouTube channel analytics by URL or @handle
-  app.post('/api/youtube/fetch', async (req, res) => {
+  app.post('/api/youtube/fetch', requireActiveLicense, async (req, res) => {
     try {
       const rawUrl = typeof req.body?.url === 'string' ? req.body.url : '';
       if (!rawUrl.trim()) {

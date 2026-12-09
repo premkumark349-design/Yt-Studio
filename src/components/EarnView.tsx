@@ -34,7 +34,6 @@ export const EarnView: React.FC<EarnViewProps> = ({
   onToggleMonetizedWay,
   onUpdateMonetizationStage,
 }) => {
-  const [notified, setNotified] = useState(false);
   const [showEarningsInfo, setShowEarningsInfo] = useState(false);
   const [activeWaySheet, setActiveWaySheet] = useState<{
     key?: keyof ChannelProfile['earnings']['activeWays'];
@@ -246,22 +245,25 @@ export const EarnView: React.FC<EarnViewProps> = ({
           </h3>
           <div className="divide-y divide-white/[0.06] bg-[#181818] rounded-2xl border border-white/[0.06] overflow-hidden">
             {[
-              { label: 'YouTube Creator Support', icon: MessageCircle },
-              { label: 'Copyright Match Tool', icon: Copyright },
-              { label: 'Video end screens', icon: LayoutTemplate },
+              { label: 'YouTube Creator Support', icon: MessageCircle, href: 'https://support.google.com/youtubecreatorstudio/answer/6249136?hl=en' },
+              { label: 'Copyright Match Tool', icon: Copyright, href: 'https://support.google.com/youtube/answer/7648743?hl=en' },
+              { label: 'Video end screens', icon: LayoutTemplate, href: 'https://support.google.com/youtube/answer/6388789?hl=en' },
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div
+                <a
                   key={item.label}
-                  className="w-full flex items-center justify-between px-4 py-3.5 text-left"
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-white/[0.04] active:bg-white/[0.06] transition-colors"
                 >
                   <span className="flex items-center gap-3.5 text-[14px] text-[#f1f1f1]">
                     <Icon className="w-4 h-4 text-[#cccccc]" />
                     {item.label}
                   </span>
                   <ChevronRight className="w-4 h-4 text-[#888888]" />
-                </div>
+                </a>
               );
             })}
           </div>
@@ -324,8 +326,10 @@ export const EarnView: React.FC<EarnViewProps> = ({
   // NON-MONETIZED MODE — YouTube Partner onboarding layout.
   const { eligibility } = channel;
   const uploads = eligibility.videosUploadedLast90Days ?? Math.min(channel.videos.length, 3);
+  const firstSubsGoal = eligibility.milestone1SubsGoal || 500;
   const firstWatchGoal = 3000;
   const firstShortsGoal = 3000000;
+  const fullSubsGoal = eligibility.milestone2SubsGoal || 1000;
   const fullWatchGoal = 4000;
   const fullShortsGoal = 10000000;
   const watchPct = Math.min(100, (eligibility.watchHoursQualified / firstWatchGoal) * 100);
@@ -344,7 +348,7 @@ export const EarnView: React.FC<EarnViewProps> = ({
       <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#aaaaaa]" />
       <div className="text-[12px]">
         <div className="font-medium text-[#f1f1f1]">Showing data as of: {eligibility.dataAsOf}</div>
-        <div className="mt-0.5 text-[#065fd4] underline">Learn more</div>
+        <a href="https://support.google.com/youtube/answer/72851?hl=en" target="_blank" rel="noreferrer" className="mt-0.5 inline-block text-[#3ea6ff] underline">Learn more about YPP eligibility</a>
       </div>
     </div>
   );
@@ -353,7 +357,7 @@ export const EarnView: React.FC<EarnViewProps> = ({
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-3 text-[12.5px] tabular-nums">
         <span className="font-medium text-[#f1f1f1]">{label}</span>
-        <span className="shrink-0 text-[#aaaaaa]">{goal.toLocaleString()}</span>
+        <span className="shrink-0 text-[#aaaaaa]">{formatStudioNumber(value, layout.numberSystem)} / {goal.toLocaleString()}{suffix}</span>
       </div>
       {progress(value, goal)}
       <div className="text-[11px] text-[#aaaaaa]">{period}</div>
@@ -393,13 +397,16 @@ export const EarnView: React.FC<EarnViewProps> = ({
             {progress(uploads, 3)}
             <div className="text-[11px] text-[#aaaaaa]">last 90 days</div>
           </div>
+          {channel.subscribersUnavailable ? (
+            <div className="text-[11px] text-[#aaaaaa]">Subscriber count unavailable — refresh channel data to check this requirement.</div>
+          ) : metric("Subscribers", channel.subscribers, firstSubsGoal, "", "channel total", 0)}
           <div className="py-0.5 text-center text-[11px] text-[#aaaaaa]">and one of the following</div>
           {metric("Qualified watch hours", eligibility.watchHoursQualified, firstWatchGoal, "", "last 365 days", watchPct)}
-          {metric(`${formatStudioNumber(eligibility.shortsViewsQualified, layout.numberSystem)} qualified Shorts views`, eligibility.shortsViewsQualified, firstShortsGoal, "", "last 90 days", shortsPct)}
+          {metric("Qualified Shorts views", eligibility.shortsViewsQualified, firstShortsGoal, "", "last 90 days", shortsPct)}
           <div className="space-y-2 border-t border-white/[0.08] pt-3">
             <div className="flex items-center gap-2 text-[12.5px] font-semibold"><Lock className="h-4 w-4 text-[#aaaaaa]" />2-Step Verification</div>
-            <button type="button" onClick={() => setNotified(v => !v)} className="w-full rounded-full bg-[#2a2a2a] py-2.5 text-[12px] font-semibold text-[#f1f1f1]">{notified ? "Notification enabled ✓" : "Get notified"}</button>
-            <div className="text-center text-[10.5px] text-[#aaaaaa]">Complete 2-step verification to apply</div>
+            <a href="https://support.google.com/accounts/answer/185839?hl=en" target="_blank" rel="noreferrer" className="block w-full rounded-full bg-[#2a2a2a] py-2.5 text-center text-[12px] font-semibold text-[#f1f1f1]">Set up 2-Step Verification</a>
+            <div className="text-center text-[10.5px] text-[#aaaaaa]">Complete 2-step verification in your Google Account to apply</div>
           </div>
         </section>
 
@@ -424,19 +431,20 @@ export const EarnView: React.FC<EarnViewProps> = ({
         <section className="space-y-3">
           <h3 className="text-[14px] font-bold">Eligibility</h3>
           {eligibilityNotice}
+          {!channel.subscribersUnavailable && metric("Subscribers", channel.subscribers, fullSubsGoal, "", "channel total", 0)}
           {metric("Qualified watch hours", eligibility.watchHoursQualified, fullWatchGoal, "", "last 365 days", fullWatchPct)}
-          {metric(`${formatStudioNumber(eligibility.shortsViewsQualified, layout.numberSystem)} qualified Shorts views`, eligibility.shortsViewsQualified, fullShortsGoal, "", "last 90 days", fullShortsPct)}
+          {metric("Qualified Shorts views", eligibility.shortsViewsQualified, fullShortsGoal, "", "last 90 days", fullShortsPct)}
         </section>
 
         <section className="space-y-1 border-t border-white/[0.08] pt-3">
           <h3 className="mb-2 text-[14px] font-bold">Creator resources &amp; tools</h3>
           {[
-            { label: "YouTube Creator Support", icon: MessageCircle },
-            { label: "Copyright Match Tool", icon: Copyright },
-            { label: "Video end screens", icon: LayoutTemplate },
+            { label: "YouTube Creator Support", icon: MessageCircle, href: "https://support.google.com/youtube/answer/6249136?hl=en" },
+            { label: "Copyright Match Tool", icon: Copyright, href: "https://support.google.com/youtube/answer/7648743?hl=en" },
+            { label: "Video end screens", icon: LayoutTemplate, href: "https://support.google.com/youtube/answer/6388789?hl=en" },
           ].map(item => {
             const Icon = item.icon;
-            return <div key={item.label} className="flex items-center justify-between border-b border-white/[0.08] py-3 text-[12.5px]"><span className="flex items-center gap-3"><Icon className="h-4 w-4 text-[#aaaaaa]" />{item.label}</span><ChevronRight className="h-4 w-4 text-[#aaaaaa]" /></div>;
+            return <a key={item.label} href={item.href} target="_blank" rel="noreferrer" className="flex items-center justify-between border-b border-white/[0.08] py-3 text-[12.5px] hover:bg-white/[0.04]"><span className="flex items-center gap-3"><Icon className="h-4 w-4 text-[#aaaaaa]" />{item.label}</span><ChevronRight className="h-4 w-4 text-[#aaaaaa]" /></a>;
           })}
         </section>
       </div>

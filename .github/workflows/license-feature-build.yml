@@ -1,0 +1,18 @@
+name: License feature build
+on:
+  push:
+    branches: [feature/web-license-activation]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --include=dev
+      - run: npm run build
+      - run: npm run lint
