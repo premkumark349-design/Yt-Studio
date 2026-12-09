@@ -130,6 +130,7 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
   onClose,
 }) => {
   const [showSwitcher, setShowSwitcher] = useState(false);
+  const [showDisclaimer, setShowDisclaimer] = useState(false);
 
   return (
     <div className="space-y-4 pb-6">
@@ -236,7 +237,69 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
             </div>
           );
         })}
+        <button
+          type="button"
+          onClick={() => setShowDisclaimer((value) => !value)}
+          aria-expanded={showDisclaimer}
+          className="w-full flex items-center justify-between py-3 px-2 -mx-2 rounded-lg hover:bg-white/[0.05] text-left"
+        >
+          <span className="flex items-center gap-3.5 text-[14px] text-[#f1f1f1]">
+            <FileText className="w-5 h-5 text-[#cccccc]" />
+            Disclaimer
+          </span>
+          <ChevronRight className="w-4 h-4 text-[#aaaaaa]" />
+        </button>
       </div>
+
+      {showDisclaimer && (
+        <section
+          aria-label="App disclaimer"
+          className="rounded-xl border border-white/10 bg-[#1f1f1f] p-4 space-y-3"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-[15px] font-bold text-white">Disclaimer</h3>
+            <button
+              type="button"
+              onClick={() => setShowDisclaimer(false)}
+              aria-label="Close disclaimer"
+              className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-[#cccccc]"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="space-y-2.5 text-[12.5px] leading-relaxed text-[#d0d0d0]">
+            <p>
+              This is an independent third-party application. It is not
+              affiliated with, endorsed by, sponsored by, or officially
+              connected to YouTube or Google.
+            </p>
+            <p>
+              Channel names, profile images, logos, and other identifying
+              information belong to their respective owners and are shown only
+              to help identify channels. Information may be incomplete, change
+              over time, or be unavailable.
+            </p>
+            <p>
+              YouTube and the YouTube logo are trademarks of Google LLC. Their
+              appearance in this application does not imply any partnership,
+              authorization, or endorsement.
+            </p>
+            <p>
+              Users are responsible for their own channels, content, copyright
+              compliance, and compliance with YouTube's Terms of Service and
+              Community Guidelines.
+            </p>
+            <p>
+              This application displays channel information and does not
+              upload videos to, or control, users' YouTube channels.
+            </p>
+            <p>
+              This notice is for general information and does not remove or
+              limit any rights or responsibilities under applicable law.
+            </p>
+          </div>
+        </section>
+      )}
     </div>
   );
 };
