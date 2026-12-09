@@ -102,6 +102,7 @@ export interface EarningsData {
 
 export interface EligibilityData {
   dataAsOf: string;
+  videosUploadedLast90Days?: number;
   milestone1SubsGoal: number;
   milestone2SubsGoal: number;
   watchHoursQualified: number;
