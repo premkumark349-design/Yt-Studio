@@ -326,8 +326,10 @@ export const EarnView: React.FC<EarnViewProps> = ({
   // NON-MONETIZED MODE — YouTube Partner onboarding layout.
   const { eligibility } = channel;
   const uploads = eligibility.videosUploadedLast90Days ?? Math.min(channel.videos.length, 3);
+  const firstSubsGoal = eligibility.milestone1SubsGoal || 500;
   const firstWatchGoal = 3000;
   const firstShortsGoal = 3000000;
+  const fullSubsGoal = eligibility.milestone2SubsGoal || 1000;
   const fullWatchGoal = 4000;
   const fullShortsGoal = 10000000;
   const watchPct = Math.min(100, (eligibility.watchHoursQualified / firstWatchGoal) * 100);
@@ -395,9 +397,12 @@ export const EarnView: React.FC<EarnViewProps> = ({
             {progress(uploads, 3)}
             <div className="text-[11px] text-[#aaaaaa]">last 90 days</div>
           </div>
+          {channel.subscribersUnavailable ? (
+            <div className="text-[11px] text-[#aaaaaa]">Subscriber count unavailable — refresh channel data to check this requirement.</div>
+          ) : metric("Subscribers", channel.subscribers, firstSubsGoal, "", "channel total", 0)}
           <div className="py-0.5 text-center text-[11px] text-[#aaaaaa]">and one of the following</div>
           {metric("Qualified watch hours", eligibility.watchHoursQualified, firstWatchGoal, "", "last 365 days", watchPct)}
-          {metric(`${formatStudioNumber(eligibility.shortsViewsQualified, layout.numberSystem)} qualified Shorts views`, eligibility.shortsViewsQualified, firstShortsGoal, "", "last 90 days", shortsPct)}
+          {metric("Qualified Shorts views", eligibility.shortsViewsQualified, firstShortsGoal, "", "last 90 days", shortsPct)}
           <div className="space-y-2 border-t border-white/[0.08] pt-3">
             <div className="flex items-center gap-2 text-[12.5px] font-semibold"><Lock className="h-4 w-4 text-[#aaaaaa]" />2-Step Verification</div>
             <a href="https://support.google.com/accounts/answer/185839?hl=en" target="_blank" rel="noreferrer" className="block w-full rounded-full bg-[#2a2a2a] py-2.5 text-center text-[12px] font-semibold text-[#f1f1f1]">Set up 2-Step Verification</a>
@@ -426,8 +431,9 @@ export const EarnView: React.FC<EarnViewProps> = ({
         <section className="space-y-3">
           <h3 className="text-[14px] font-bold">Eligibility</h3>
           {eligibilityNotice}
+          {!channel.subscribersUnavailable && metric("Subscribers", channel.subscribers, fullSubsGoal, "", "channel total", 0)}
           {metric("Qualified watch hours", eligibility.watchHoursQualified, fullWatchGoal, "", "last 365 days", fullWatchPct)}
-          {metric(`${formatStudioNumber(eligibility.shortsViewsQualified, layout.numberSystem)} qualified Shorts views`, eligibility.shortsViewsQualified, fullShortsGoal, "", "last 90 days", fullShortsPct)}
+          {metric("Qualified Shorts views", eligibility.shortsViewsQualified, fullShortsGoal, "", "last 90 days", fullShortsPct)}
         </section>
 
         <section className="space-y-1 border-t border-white/[0.08] pt-3">
