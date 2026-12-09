@@ -245,22 +245,25 @@ export const EarnView: React.FC<EarnViewProps> = ({
           </h3>
           <div className="divide-y divide-white/[0.06] bg-[#181818] rounded-2xl border border-white/[0.06] overflow-hidden">
             {[
-              { label: 'YouTube Creator Support', icon: MessageCircle },
-              { label: 'Copyright Match Tool', icon: Copyright },
-              { label: 'Video end screens', icon: LayoutTemplate },
+              { label: 'YouTube Creator Support', icon: MessageCircle, href: 'https://support.google.com/youtubecreatorstudio/answer/6249136?hl=en' },
+              { label: 'Copyright Match Tool', icon: Copyright, href: 'https://support.google.com/youtube/answer/7648743?hl=en' },
+              { label: 'Video end screens', icon: LayoutTemplate, href: 'https://support.google.com/youtube/answer/6388789?hl=en' },
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div
+                <a
                   key={item.label}
-                  className="w-full flex items-center justify-between px-4 py-3.5 text-left"
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-white/[0.04] active:bg-white/[0.06] transition-colors"
                 >
                   <span className="flex items-center gap-3.5 text-[14px] text-[#f1f1f1]">
                     <Icon className="w-4 h-4 text-[#cccccc]" />
                     {item.label}
                   </span>
                   <ChevronRight className="w-4 h-4 text-[#888888]" />
-                </div>
+                </a>
               );
             })}
           </div>
