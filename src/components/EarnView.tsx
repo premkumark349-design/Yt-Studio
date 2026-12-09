@@ -353,7 +353,7 @@ export const EarnView: React.FC<EarnViewProps> = ({
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-3 text-[12.5px] tabular-nums">
         <span className="font-medium text-[#f1f1f1]">{label}</span>
-        <span className="shrink-0 text-[#aaaaaa]">{goal.toLocaleString()}</span>
+        <span className="shrink-0 text-[#aaaaaa]">{formatStudioNumber(value, layout.numberSystem)} / {goal.toLocaleString()}{suffix}</span>
       </div>
       {progress(value, goal)}
       <div className="text-[11px] text-[#aaaaaa]">{period}</div>
