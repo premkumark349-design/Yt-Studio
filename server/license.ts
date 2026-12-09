@@ -223,7 +223,7 @@ export function registerLicenseRoutes(app: Express): void {
         };
       });
       if ('error' in result) {
-        res.status(result.status).json({ error: result.error });
+        res.status(result.status ?? 403).json({ error: result.error });
         return;
       }
       res.json({ success: true, sessionToken: result.session, expiresAt: result.expiresAt, maxDevices: result.maxDevices, verifiedAt: new Date().toISOString() });
