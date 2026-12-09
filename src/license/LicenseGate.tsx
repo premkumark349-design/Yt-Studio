@@ -57,7 +57,7 @@ export default function LicenseGate() {
       } catch (error) {
         if (cancelled) return;
         const statusCode = (error as Error & { status?: number }).status;
-        if (statusCode === 401 || statusCode === 403) {
+        if (statusCode !== undefined && statusCode < 500) {
           localStorage.removeItem(SESSION_KEY);
           localStorage.removeItem(VERIFIED_KEY);
           setMessage((error as Error).message);
