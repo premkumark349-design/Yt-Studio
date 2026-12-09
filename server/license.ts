@@ -203,7 +203,7 @@ export function registerLicenseRoutes(app: Express): void {
             'SELECT COUNT(*)::int AS count FROM app_license_devices WHERE license_id = $1',
             [license.id]
           );
-          if (count.rows[0].count >= license.max_devices) {
+          if ((count.rows[0]?.count ?? 0) >= license.max_devices) {
             return { error: 'This PIN is already active on the maximum 2 devices. Contact the app provider if you changed your device.', status: 409 };
           }
         }
