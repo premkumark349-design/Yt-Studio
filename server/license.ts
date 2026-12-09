@@ -1,5 +1,8 @@
 import type { Express, Request, Response, NextFunction } from 'express';
 import { Pool, type PoolClient } from 'pg';
+import dotenv from 'dotenv';
+
+dotenv.config();
 import {
   createHmac,
   randomBytes,
