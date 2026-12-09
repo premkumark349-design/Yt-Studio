@@ -3,6 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import { registerLicenseRoutes } from './server/license';
 
 dotenv.config();
 
@@ -788,6 +789,9 @@ async function startServer() {
   });
 
   app.use(express.json({ limit: '1mb' }));
+
+  // License routes are registered before the SPA fallback so API requests never return index.html.
+  registerLicenseRoutes(app);
 
   // Health endpoint
   app.get('/api/health', (_req, res) => {
