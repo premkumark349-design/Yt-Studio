@@ -385,7 +385,7 @@ export const ContentView: React.FC<ContentViewProps> = ({
                       )}
 
                       <span className="flex items-center gap-1">
-                        <ThumbsUp className="w-[14px] h-[14px] shrink-0" />
+                        <Heart className="w-[14px] h-[14px] shrink-0" strokeWidth={1.8} />
                         <span>
                           {video.likesUnavailable
                             ? '–'
