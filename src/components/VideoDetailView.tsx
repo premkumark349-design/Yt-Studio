@@ -770,7 +770,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
           <div className="grid grid-cols-2 gap-2.5">
             <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
               <div className="flex items-center gap-1.5 text-[12.5px] text-[#aaaaaa]">
-                <Heart className="w-3.5 h-3.5" strokeWidth={1.8} /> Likes
+                <Heart className="w-[18px] h-[18px] text-[#aaaaaa] shrink-0" strokeWidth={2} /> Likes
               </div>
               <div className="text-[22px] font-bold text-white tabular-nums mt-1.5">
                 {video.likesUnavailable
