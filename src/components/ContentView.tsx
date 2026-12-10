@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import {
   Search,
   BarChart2,
-  ThumbsUp,
+  Heart,
   MessageSquareText,
   Globe,
   Lock,
