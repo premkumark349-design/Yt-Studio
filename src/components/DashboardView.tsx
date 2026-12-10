@@ -230,7 +230,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           {formatStudioNumber(video.views, layout.numberSystem)}
                         </span>
                         <span className="flex items-center gap-1.5">
-                          <ThumbsUp className="w-[15px] h-[15px] text-[#aaaaaa]" />
+                          <Heart className="w-[15px] h-[15px] text-[#aaaaaa]" strokeWidth={1.8} />
                           {video.likesUnavailable
                             ? '–'
                             : formatStudioNumber(video.likes, layout.numberSystem)}
