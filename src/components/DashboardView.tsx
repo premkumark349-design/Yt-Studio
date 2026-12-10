@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   BarChart2,
-  ThumbsUp,
   MessageSquareText,
   ChevronUp,
   ChevronDown,
