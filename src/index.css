@@ -167,3 +167,32 @@ html[data-theme="dark"] [data-theme-surface="bottom-nav"] [data-nav-item] span.b
   background-color: #ffffff !important;
   color: #0f0f0f !important;
 }
+
+/* Video details: keep the Comments card readable in both Studio themes. */
+.video-detail-comments-card {
+  color: #f1f1f1;
+}
+
+html[data-theme="light"] .video-detail-comments-card {
+  background: #ffffff !important;
+  color: #0f0f0f !important;
+  border-color: #e5e7eb !important;
+}
+
+html[data-theme="light"] .video-detail-comments-title {
+  color: #0f0f0f !important;
+}
+
+html[data-theme="light"] .video-detail-comments-button {
+  background: #f1f3f4 !important;
+  color: #202124 !important;
+}
+
+html[data-theme="light"] .video-detail-comments-button:hover {
+  background: #e5e7eb !important;
+}
+
+html[data-theme="light"] .video-detail-comments-summary {
+  background: #f1f3f4 !important;
+  color: #5f6368 !important;
+}
