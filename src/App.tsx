@@ -626,18 +626,10 @@ export default function App() {
                   isActive ? 'text-[#0f0f0f]' : 'text-[#303030] hover:text-black'
                 }`}
               >
-                <span className={`w-[26px] h-[26px] flex items-center justify-center shrink-0 ${
-                  isActive && item.id === 'analytics'
-                    ? 'rounded-[3px] bg-[#0f0f0f] text-white'
-                    : ''
-                }`}>
-                  <Icon
-                    className={`w-[23px] h-[23px] ${
-                      isActive ? 'stroke-[2.4]' : 'stroke-[2]'
-                    }`}
-                  />
+                <span className="w-[34px] h-[34px] flex items-center justify-center shrink-0">
+                  <Icon className="w-[30px] h-[30px]" />
                 </span>
-                <span className="block max-w-[68px] truncate text-[10px] font-medium leading-[12px] tracking-[-0.15px]">
+                <span className="block max-w-[68px] truncate text-[12px] font-normal leading-[14px] tracking-[-0.2px]">
                   {item.label}
                 </span>
               </button>
