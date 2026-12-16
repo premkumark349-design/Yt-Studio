@@ -1,14 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  LayoutGrid,
-  PlaySquare,
-  BarChart2,
-  UsersRound,
-  CircleDollarSign,
-  PlusCircle,
-  Bell,
-  Search,
-} from 'lucide-react';
+import { PlusCircle, Bell, Search } from 'lucide-react';
 import {
   ChannelProfile,
   LayoutConfig,
@@ -75,16 +66,53 @@ function loadSavedLayout(): LayoutConfig {
   return DEFAULT_LAYOUT_CONFIG;
 }
 
+// Custom bottom-navigation icons matched to the supplied original YouTube Studio reference.
+const DashboardNavIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true" {...props}>
+    <rect x="4" y="4" width="17" height="17" rx="4.5" />
+    <rect x="27" y="4" width="17" height="17" rx="4.5" />
+    <rect x="4" y="27" width="17" height="17" rx="4.5" />
+    <rect x="27" y="27" width="17" height="17" rx="4.5" />
+  </svg>
+);
+const ContentNavIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <path d="M8 13v27a3 3 0 0 0 3 3h25" />
+    <rect x="14" y="4" width="29" height="31" rx="3.5" />
+    <path d="m25 12 11 7.5L25 27z" fill="currentColor" stroke="none" />
+  </svg>
+);
+const AnalyticsNavIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <rect x="4" y="4" width="40" height="40" rx="4" />
+    <path d="M15 32V25M24 32V14M33 32V20" />
+  </svg>
+);
+const CommunityNavIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <circle cx="24" cy="13" r="7" />
+    <circle cx="9.5" cy="17" r="5.5" />
+    <circle cx="38.5" cy="17" r="5.5" />
+    <path d="M10 39c.7-8 5.5-12 14-12s13.3 4 14 12M2.5 36c.4-5.8 3.2-9 8.5-9 2.2 0 4 .5 5.3 1.5M45.5 36c-.4-5.8-3.2-9-8.5-9-2.2 0-4 .5-5.3 1.5" />
+  </svg>
+);
+const EarnNavIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <circle cx="24" cy="24" r="20" />
+    <path d="M30 15h-9a5 5 0 0 0 0 10h6a5 5 0 0 1 0 10H17M24 10v28" />
+  </svg>
+);
+
 const NAV_ITEMS: {
   id: StudioTab;
   label: string;
   icon: React.ElementType;
 }[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
-  { id: 'content', label: 'Content', icon: PlaySquare },
-  { id: 'analytics', label: 'Analytics', icon: BarChart2 },
-  { id: 'community', label: 'Community', icon: UsersRound },
-  { id: 'earn', label: 'Earn', icon: CircleDollarSign },
+  { id: 'dashboard', label: 'Dashboard', icon: DashboardNavIcon },
+  { id: 'content', label: 'Content', icon: ContentNavIcon },
+  { id: 'analytics', label: 'Analytics', icon: AnalyticsNavIcon },
+  { id: 'community', label: 'Community', icon: CommunityNavIcon },
+  { id: 'earn', label: 'Earn', icon: EarnNavIcon },
 ];
 
 export default function App() {
