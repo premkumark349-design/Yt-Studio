@@ -360,15 +360,6 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
                 )}
               </span>
             </div>
-            {isMonetized && (
-              <div className="flex items-center justify-between text-[#e5e5e5] pt-1 border-t border-white/[0.06]">
-                <span>Estimated revenue</span>
-                <span className="flex items-center gap-1.5 font-medium text-[#f1f1f1] tabular-nums">
-                  {formatCurrency(videoEstimatedRevenue, currency)}
-                  <CircleDollarSign className="w-[17px] h-[17px] text-[#2ba640]" />
-                </span>
-              </div>
-            )}
           </div>
         </button>
 
