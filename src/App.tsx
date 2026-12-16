@@ -626,8 +626,8 @@ export default function App() {
                   isActive ? 'text-[#0f0f0f]' : 'text-[#303030] hover:text-black'
                 }`}
               >
-                <span className="w-[34px] h-[34px] flex items-center justify-center shrink-0">
-                  <Icon className="w-[30px] h-[30px]" />
+                <span className="w-[30px] h-[30px] flex items-center justify-center shrink-0">
+                  <Icon className="w-[26px] h-[26px]" />
                 </span>
                 <span className="block max-w-[68px] truncate text-[12px] font-normal leading-[14px] tracking-[-0.2px]">
                   {item.label}
