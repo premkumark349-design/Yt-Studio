@@ -373,20 +373,20 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
         </button>
 
         {/* Comments Card */}
-        <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
+        <div className="video-detail-comments-card bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[16px] font-bold text-[#ffffff] tracking-tight">
+            <span className="video-detail-comments-title text-[16px] font-bold text-[#ffffff] tracking-tight">
               Comments
             </span>
             <button
               type="button"
               onClick={() => onNavigateCommunity?.()}
-              className="px-3.5 py-1 rounded-full bg-[#282828] hover:bg-[#333333] text-[12px] font-semibold text-white transition-colors"
+              className="video-detail-comments-button px-3.5 py-1 rounded-full bg-[#282828] hover:bg-[#333333] text-[12px] font-semibold text-white transition-colors"
             >
               View all
             </button>
           </div>
-          <div className="bg-[#222222] rounded-xl px-3.5 py-3.5 text-[13px] text-[#9e9e9e]">
+          <div className="video-detail-comments-summary bg-[#222222] rounded-xl px-3.5 py-3.5 text-[13px] text-[#9e9e9e]">
             {video.comments > 0
               ? `${formatStudioNumber(video.comments, layout.numberSystem)} comments on this ${video.isShort ? 'Short' : 'video'}`
               : 'No unresponded comments'}
