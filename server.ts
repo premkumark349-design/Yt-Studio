@@ -396,7 +396,7 @@ async function fetchVideoEngagement(videoId: string): Promise<ParsedVideoStats> 
       isShort = secs > 0 && secs <= 62;
       const m = Math.floor(secs / 60);
       const s = secs % 60;
-      duration = `${m}:${s.toString().padStart(2, '0')}`;
+      duration = formatVideoDuration(secs);
     }
 
     // Parse YouTube's current segmented button model, then use HTML fallbacks.
@@ -467,14 +467,34 @@ async function fetchOfficialChannelStats(channelId: string): Promise<number | nu
   return Number.isFinite(count) && count >= 0 ? count : null;
 }
 
-async function fetchOfficialVideoStats(videoIds: string[]): Promise<Map<string, { likes: number | null; comments: number; views: number }>> {
-  const results = new Map<string, { likes: number | null; comments: number; views: number }>();
+function formatVideoDuration(totalSeconds: number): string {
+  const safeSeconds = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(safeSeconds / 3600);
+  const minutes = Math.floor((safeSeconds % 3600) / 60);
+  const seconds = safeSeconds % 60;
+  return hours > 0
+    ? `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+    : `${minutes}:${seconds.toString().padStart(2, '0')}`;
+}
+
+function parseYouTubeIsoDuration(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const match = value.match(/^PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?$/i);
+  if (!match) return '';
+  const hours = Number(match[1] || 0);
+  const minutes = Number(match[2] || 0);
+  const seconds = Number(match[3] || 0);
+  return formatVideoDuration(hours * 3600 + minutes * 60 + seconds);
+}
+
+async function fetchOfficialVideoStats(videoIds: string[]): Promise<Map<string, { likes: number | null; comments: number; views: number; duration: string }>> {
+  const results = new Map<string, { likes: number | null; comments: number; views: number; duration: string }>();
   if (!process.env.YOUTUBE_API_KEY || videoIds.length === 0) return results;
   // YouTube Data API accepts up to 50 video IDs per request.
   for (let i = 0; i < videoIds.length; i += 50) {
     const ids = videoIds.slice(i, i + 50);
     const data = await fetchYouTubeApiJson('videos', {
-      part: 'statistics',
+      part: 'statistics,contentDetails',
       id: ids.join(','),
     });
     for (const item of data?.items || []) {
@@ -486,6 +506,7 @@ async function fetchOfficialVideoStats(videoIds: string[]): Promise<Map<string, 
         likes: Number.isFinite(parsedLikes) ? parsedLikes : null,
         comments: Number.isFinite(parsedComments) ? parsedComments : 0,
         views: Number.isFinite(parsedViews) ? parsedViews : 0,
+        duration: parseYouTubeIsoDuration(item.contentDetails?.duration),
       });
     }
   }
@@ -705,7 +726,7 @@ async function fetchYouTubeChannelData(rawUrl: string) {
             publishedAt,
             publishedLabel: parseRelativeAge(publishedAt),
             isShort: /#shorts?|#youtubesh/i.test(title),
-            duration: '0:30',
+            duration: '',
           });
         }
       }
@@ -723,6 +744,7 @@ async function fetchYouTubeChannelData(rawUrl: string) {
         video.likes = stats.likes;
         video.comments = stats.comments;
         if (stats.views > 0) video.views = stats.views;
+        if (stats.duration) video.duration = stats.duration;
       }
     }
   }
@@ -730,7 +752,7 @@ async function fetchYouTubeChannelData(rawUrl: string) {
   // Enrich only videos that still lack official likes, using the existing HTML fallback.
 
   if (videos.length > 0) {
-    const missingLikeVideos = videos.filter((video) => video.likes === null);
+    const missingLikeVideos = videos.filter((video) => video.likes === null || !video.duration);
     const enriched = await Promise.allSettled(
       missingLikeVideos.map((v) => fetchVideoEngagement(v.id))
     );
