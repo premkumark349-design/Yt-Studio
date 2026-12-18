@@ -246,7 +246,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         type="button"
                         onClick={() => toggleExpand(video.id)}
                         aria-label={isExpanded ? 'Collapse metrics' : 'Expand metrics'}
-                        className="w-7 h-7 -mr-1 flex items-center justify-center rounded-full text-[#aaaaaa] hover:text-white hover:bg-white/5 transition-colors"
+                        className="dashboard-expand-button w-7 h-7 -mr-1 flex items-center justify-center rounded-full text-[#aaaaaa] hover:text-white hover:bg-white/5 transition-colors"
                       >
                         {isExpanded ? (
                           <ChevronUp className="w-4 h-4" />
