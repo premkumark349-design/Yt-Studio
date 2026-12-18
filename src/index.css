@@ -258,3 +258,29 @@ html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row
 html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row svg {
   background: transparent !important;
 }
+
+
+/* Final Light Theme cleanup for dashboard elevation and the expand/collapse chevron. */
+html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-metric-card,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card,
+html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expand-button {
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  text-shadow: none !important;
+  outline: none !important;
+}
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-metric-card::before,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-metric-card::after,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card::before,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card::after {
+  box-shadow: none !important;
+  filter: none !important;
+}
+html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expand-button,
+html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expand-button:hover,
+html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expand-button:active {
+  background: transparent !important;
+  box-shadow: none !important;
+}
