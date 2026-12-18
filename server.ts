@@ -479,7 +479,7 @@ function formatVideoDuration(totalSeconds: number): string {
 
 function parseYouTubeIsoDuration(value: unknown): string {
   if (typeof value !== 'string') return '';
-  const match = value.match(/^PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?$/i);
+  const match = value.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i);
   if (!match) return '';
   const hours = Number(match[1] || 0);
   const minutes = Number(match[2] || 0);
