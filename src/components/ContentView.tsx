@@ -346,9 +346,11 @@ export const ContentView: React.FC<ContentViewProps> = ({
                     ) : (
                       <div className="w-full h-full bg-[#121212] flex items-center justify-center" />
                     )}
-                    <span className="absolute bottom-1.5 right-1.5 bg-black/85 text-white text-[11px] font-semibold px-1.5 py-0.5 rounded tabular-nums leading-none">
-                      {video.duration || '0:30'}
-                    </span>
+                    {video.duration?.trim() && (
+                      <span className="absolute bottom-1.5 right-1.5 bg-black/85 text-white text-[11px] font-semibold px-1.5 py-0.5 rounded tabular-nums leading-none">
+                        {video.duration}
+                      </span>
+                    )}
                   </div>
 
                   {/* Right Info Stack */}
