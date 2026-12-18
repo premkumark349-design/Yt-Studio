@@ -206,3 +206,26 @@ html[data-theme="light"] header.sticky.top-0 > div > button svg {
   -webkit-filter: none !important;
   text-shadow: none !important;
 }
+
+
+/* Match the original YouTube Studio header in Light Theme: plain icons on white. */
+html[data-theme="light"] header.sticky.top-0 {
+  background: #ffffff !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-bottom-color: rgb(0 0 0 / 0.08) !important;
+}
+html[data-theme="light"] header.sticky.top-0 > div > button:not(:first-child) {
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  text-shadow: none !important;
+}
+html[data-theme="light"] header.sticky.top-0 > div > button:not(:first-child):hover,
+html[data-theme="light"] header.sticky.top-0 > div > button:not(:first-child):active {
+  background: transparent !important;
+}
+html[data-theme="light"] header.sticky.top-0 > div > button:not(:first-child) svg {
+  color: #0f0f0f !important;
+}
