@@ -229,3 +229,12 @@ html[data-theme="light"] header.sticky.top-0 > div > button:not(:first-child):ac
 html[data-theme="light"] header.sticky.top-0 > div > button:not(:first-child) svg {
   color: #0f0f0f !important;
 }
+
+
+/* Light theme: remove all header button fills, including the first action icon and Studio logo hover fill. */
+html[data-theme="light"] header.sticky.top-0 button,
+html[data-theme="light"] header.sticky.top-0 button:hover,
+html[data-theme="light"] header.sticky.top-0 button:active {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
