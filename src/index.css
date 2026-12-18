@@ -305,3 +305,29 @@ html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expan
   box-shadow: none !important;
   -webkit-box-shadow: none !important;
 }
+
+
+/* Match the supplied original YouTube Studio HTML reference in Light Theme. */
+html[data-theme="light"] body {
+  background-color: #ffffff !important;
+}
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-metric-card,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card {
+  background-color: #ffffff !important;
+  border: 1px solid #e2e2e2 !important;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.09) !important;
+}
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-expand-button,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-expand-button:hover,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-expand-button:active,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row:hover {
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row svg {
+  background: transparent !important;
+  box-shadow: none !important;
+}
