@@ -238,3 +238,23 @@ html[data-theme="light"] header.sticky.top-0 button:active {
   background-color: transparent !important;
   box-shadow: none !important;
 }
+
+
+/* Light theme dashboard: remove faint dark elevation from metric/video cards and ranking chevron. */
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-metric-card,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row svg {
+  box-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  text-shadow: none !important;
+}
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-metric-card,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card {
+  border-color: #e5e7eb !important;
+}
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row svg {
+  background: transparent !important;
+}
