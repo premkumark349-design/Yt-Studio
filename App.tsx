@@ -447,7 +447,7 @@ export default function App() {
       >
         {/* TOP HEADER BAR (Matches Screenshot) */}
         {!isInSubView && (
-          <header className="sticky top-0 z-30 h-[52px] bg-[#0f0f0f]/95 backdrop-blur-md px-3 flex items-center justify-between border-b border-white/[0.06] shrink-0">
+          <header className="sticky top-0 z-30 h-[52px] bg-[#0f0f0f]/95 backdrop-blur-md px-3 flex items-center justify-between border-b border-white/[0.06] shrink-0 shadow-none">
             {/* Top-left Studio Logo -> The ONLY trigger for Studio Customization */}
             <button
               type="button"
@@ -477,7 +477,7 @@ export default function App() {
                   type="button"
                   onClick={() => setContentSearchOpen((v) => !v)}
                   aria-label="Search content"
-                  className="w-10 h-10 flex items-center justify-center rounded-full text-[#f1f1f1] hover:bg-white/[0.08] active:scale-95 transition-all"
+                  className="w-10 h-10 flex items-center justify-center rounded-full text-[#f1f1f1] shadow-none [filter:none] hover:bg-white/[0.08] active:scale-95 transition-all"
                 >
                   <Search className="w-[20px] h-[20px] stroke-[1.8]" />
                 </button>
@@ -494,7 +494,7 @@ export default function App() {
                 type="button"
                 onClick={() => setActiveOverlay('notifications')}
                 aria-label="Notifications"
-                className="relative w-10 h-10 flex items-center justify-center rounded-full text-[#f1f1f1] hover:bg-white/[0.08] active:scale-95 transition-all"
+                className="relative w-10 h-10 flex items-center justify-center rounded-full text-[#f1f1f1] shadow-none [filter:none] hover:bg-white/[0.08] active:scale-95 transition-all"
               >
                 <Bell className="w-[21px] h-[21px] stroke-[1.75]" />
                 {activeChannel.notifications.length > 0 && (
@@ -507,7 +507,7 @@ export default function App() {
                 type="button"
                 onClick={() => setAskStudioOpen(true)}
                 aria-label="Ask Studio"
-                className="w-10 h-10 flex items-center justify-center rounded-full text-[#ffffff] hover:bg-white/[0.08] active:scale-95 transition-all"
+                className="w-10 h-10 flex items-center justify-center rounded-full text-[#ffffff] shadow-none [filter:none] hover:bg-white/[0.08] active:scale-95 transition-all"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -521,7 +521,7 @@ export default function App() {
                 type="button"
                 onClick={() => setActiveOverlay('account')}
                 aria-label="Channel account switcher"
-                className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/[0.08] active:scale-95 transition-all"
+                className="w-10 h-10 flex items-center justify-center rounded-full shadow-none [filter:none] hover:bg-white/[0.08] active:scale-95 transition-all"
               >
                 <ChannelAvatar
                   src={activeChannel.avatar}
