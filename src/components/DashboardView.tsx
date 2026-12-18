@@ -132,7 +132,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 key={m.label}
                 type="button"
                 onClick={() => onNavigateTab('analytics')}
-                className={`text-left bg-[#1a1a1a] hover:bg-[#232323] active:scale-[0.99] transition-all rounded-2xl ${cardPad} border border-white/[0.04]`}
+                className={`dashboard-metric-card text-left bg-[#1a1a1a] hover:bg-[#232323] active:scale-[0.99] transition-all rounded-2xl ${cardPad} border border-white/[0.04]`}
               >
                 <div className="text-[12.5px] text-[#aaaaaa] truncate">
                   {m.label}
@@ -192,7 +192,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 return (
                   <div
                     key={video.id}
-                    className="bg-[#1a1a1a] rounded-2xl border border-white/[0.04] overflow-hidden"
+                    className="dashboard-video-card bg-[#1a1a1a] rounded-2xl border border-white/[0.04] overflow-hidden"
                   >
                     <button
                       type="button"
@@ -261,7 +261,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectVideo(video)}
-                          className="w-full flex items-center justify-between text-[#d4d4d4] hover:text-white transition-colors"
+                          className="dashboard-ranking-row w-full flex items-center justify-between text-[#d4d4d4] hover:text-white transition-colors"
                         >
                           <span>Ranking by views</span>
                           <span className="flex items-center gap-1 font-medium text-[#f1f1f1] tabular-nums">
