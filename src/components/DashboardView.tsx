@@ -393,7 +393,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <h1 className="text-[17px] font-bold text-[#f1f1f1] truncate">
             {channel.name}
           </h1>
-          <div className="text-[26px] font-bold text-[#ffffff] leading-tight tabular-nums tracking-tight">
+          <div className="dashboard-subscriber-count font-bold tabular-nums">
             {channel.subscribersUnavailable
               ? '—'
               : formatExactSubscribers(channel.subscribers, layout.numberSystem)}
