@@ -284,3 +284,24 @@ html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expan
   background: transparent !important;
   box-shadow: none !important;
 }
+
+
+/* Hard override: Light Theme Dashboard must have flat surfaces like the YouTube Studio reference. */
+html[data-theme="light"] [data-theme-surface="dashboard"],
+html[data-theme="light"] [data-theme-surface="dashboard"] *,
+html[data-theme="light"] [data-theme-surface="dashboard"] *::before,
+html[data-theme="light"] [data-theme-surface="dashboard"] *::after {
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expand-button,
+html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expand-button:hover,
+html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expand-button:active {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+}
