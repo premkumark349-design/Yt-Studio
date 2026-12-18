@@ -212,7 +212,7 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
           visibility: 'Public',
           notices: '–',
           isShort: Boolean(v.isShort),
-          duration: v.duration || '0:30',
+          duration: typeof v.duration === 'string' ? v.duration : '',
           realtimeViews48h: Math.max(0, Math.round((Number(v.views) || 0) * 0.04)),
           typicalRangeMin: Math.round((Number(v.views) || 100) * 0.4),
           typicalRangeMax: Math.round((Number(v.views) || 100) * 1.4),
