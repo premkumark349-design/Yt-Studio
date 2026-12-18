@@ -507,7 +507,7 @@ export default function App() {
               >
                 <svg
                   viewBox="0 0 24 24"
-                  className="w-[21px] h-[21px] fill-current"
+                  className="w-[24px] h-[24px] fill-current"
                   aria-hidden="true"
                 >
                   <path d="M12 2.5C12.75 7.7 16.3 11.25 21.5 12C16.3 12.75 12.75 16.3 12 21.5C11.25 16.3 7.7 12.75 2.5 12C7.7 11.25 11.25 7.7 12 2.5Z" />
