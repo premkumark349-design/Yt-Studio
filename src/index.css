@@ -331,3 +331,18 @@ html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row
   background: transparent !important;
   box-shadow: none !important;
 }
+
+
+/* Subscriber count typography matches the supplied original HTML (Arial, bold). */
+html [data-theme-surface="dashboard"] .dashboard-subscriber-count {
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 46px !important;
+  font-weight: 700 !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0 !important;
+}
+@media (max-width: 500px) {
+  html [data-theme-surface="dashboard"] .dashboard-subscriber-count {
+    font-size: 39px !important;
+  }
+}
