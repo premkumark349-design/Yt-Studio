@@ -196,3 +196,13 @@ html[data-theme="light"] .video-detail-comments-summary {
   background: #f1f3f4 !important;
   color: #5f6368 !important;
 }
+
+
+/* Light theme only: remove the faint dark shadow beneath the top action icons. */
+html[data-theme="light"] header.sticky.top-0 > div > button,
+html[data-theme="light"] header.sticky.top-0 > div > button svg {
+  box-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  text-shadow: none !important;
+}
