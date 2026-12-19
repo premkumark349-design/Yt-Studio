@@ -607,7 +607,7 @@ export default function App() {
             useMobileFrame
               ? 'sticky bottom-0 left-0 right-0'
               : 'fixed bottom-0 left-0 right-0 lg:hidden'
-          } z-30 h-[64px] bg-white border-t border-[#e5e5e5] grid grid-cols-5 items-center shrink-0 px-1`}
+          } z-30 h-[72px] bg-white border-t border-[#e5e5e5] grid grid-cols-5 items-center shrink-0`}
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -622,14 +622,17 @@ export default function App() {
                   setActiveTab(item.id);
                 }}
                 data-nav-item
-                className={`h-full min-w-0 flex flex-col items-center justify-center gap-[3px] ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`h-full min-w-0 flex flex-col items-center justify-center gap-[6px] ${
                   isActive ? 'text-[#0f0f0f]' : 'text-[#303030]'
                 }`}
               >
-                <span className="w-[30px] h-[30px] flex items-center justify-center shrink-0">
-                  <Icon className="w-[26px] h-[26px]" />
+                <span className={`w-[34px] h-[34px] flex items-center justify-center shrink-0 ${
+                  isActive ? 'rounded-full bg-[#0f0f0f] text-white' : ''
+                }`}>
+                  <Icon className="w-[28px] h-[28px]" />
                 </span>
-                <span className="block max-w-[68px] truncate text-[12px] font-normal leading-[14px] tracking-[-0.2px]">
+                <span className="block max-w-full truncate text-[13px] font-normal leading-[16px] tracking-[-0.2px]">
                   {item.label}
                 </span>
               </button>
