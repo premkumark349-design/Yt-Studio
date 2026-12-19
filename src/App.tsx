@@ -623,7 +623,7 @@ export default function App() {
                 }}
                 data-nav-item
                 aria-current={isActive ? 'page' : undefined}
-                className={`h-full min-w-0 flex flex-col items-center justify-center gap-[6px] ${
+                className={`h-full min-w-0 flex flex-col items-center justify-center gap-[2px] ${
                   isActive ? 'text-[#0f0f0f]' : 'text-[#303030]'
                 }`}
               >
