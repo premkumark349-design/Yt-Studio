@@ -366,3 +366,17 @@ html[data-theme="light"] [data-theme-surface="dashboard"] *::after {
   -webkit-filter: none !important;
   text-shadow: none !important;
 }
+
+
+/* Dashboard video title/caption strip: keep the thumbnail row pure white in Light Theme.
+   This overrides the generic bg-white/ remap on the hover utility without changing Dark Theme. */
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card > button:first-child,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card > button:first-child:hover,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card > button:first-child:active {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+}
