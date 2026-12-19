@@ -213,7 +213,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
             type="button"
             onClick={onBack}
             aria-label="Back"
-            className="rounded-full p-1.5 flex items-center justify-center hover:bg-[#f0f0f0] dark:hover:bg-white/10 active:scale-95 transition-all"
+            className="p-1.5 flex items-center justify-center transition-all"
           >
             <svg viewBox="0 0 24 24" className="w-6 h-6 text-[#111111] dark:text-white" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <line x1="19" y1="12" x2="5" y2="12" />
@@ -226,7 +226,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
               type="button"
               onClick={() => onOpenAskStudio?.()}
               aria-label="Sparkle"
-              className="rounded-full p-1.5 flex items-center justify-center text-[#111111] dark:text-white hover:bg-[#f0f0f0] dark:hover:bg-white/10 active:scale-95 transition-all"
+              className="p-1.5 flex items-center justify-center text-[#111111] dark:text-white transition-all"
             >
               <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor" aria-hidden="true">
                 <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
@@ -235,7 +235,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
             <button
               type="button"
               aria-label="Edit"
-              className="rounded-full p-1.5 flex items-center justify-center text-[#111111] dark:text-white hover:bg-[#f0f0f0] dark:hover:bg-white/10 active:scale-95 transition-all"
+              className="p-1.5 flex items-center justify-center text-[#111111] dark:text-white transition-all"
             >
               <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
@@ -250,7 +250,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
                 }
               }}
               aria-label="Share"
-              className="rounded-full p-1.5 flex items-center justify-center text-[#111111] dark:text-white hover:bg-[#f0f0f0] dark:hover:bg-white/10 active:scale-95 transition-all"
+              className="p-1.5 flex items-center justify-center text-[#111111] dark:text-white transition-all"
             >
               <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M14 9V5l7 7-7 7v-4c-5 0-8.5 1.5-11 5 1-5 4-10 11-11z" />
@@ -260,7 +260,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
               type="button"
               onClick={onBack}
               aria-label="Video"
-              className="rounded-full p-1.5 flex items-center justify-center text-[#111111] dark:text-white hover:bg-[#f0f0f0] dark:hover:bg-white/10 active:scale-95 transition-all"
+              className="p-1.5 flex items-center justify-center text-[#111111] dark:text-white transition-all"
             >
               <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="2" y="5" width="20" height="14" rx="4" ry="4" />
