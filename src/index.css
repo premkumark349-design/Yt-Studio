@@ -346,3 +346,23 @@ html [data-theme-surface="dashboard"] .dashboard-subscriber-count {
     font-size: 39px !important;
   }
 }
+
+
+/* Light Theme dashboard cleanup: remove unwanted dark elevation/shading across dashboard sections.
+   Keep this scoped to the dashboard and Light Theme so Dark Theme and other tabs are untouched. */
+html[data-theme="light"] [data-theme-surface="dashboard"] {
+  background-color: #ffffff !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+html[data-theme="light"] [data-theme-surface="dashboard"] *,
+html[data-theme="light"] [data-theme-surface="dashboard"] *::before,
+html[data-theme="light"] [data-theme-surface="dashboard"] *::after {
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  text-shadow: none !important;
+}
