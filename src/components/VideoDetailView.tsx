@@ -213,33 +213,32 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="w-9 h-9 -ml-1 flex items-center justify-center active:scale-95 transition-all"
+            className="w-10 h-10 -ml-1 flex items-center justify-center active:scale-95 transition-all"
             aria-label="Back"
           >
-            <ArrowLeft className="w-[22px] h-[22px] text-[#0f0f0f] dark:text-white" strokeWidth={2.4} />
+            <ArrowLeft className="w-10 h-10 text-[#0f0f0f] dark:text-white" strokeWidth={2.1} />
           </button>
-          <div className="flex items-center gap-1">
+          <div className="flex w-[52%] max-w-[720px] items-center justify-between gap-0">
             <button
               type="button"
               onClick={() => onOpenAskStudio?.()}
               aria-label="Ask Studio"
-              className="w-9 h-9 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
+              className="w-10 h-10 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
             >
               <svg
                 viewBox="0 0 24 24"
-                className="w-[21px] h-[21px] fill-current"
+                className="w-10 h-10 fill-current"
                 aria-hidden="true"
               >
-                <path d="M10.5 2.5C11.2 7.3 14.7 10.8 19.5 11.5C14.7 12.2 11.2 15.7 10.5 20.5C9.8 15.7 6.3 12.2 1.5 11.5C6.3 10.8 9.8 7.3 10.5 2.5Z" />
-                <path d="M19.1 15.2C19.4 17.1 20.8 18.5 22.7 18.8C20.8 19.1 19.4 20.5 19.1 22.4C18.8 20.5 17.4 19.1 15.5 18.8C17.4 18.5 18.8 17.1 19.1 15.2Z" />
+                <path d="M12 1.5C12.9 7.1 16.9 11.1 22.5 12C16.9 12.9 12.9 16.9 12 22.5C11.1 16.9 7.1 12.9 1.5 12C7.1 11.1 11.1 7.1 12 1.5Z" />
               </svg>
             </button>
             <button
               type="button"
-              className="w-9 h-9 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
+              className="w-10 h-10 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
               aria-label="Edit video"
             >
-              <Pencil className="w-[22px] h-[22px] stroke-[2]" />
+              <Pencil className="w-10 h-10 stroke-[1.8]" />
             </button>
             <button
               type="button"
@@ -248,10 +247,10 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
                   navigator.clipboard.writeText(video.title).catch(() => {});
                 }
               }}
-              className="w-9 h-9 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
+              className="w-10 h-10 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
               aria-label="Share video"
             >
-              <Forward className="w-[22px] h-[22px] stroke-[2.2]" />
+              <svg viewBox="0 0 24 24" className="w-10 h-10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3L22 10L14 17V13C8.5 13 5 15.5 3 20C3 11.5 6.5 7 14 7V3Z" /></svg>
             </button>
             <button
               type="button"
@@ -259,9 +258,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
               className="w-9 h-9 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
               aria-label="Watch on YouTube"
             >
-              <span className="w-[22px] h-[16px] rounded-[4px] border-[1.6px] border-current flex items-center justify-center">
-                <Play className="w-2.5 h-2.5 fill-none stroke-current stroke-[1.8] ml-0.5" />
-              </span>
+              <svg viewBox="0 0 24 24" className="w-10 h-10" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="1.5" y="4" width="21" height="16" rx="4" /><path d="M10 8L17 12L10 16V8Z" fill="currentColor" stroke="none" /></svg>
             </button>
           </div>
         </div>
