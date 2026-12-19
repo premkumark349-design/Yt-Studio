@@ -388,3 +388,10 @@ html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-metri
 html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-metrics > div {
   color: #202124 !important;
 }
+
+
+/* Keep video duration text white and readable on its dark badge in Light Theme. */
+html[data-theme="light"] .video-duration-badge {
+  color: #ffffff !important;
+  background-color: rgb(0 0 0 / 0.85) !important;
+}
