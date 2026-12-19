@@ -8,7 +8,6 @@ import {
   CircleDollarSign,
   Globe,
   Pencil,
-  Forward,
   Play,
   Heart,
   MessageSquareText,
