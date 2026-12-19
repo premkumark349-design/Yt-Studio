@@ -209,33 +209,33 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
     return (
       <div className="space-y-3.5 pb-6">
         {/* Top bar matching YouTube Studio video detail */}
-        <div className="sticky top-0 z-20 bg-[#0f0f0f]/95 backdrop-blur-md flex items-center justify-between -mx-3 px-3 py-1.5">
+        <div className="sticky top-0 z-20 bg-[#f9f9f9]/95 dark:bg-[#0f0f0f]/95 backdrop-blur-md flex items-center justify-between -mx-3 px-3 py-1.5">
           <button
             type="button"
             onClick={onBack}
-            className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full hover:bg-white/10 active:scale-95 transition-all"
+            className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full bg-[#f0f1f2] dark:bg-[#242424] hover:bg-[#e6e7e8] dark:hover:bg-white/10 active:scale-95 transition-all"
             aria-label="Back"
           >
-            <ArrowLeft className="w-[22px] h-[22px] text-white" />
+            <ArrowLeft className="w-[22px] h-[22px] text-[#0f0f0f] dark:text-white" strokeWidth={2.4} />
           </button>
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => onOpenAskStudio?.()}
               aria-label="Ask Studio"
-              className="w-9 h-9 flex items-center justify-center rounded-full text-white hover:bg-white/10 active:scale-95 transition-all"
+              className="w-9 h-9 flex items-center justify-center rounded-full bg-[#f0f1f2] dark:bg-[#242424] text-[#0f0f0f] dark:text-white hover:bg-[#e6e7e8] dark:hover:bg-white/10 active:scale-95 transition-all"
             >
               <svg
                 viewBox="0 0 24 24"
                 className="w-[20px] h-[20px] fill-current"
                 aria-hidden="true"
               >
-                <path d="M12 2.5C12.75 7.7 16.3 11.25 21.5 12C16.3 12.75 12.75 16.3 12 21.5C11.25 16.3 7.7 12.75 2.5 12C7.7 11.25 11.25 7.7 12 2.5Z" />
+                <path d="M12 2.5C12.75 7.7 16.3 11.25 21.5 12C16.3 12.75 12.75 16.3 12 21.5C11.25 16.3 7.7 12.75 2.5 12C7.7 11.25 11.25 16.3 12 2.5Z" />
               </svg>
             </button>
             <button
               type="button"
-              className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/10 text-white active:scale-95 transition-all"
+              className="w-9 h-9 flex items-center justify-center rounded-full bg-[#f0f1f2] dark:bg-[#242424] hover:bg-[#e6e7e8] dark:hover:bg-white/10 text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
               aria-label="Edit video"
             >
               <Pencil className="w-[22px] h-[22px] stroke-[2]" />
@@ -247,7 +247,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
                   navigator.clipboard.writeText(video.title).catch(() => {});
                 }
               }}
-              className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/10 text-white active:scale-95 transition-all"
+              className="w-9 h-9 flex items-center justify-center rounded-full bg-[#f0f1f2] dark:bg-[#242424] hover:bg-[#e6e7e8] dark:hover:bg-white/10 text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
               aria-label="Share video"
             >
               <Share2 className="w-[19px] h-[19px] stroke-[1.8]" />
@@ -255,11 +255,11 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
             <button
               type="button"
               onClick={onBack}
-              className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/10 text-white active:scale-95 transition-all"
+              className="w-9 h-9 flex items-center justify-center rounded-full bg-[#f0f1f2] dark:bg-[#242424] hover:bg-[#e6e7e8] dark:hover:bg-white/10 text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
               aria-label="Watch on YouTube"
             >
-              <span className="w-[22px] h-[16px] rounded-[4px] border-[1.6px] border-white flex items-center justify-center">
-                <Play className="w-2.5 h-2.5 fill-white text-white ml-0.5" />
+              <span className="w-[22px] h-[16px] rounded-[4px] border-[1.6px] border-current flex items-center justify-center">
+                <Play className="w-2.5 h-2.5 fill-none stroke-current stroke-[1.8] ml-0.5" />
               </span>
             </button>
           </div>
