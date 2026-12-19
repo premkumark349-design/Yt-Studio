@@ -207,37 +207,40 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
     const isLowViews = video.views <= 5;
     return (
       <div className="space-y-3.5 pb-6">
-        {/* Top bar matching YouTube Studio video detail */}
-        <div className="sticky top-0 z-20 bg-[#f9f9f9]/95 dark:bg-[#0f0f0f]/95 backdrop-blur-md flex items-center justify-between -mx-3 px-3 py-1.5">
+        {/* Top bar matching supplied HTML reference */}
+        <div className="sticky top-0 z-20 bg-white dark:bg-[#0f0f0f] flex items-center justify-between -mx-3 px-5 py-3.5">
           <button
             type="button"
             onClick={onBack}
-            className="w-10 h-10 -ml-1 flex items-center justify-center active:scale-95 transition-all"
             aria-label="Back"
+            className="rounded-full p-1.5 flex items-center justify-center hover:bg-[#f0f0f0] dark:hover:bg-white/10 active:scale-95 transition-all"
           >
-            <ArrowLeft className="w-10 h-10 text-[#0f0f0f] dark:text-white" strokeWidth={2.1} />
+            <svg viewBox="0 0 24 24" className="w-6 h-6 text-[#111111] dark:text-white" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
           </button>
-          <div className="flex w-[52%] max-w-[720px] items-center justify-between gap-0">
+
+          <div className="flex items-center gap-6">
             <button
               type="button"
               onClick={() => onOpenAskStudio?.()}
-              aria-label="Ask Studio"
-              className="w-10 h-10 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
+              aria-label="Sparkle"
+              className="rounded-full p-1.5 flex items-center justify-center text-[#111111] dark:text-white hover:bg-[#f0f0f0] dark:hover:bg-white/10 active:scale-95 transition-all"
             >
-              <svg
-                viewBox="0 0 24 24"
-                className="w-10 h-10 fill-current"
-                aria-hidden="true"
-              >
-                <path d="M12 1.5C12.9 7.1 16.9 11.1 22.5 12C16.9 12.9 12.9 16.9 12 22.5C11.1 16.9 7.1 12.9 1.5 12C7.1 11.1 11.1 7.1 12 1.5Z" />
+              <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor" aria-hidden="true">
+                <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
               </svg>
             </button>
             <button
               type="button"
-              className="w-10 h-10 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
-              aria-label="Edit video"
+              aria-label="Edit"
+              className="rounded-full p-1.5 flex items-center justify-center text-[#111111] dark:text-white hover:bg-[#f0f0f0] dark:hover:bg-white/10 active:scale-95 transition-all"
             >
-              <Pencil className="w-10 h-10 stroke-[1.8]" />
+              <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                <path d="M15 5l4 4" />
+              </svg>
             </button>
             <button
               type="button"
@@ -246,18 +249,23 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
                   navigator.clipboard.writeText(video.title).catch(() => {});
                 }
               }}
-              className="w-10 h-10 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
-              aria-label="Share video"
+              aria-label="Share"
+              className="rounded-full p-1.5 flex items-center justify-center text-[#111111] dark:text-white hover:bg-[#f0f0f0] dark:hover:bg-white/10 active:scale-95 transition-all"
             >
-              <svg viewBox="0 0 24 24" className="w-10 h-10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3L22 10L14 17V13C8.5 13 5 15.5 3 20C3 11.5 6.5 7 14 7V3Z" /></svg>
+              <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M14 9V5l7 7-7 7v-4c-5 0-8.5 1.5-11 5 1-5 4-10 11-11z" />
+              </svg>
             </button>
             <button
               type="button"
               onClick={onBack}
-              className="w-9 h-9 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
-              aria-label="Watch on YouTube"
+              aria-label="Video"
+              className="rounded-full p-1.5 flex items-center justify-center text-[#111111] dark:text-white hover:bg-[#f0f0f0] dark:hover:bg-white/10 active:scale-95 transition-all"
             >
-              <svg viewBox="0 0 24 24" className="w-10 h-10" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="1.5" y="4" width="21" height="16" rx="4" /><path d="M10 8L17 12L10 16V8Z" fill="currentColor" stroke="none" /></svg>
+              <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="4" ry="4" />
+                <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+              </svg>
             </button>
           </div>
         </div>
