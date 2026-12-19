@@ -227,10 +227,11 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
             >
               <svg
                 viewBox="0 0 24 24"
-                className="w-[20px] h-[20px] fill-current"
+                className="w-[21px] h-[21px] fill-current"
                 aria-hidden="true"
               >
-                <path d="M12 2.5C12.75 7.7 16.3 11.25 21.5 12C16.3 12.75 12.75 16.3 12 21.5C11.25 16.3 7.7 12.75 2.5 12C7.7 11.25 11.25 16.3 12 2.5Z" />
+                <path d="M10.5 2.5C11.2 7.3 14.7 10.8 19.5 11.5C14.7 12.2 11.2 15.7 10.5 20.5C9.8 15.7 6.3 12.2 1.5 11.5C6.3 10.8 9.8 7.3 10.5 2.5Z" />
+                <path d="M19.1 15.2C19.4 17.1 20.8 18.5 22.7 18.8C20.8 19.1 19.4 20.5 19.1 22.4C18.8 20.5 17.4 19.1 15.5 18.8C17.4 18.5 18.8 17.1 19.1 15.2Z" />
               </svg>
             </button>
             <button
