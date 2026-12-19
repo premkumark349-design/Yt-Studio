@@ -204,7 +204,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         title={video.title}
                         palette={video.thumbnailPalette}
                         isShort={video.isShort}
-                        size="sm"
+                        size="dashboard"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="text-[14px] font-medium text-[#f1f1f1] truncate leading-snug">
