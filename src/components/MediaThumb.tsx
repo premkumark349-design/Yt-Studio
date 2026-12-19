@@ -75,7 +75,7 @@ interface VideoThumbnailProps {
   palette?: string;
   isShort?: boolean;
   duration?: string;
-  size?: 'xs' | 'sm' | 'md' | 'wide';
+  size?: 'xs' | 'sm' | 'md' | 'wide' | 'dashboard';
   className?: string;
 }
 
@@ -92,7 +92,9 @@ export const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
   const validSrc = !failed && isSafeMediaUrl(src) ? src : '';
 
   const dims =
-    size === 'xs'
+    size === 'dashboard'
+      ? 'w-11 h-[60px] rounded-md'
+      : size === 'xs'
       ? 'w-11 h-11 rounded-md'
       : size === 'sm'
       ? isShort
