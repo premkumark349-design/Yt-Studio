@@ -380,3 +380,11 @@ html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card 
   filter: none !important;
   -webkit-filter: none !important;
 }
+
+
+/* Light Theme: darken expanded video metric labels to match the original Studio reference. */
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-metrics,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-metrics .dashboard-ranking-row,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-metrics > div {
+  color: #202124 !important;
+}
