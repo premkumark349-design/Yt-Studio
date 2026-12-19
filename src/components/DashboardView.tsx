@@ -257,7 +257,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </div>
 
                     {isExpanded && (
-                      <div className="px-3 pb-3 pt-1.5 border-t border-white/[0.06] space-y-2.5 text-[13px]">
+                      <div className="dashboard-video-metrics px-3 pb-3 pt-1.5 border-t border-white/[0.06] space-y-2.5 text-[13px]">
                         <button
                           type="button"
                           onClick={() => onSelectVideo(video)}
