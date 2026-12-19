@@ -7,6 +7,7 @@ import {
   ChevronRight,
   CircleDollarSign,
   Globe,
+  Pencil,
   Share2,
   Play,
   Heart,
@@ -231,6 +232,13 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
               >
                 <path d="M12 2.5C12.75 7.7 16.3 11.25 21.5 12C16.3 12.75 12.75 16.3 12 21.5C11.25 16.3 7.7 12.75 2.5 12C7.7 11.25 11.25 7.7 12 2.5Z" />
               </svg>
+            </button>
+            <button
+              type="button"
+              className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/10 text-white active:scale-95 transition-all"
+              aria-label="Edit video"
+            >
+              <Pencil className="w-[22px] h-[22px] stroke-[2]" />
             </button>
             <button
               type="button"
