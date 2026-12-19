@@ -154,7 +154,7 @@ html[data-theme="dark"] [data-theme-surface="analytics"] [class*="shadow-\\["] {
 
 /* Bottom tab bar follows the selected Studio theme. */
 html[data-theme="dark"] [data-theme-surface="bottom-nav"] {
-  background-color: #0f0f0f !important;
+  background-color: #000000 !important;
   border-top-color: rgb(255 255 255 / 0.12) !important;
 }
 html[data-theme="dark"] [data-theme-surface="bottom-nav"] [data-nav-item] {
