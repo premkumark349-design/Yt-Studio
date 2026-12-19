@@ -75,7 +75,7 @@ interface VideoThumbnailProps {
   palette?: string;
   isShort?: boolean;
   duration?: string;
-  size?: 'xs' | 'sm' | 'md' | 'wide';
+  size?: 'xs' | 'sm' | 'md' | 'wide' | 'dashboard';
   className?: string;
 }
 
@@ -100,6 +100,8 @@ export const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
         : 'w-20 h-[46px] rounded-md'
       : size === 'md'
       ? 'w-24 h-14 rounded-lg'
+      : size === 'dashboard'
+      ? 'w-[84px] h-[114px] rounded-md'
       : 'w-full aspect-video rounded-xl';
 
   return (
