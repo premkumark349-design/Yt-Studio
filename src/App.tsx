@@ -622,7 +622,7 @@ export default function App() {
                   setActiveTab(item.id);
                 }}
                 data-nav-item
-                className={`h-full min-w-0 flex flex-col items-center justify-center gap-[3px] transition-colors ${
+                className={`h-full min-w-0 flex flex-col items-center justify-center gap-[3px] ${
                   isActive ? 'text-[#0f0f0f]' : 'text-[#303030]'
                 }`}
               >
