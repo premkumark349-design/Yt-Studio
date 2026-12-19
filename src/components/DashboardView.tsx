@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  BarChart2,
   MessageSquareText,
   ChevronUp,
   ChevronDown,
@@ -225,7 +224,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           />
                         )}
                         <span className="flex items-center gap-1.5">
-                          <BarChart2 className="w-[15px] h-[15px] text-[#aaaaaa]" />
+                          <svg aria-label="Views" viewBox="0 0 24 24" className="w-[15px] h-[15px] text-[#aaaaaa] shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18" /><path d="M8 16v-5 M13 16V5 M18 16v-3" /></svg>
                           {formatStudioNumber(video.views, layout.numberSystem)}
                         </span>
                         <span className="flex items-center gap-1.5">
