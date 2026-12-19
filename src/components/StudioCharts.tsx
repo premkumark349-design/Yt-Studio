@@ -15,9 +15,43 @@ interface StudioLineChartProps {
   valueSuffix?: string;
 }
 
+function niceTopMultipleOf3(rawTop: number, isCurrency = false): number {
+  if (isCurrency) {
+    if (rawTop <= 0.3) return 0.3;
+    if (rawTop < 3) return Number((Math.ceil(rawTop / 0.3) * 0.3).toFixed(2));
+    if (rawTop < 15) return Math.ceil(rawTop / 3) * 3;
+    const step = Math.pow(10, Math.floor(Math.log10(rawTop / 3)));
+    return Math.ceil(rawTop / (step * 3)) * (step * 3);
+  }
+  if (rawTop <= 3) return 3;
+  if (rawTop < 30) return Math.ceil(rawTop / 3) * 3;
+  const mag = Math.pow(10, Math.max(0, Math.floor(Math.log10(rawTop)) - 1));
+  const candidates = [1, 1.2, 1.5, 1.8, 2.1, 2.4, 2.7, 3, 3.6, 4.2, 4.5, 4.8, 5.4, 6, 6.6, 7.2, 7.5, 8.4, 9, 9.6, 10.5, 12];
+  const normalized = rawTop / (mag * 10);
+  const picked = candidates.find((c) => c >= normalized * 0.995) ?? Math.ceil(normalized / 0.3) * 0.3;
+  return Math.max(3, Math.round(picked * mag * 10));
+}
+
+function buildSmoothPath(pts: { x: number; y: number }[], maxY: number, minY: number): string {
+  if (pts.length < 2) return '';
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = Math.max(minY, Math.min(maxY, p1.y + (p2.y - p0.y) / 6));
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = Math.max(minY, Math.min(maxY, p2.y - (p3.y - p1.y) / 6));
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
 export const StudioLineChart: React.FC<StudioLineChartProps> = ({
   data,
-  color = '#3ea6ff',
+  color = '#29b6f6',
   startLabel = '6 Nov',
   endLabel = '3 Dec',
   numberSystem = 'indian',
@@ -31,26 +65,28 @@ export const StudioLineChart: React.FC<StudioLineChartProps> = ({
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   const safeData = data.length >= 2 ? data : [0, 0];
-  const maxVal = Math.max(...safeData, 1);
-  const minVal = Math.min(...safeData, 0);
-  const range = Math.max(maxVal - minVal, 1);
+  const rawMax = Math.max(...safeData, valuePrefix ? 0.3 : 1);
+  const maxVal = niceTopMultipleOf3(rawMax, Boolean(valuePrefix));
+  const minVal = 0;
+  const range = Math.max(maxVal - minVal, 0.01);
 
   const width = 320;
-  const padLeft = 40;
+  const padLeft = 44;
   const padRight = 8;
   const padTop = 10;
-  const padBottom = 18;
+  const padBottom = 20;
   const chartW = width - padLeft - padRight;
   const chartH = height - padTop - padBottom;
 
   const getX = (i: number) => padLeft + (i / (safeData.length - 1)) * chartW;
   const getY = (val: number) =>
-    padTop + chartH - ((val - minVal) / range) * chartH;
+    padTop + chartH - ((Math.max(0, val) - minVal) / range) * chartH;
 
-  const points = safeData.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(' ');
-  const areaPoints = `${padLeft},${padTop + chartH} ${points} ${(padLeft + chartW).toFixed(1)},${padTop + chartH}`;
+  const pts = safeData.map((v, i) => ({ x: getX(i), y: getY(v) }));
+  const linePath = buildSmoothPath(pts, padTop + chartH, padTop);
+  const areaPath = `${linePath} L ${(padLeft + chartW).toFixed(1)} ${(padTop + chartH).toFixed(1)} L ${padLeft} ${(padTop + chartH).toFixed(1)} Z`;
 
-  const yTicks = [maxVal, minVal + (range * 2) / 3, minVal + range / 3, minVal];
+  const yTicks = [maxVal, (maxVal * 2) / 3, maxVal / 3, 0];
 
   const handlePointer = (clientX: number) => {
     const svg = svgRef.current;
@@ -63,9 +99,11 @@ export const StudioLineChart: React.FC<StudioLineChartProps> = ({
   };
 
   const formatTick = (n: number) => {
+    if (n <= 0) return valuePrefix ? `${valuePrefix}0` : '0';
     if (valuePrefix) {
-      return `${valuePrefix}${n >= 100 ? Math.round(n) : n.toFixed(0)}`;
+      return `${valuePrefix}${n >= 100 ? Math.round(n) : n.toFixed(n >= 10 ? 0 : 1)}`;
     }
+    if (maxVal < 100) return String(Math.round(n));
     return formatStudioNumber(Math.round(n), numberSystem);
   };
 
@@ -75,7 +113,7 @@ export const StudioLineChart: React.FC<StudioLineChartProps> = ({
     <div className="relative select-none touch-pan-y">
       {hoverIdx !== null && (
         <div
-          className="absolute -top-6 right-1 bg-white border border-[#e5e5e5] text-[11px] text-[#0f0f0f] shadow-sm px-2 py-0.5 rounded-md tabular-nums pointer-events-none z-10"
+          className="studio-chart-tooltip absolute -top-6 right-1 text-[11px] shadow-sm px-2 py-0.5 rounded-md tabular-nums pointer-events-none z-10 border"
         >
           Day {hoverIdx + 1}:{' '}
           <span className="font-semibold" style={{ color }}>
@@ -100,7 +138,7 @@ export const StudioLineChart: React.FC<StudioLineChartProps> = ({
       >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.28" />
+            <stop offset="0%" stopColor={color} stopOpacity="0.22" />
             <stop offset="100%" stopColor={color} stopOpacity="0.01" />
           </linearGradient>
         </defs>
@@ -115,16 +153,16 @@ export const StudioLineChart: React.FC<StudioLineChartProps> = ({
                   y1={y}
                   x2={width - padRight}
                   y2={y}
-                  stroke="#e5e5e5"
-                  strokeWidth="0.75"
+                  className="studio-chart-grid"
+                  strokeWidth="0.85"
                 />
               )}
               <text
-                x={0}
-                y={y + 3}
-                fill="#888888"
-                fontSize="9"
-                className="tabular-nums"
+                x={padLeft - 7}
+                y={y + 3.2}
+                textAnchor="end"
+                fontSize="9.5"
+                className="studio-chart-axis tabular-nums"
               >
                 {formatTick(t)}
               </text>
@@ -133,16 +171,16 @@ export const StudioLineChart: React.FC<StudioLineChartProps> = ({
         })}
 
         {styleMode === 'area' && (
-          <polygon points={areaPoints} fill={`url(#${gradientId})`} />
+          <path d={areaPath} fill={`url(#${gradientId})`} />
         )}
 
-        <polyline
+        <path
+          d={linePath}
           fill="none"
           stroke={color}
-          strokeWidth="1.8"
+          strokeWidth="2.1"
           strokeLinejoin="round"
           strokeLinecap="round"
-          points={points}
         />
 
         {hoverIdx !== null && (
@@ -152,31 +190,30 @@ export const StudioLineChart: React.FC<StudioLineChartProps> = ({
               y1={padTop}
               x2={getX(hoverIdx)}
               y2={padTop + chartH}
-              stroke="#777777"
-              strokeOpacity="0.45"
+              className="studio-chart-cursor"
               strokeWidth="1"
               strokeDasharray="2 2"
             />
             <circle
               cx={getX(hoverIdx)}
               cy={getY(safeData[hoverIdx])}
-              r="3.5"
+              r="3.8"
               fill={color}
-              stroke="#ffffff"
-              strokeWidth="1.5"
+              className="studio-chart-dot-stroke"
+              strokeWidth="1.8"
             />
           </g>
         )}
 
-        <text x={padLeft} y={height - 2} fill="#888888" fontSize="9">
+        <text x={padLeft} y={height - 3} fontSize="9.5" className="studio-chart-axis">
           {startLabel}
         </text>
         <text
           x={width - padRight}
-          y={height - 2}
-          fill="#888888"
-          fontSize="9"
+          y={height - 3}
+          fontSize="9.5"
           textAnchor="end"
+          className="studio-chart-axis"
         >
           {endLabel}
         </text>
@@ -201,12 +238,12 @@ export const RealtimeBarChart: React.FC<RealtimeBarChartProps> = ({
   return (
     <div className="relative">
       {activeBar !== null && (
-        <div className="absolute -top-6 right-0 bg-white text-[10px] text-[#0f0f0f] px-2 py-0.5 rounded tabular-nums border border-[#e5e5e5] shadow-sm">
+        <div className="studio-chart-tooltip absolute -top-6 right-0 text-[10px] px-2 py-0.5 rounded tabular-nums border shadow-sm">
           {48 - activeBar}h ago · <span style={{ color }}>{safeBars[activeBar]} views</span>
         </div>
       )}
       <div
-        className="flex items-end gap-[2px] h-14 border-b border-[#e5e5e5] pt-2"
+        className="studio-chart-baseline flex items-end gap-[2px] h-14 border-b pt-2"
         onMouseLeave={() => setActiveBar(null)}
       >
         {safeBars.map((val, idx) => {
@@ -221,10 +258,10 @@ export const RealtimeBarChart: React.FC<RealtimeBarChartProps> = ({
               className="flex-1 h-full flex items-end group focus:outline-none"
             >
               <span
-                className="w-full rounded-t-[1px] transition-opacity"
+                className={`w-full rounded-t-[1px] transition-opacity ${val > 0 ? '' : 'studio-chart-bar-empty'}`}
                 style={{
                   height: `${pct}%`,
-                  backgroundColor: val > 0 ? color : '#e5e5e5',
+                  ...(val > 0 ? { backgroundColor: color } : {}),
                   opacity: activeBar === null || activeBar === idx ? 1 : 0.45,
                 }}
               />
@@ -332,21 +369,13 @@ export const VideoTypicalBandChart: React.FC<VideoTypicalBandChartProps> = ({
 
   const isCurrency = Boolean(valuePrefix);
   const rawTop = Math.max(showTypicalBand ? typicalMax : 0, views, isCurrency ? 0.3 : 3);
-  const topVal = isCurrency
-    ? rawTop >= 10
-      ? Math.ceil(rawTop)
-      : Number((Math.ceil(rawTop * 10) / 10).toFixed(2))
-    : rawTop >= 1000
-    ? Math.ceil((rawTop * 1.01) / 100) * 100
-    : rawTop >= 100
-    ? Math.ceil((rawTop * 1.05) / 10) * 10
-    : Math.max(3, Math.ceil(rawTop / 3) * 3);
+  const topVal = niceTopMultipleOf3(rawTop, isCurrency);
 
   const w = 310;
-  const h = 122;
-  const padL = isCurrency ? 44 : 40;
+  const h = 132;
+  const padL = isCurrency ? 46 : 42;
   const padR = 8;
-  const padB = 20;
+  const padB = 22;
   const padT = 10;
   const cw = w - padL - padR;
   const ch = h - padT - padB;
@@ -366,8 +395,8 @@ export const VideoTypicalBandChart: React.FC<VideoTypicalBandChartProps> = ({
           0.3, 0.45, 0.68, 0.85, 0.93, 0.96, 0.98, 0.99, 0.995, 1.0, 1.0, 1.0,
         ]
       : [
-          0.0, 0.08, 0.18, 0.29, 0.4, 0.5, 0.59, 0.67, 0.73, 0.78, 0.82, 0.86,
-          0.89, 0.91, 0.93, 0.95, 0.96, 0.97, 0.98, 0.985, 0.99, 0.995, 0.998,
+          0.0, 0.06, 0.14, 0.23, 0.33, 0.42, 0.51, 0.58, 0.65, 0.71, 0.76, 0.81,
+          0.85, 0.88, 0.91, 0.93, 0.95, 0.965, 0.975, 0.983, 0.99, 0.994, 0.998,
           1.0,
         ];
 
@@ -376,20 +405,19 @@ export const VideoTypicalBandChart: React.FC<VideoTypicalBandChartProps> = ({
   );
   const getX = (i: number) => padL + (i / (seriesVals.length - 1)) * cw;
 
-  const actualPoints = seriesVals
-    .map((v, i) => `${getX(i).toFixed(1)},${y(v).toFixed(1)}`)
-    .join(' ');
+  const pts = seriesVals.map((v, i) => ({ x: getX(i), y: y(v) }));
+  const linePath = buildSmoothPath(pts, padT + ch, padT);
 
-  const bandMax = Math.max(typicalMax, topVal * 0.035);
-  const bandMin = Math.max(0, Math.min(typicalMin, bandMax * 0.7));
+  const bandMax = Math.max(typicalMax, topVal * 0.06);
+  const bandMin = Math.max(0, Math.min(typicalMin, bandMax * 0.55));
   const bandPoints = [
     `${padL},${y(0)}`,
-    `${(padL + cw * 0.12).toFixed(1)},${y(bandMax * 0.45).toFixed(1)}`,
-    `${(padL + cw * 0.28).toFixed(1)},${y(bandMax * 0.75).toFixed(1)}`,
-    `${(padL + cw * 0.55).toFixed(1)},${y(bandMax * 0.92).toFixed(1)}`,
+    `${(padL + cw * 0.12).toFixed(1)},${y(bandMax * 0.4).toFixed(1)}`,
+    `${(padL + cw * 0.28).toFixed(1)},${y(bandMax * 0.72).toFixed(1)}`,
+    `${(padL + cw * 0.55).toFixed(1)},${y(bandMax * 0.9).toFixed(1)}`,
     `${(padL + cw).toFixed(1)},${y(bandMax).toFixed(1)}`,
     `${(padL + cw).toFixed(1)},${y(bandMin).toFixed(1)}`,
-    `${(padL + cw * 0.4).toFixed(1)},${y(bandMin * 0.5).toFixed(1)}`,
+    `${(padL + cw * 0.45).toFixed(1)},${y(bandMin * 0.55).toFixed(1)}`,
     `${padL},${y(0)}`,
   ].join(' ');
 
@@ -418,7 +446,7 @@ export const VideoTypicalBandChart: React.FC<VideoTypicalBandChartProps> = ({
   return (
     <div className="relative select-none touch-pan-y">
       {hoverIdx !== null && (
-        <div className="absolute -top-6 right-0 bg-[#2b2b2b] border border-white/10 text-[10.5px] text-[#f1f1f1] px-2 py-0.5 rounded-md tabular-nums pointer-events-none z-10">
+        <div className="studio-chart-tooltip absolute -top-6 right-0 border text-[10.5px] px-2 py-0.5 rounded-md tabular-nums pointer-events-none z-10 shadow-sm">
           <span className="font-semibold" style={{ color }}>
             {isCurrency
               ? `${valuePrefix}${seriesVals[hoverIdx].toFixed(2)}`
@@ -444,15 +472,15 @@ export const VideoTypicalBandChart: React.FC<VideoTypicalBandChartProps> = ({
               y1={y(t)}
               x2={w - padR}
               y2={y(t)}
-              stroke="#2e2e2e"
-              strokeWidth="0.85"
+              className="studio-chart-grid"
+              strokeWidth="0.9"
             />
             <text
-              x={0}
+              x={padL - 7}
               y={y(t) + 3.5}
-              fill="#8e8e8e"
+              textAnchor="end"
               fontSize="10"
-              className="tabular-nums"
+              className="studio-chart-axis tabular-nums"
             >
               {formatTickVal(t)}
             </text>
@@ -460,16 +488,16 @@ export const VideoTypicalBandChart: React.FC<VideoTypicalBandChartProps> = ({
         ))}
 
         {showTypicalBand && (
-          <polygon points={bandPoints} fill="#666666" fillOpacity="0.45" />
+          <polygon points={bandPoints} className="studio-chart-band" />
         )}
 
-        <polyline
+        <path
+          d={linePath}
           fill="none"
           stroke={color}
-          strokeWidth="2.2"
+          strokeWidth="2.35"
           strokeLinejoin="round"
           strokeLinecap="round"
-          points={actualPoints}
         />
 
         {hoverIdx !== null && (
@@ -479,31 +507,30 @@ export const VideoTypicalBandChart: React.FC<VideoTypicalBandChartProps> = ({
               y1={padT}
               x2={getX(hoverIdx)}
               y2={padT + ch}
-              stroke="#ffffff"
-              strokeOpacity="0.3"
+              className="studio-chart-cursor"
               strokeWidth="1"
               strokeDasharray="2 2"
             />
             <circle
               cx={getX(hoverIdx)}
               cy={y(seriesVals[hoverIdx])}
-              r="3.5"
+              r="3.8"
               fill={color}
-              stroke="#181818"
-              strokeWidth="1.5"
+              className="studio-chart-dot-stroke"
+              strokeWidth="1.8"
             />
           </g>
         )}
 
-        <text x={padL} y={h - 2} fill="#8e8e8e" fontSize="10">
+        <text x={padL} y={h - 3} fontSize="10" className="studio-chart-axis">
           0
         </text>
         <text
           x={w - padR}
-          y={h - 2}
-          fill="#8e8e8e"
+          y={h - 3}
           fontSize="10"
           textAnchor="end"
+          className="studio-chart-axis"
         >
           {ageLabel}
         </text>
@@ -590,7 +617,7 @@ export const AudienceRetentionChart: React.FC<AudienceRetentionChartProps> = ({
   return (
     <div className="relative select-none touch-pan-y">
       {hoverIdx !== null && (
-        <div className="absolute -top-5 right-0 bg-[#2b2b2b] border border-white/10 text-[10.5px] text-[#f1f1f1] px-2 py-0.5 rounded-md tabular-nums pointer-events-none z-10">
+        <div className="studio-chart-tooltip absolute -top-5 right-0 border text-[10.5px] px-2 py-0.5 rounded-md tabular-nums pointer-events-none z-10 shadow-sm">
           {formatSecondsStamp((hoverIdx / (safeCurve.length - 1)) * totalSec)} ·{' '}
           <span className="font-semibold" style={{ color }}>
             {Math.round(safeCurve[hoverIdx])}%
@@ -615,15 +642,15 @@ export const AudienceRetentionChart: React.FC<AudienceRetentionChartProps> = ({
               y1={getY(t)}
               x2={w - padR}
               y2={getY(t)}
-              stroke="#2e2e2e"
-              strokeWidth="0.85"
+              className="studio-chart-grid"
+              strokeWidth="0.9"
             />
             <text
-              x={0}
+              x={padL - 7}
               y={getY(t) + 3.5}
-              fill="#8e8e8e"
+              textAnchor="end"
               fontSize="10"
-              className="tabular-nums"
+              className="studio-chart-axis tabular-nums"
             >
               {t}%
             </text>
@@ -634,7 +661,7 @@ export const AudienceRetentionChart: React.FC<AudienceRetentionChartProps> = ({
           d={pathD}
           fill="none"
           stroke={color}
-          strokeWidth="2.2"
+          strokeWidth="2.3"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -646,32 +673,30 @@ export const AudienceRetentionChart: React.FC<AudienceRetentionChartProps> = ({
               y1={padT}
               x2={getX(hoverIdx)}
               y2={padT + ch}
-              stroke="#ffffff"
-              strokeOpacity="0.3"
+              className="studio-chart-cursor"
               strokeWidth="1"
               strokeDasharray="2 2"
             />
             <circle
               cx={getX(hoverIdx)}
               cy={getY(safeCurve[hoverIdx])}
-              r="3.5"
+              r="3.8"
               fill={color}
-              stroke="#181818"
-              strokeWidth="1.5"
+              className="studio-chart-dot-stroke"
+              strokeWidth="1.8"
             />
           </g>
         )}
 
-        <text x={padL} y={h - 2} fill="#8e8e8e" fontSize="10" className="tabular-nums">
+        <text x={padL} y={h - 2} fontSize="10" className="studio-chart-axis tabular-nums">
           0:00
         </text>
         <text
           x={w - padR}
           y={h - 2}
-          fill="#8e8e8e"
           fontSize="10"
           textAnchor="end"
-          className="tabular-nums"
+          className="studio-chart-axis tabular-nums"
         >
           {durationLabel}
         </text>
@@ -707,7 +732,7 @@ export const MiniRealtimeBars: React.FC<MiniRealtimeBarsProps> = ({
 
   return (
     <div
-      className={`flex items-end gap-[1.5px] ${heightClass} border-b border-[#3a3a3a] w-full`}
+      className={`studio-chart-baseline flex items-end gap-[1.5px] ${heightClass} border-b w-full`}
     >
       {safeBars.map((val, idx) => {
         const pct = total > 0 && val > 0 ? Math.max(14, (val / maxVal) * 100) : 0;
@@ -728,4 +753,207 @@ export const MiniRealtimeBars: React.FC<MiniRealtimeBarsProps> = ({
     </div>
   );
 };
+
+const REALTIME_SPIKE_SHAPE_48 = [
+  0.0004, 0.0002, 0.0006, 0.0004, 0.0002, 0.0002, 0.0008, 0.0005, 0.0003, 0.0006,
+  0.0004, 0.0002, 0.0008, 0.0006, 0.0004, 0.0003, 0.0007, 0.0005, 0.0004, 0.0006,
+  0.0008, 0.0005, 0.0003, 0.0006, 0.0004, 0.0002, 0.0007, 0.0004, 0.0003, 0.0006,
+  0.0008, 0.001, 0.002, 0.004, 0.048, 0.011, 0.004, 0.006, 0.009, 0.186,
+  0.012, 0.088, 0.409, 0.172, 0.01, 0.004, 0.003, 0.002,
+];
+
+const REALTIME_SPIKE_SHAPE_28 = [
+  0.004, 0.002, 0.008, 0.004, 0.006, 0.012, 0.005, 0.015, 0.008, 0.022,
+  0.014, 0.018, 0.032, 0.016, 0.042, 0.028, 0.064, 0.036, 0.095, 0.052,
+  0.118, 0.074, 0.145, 0.068, 0.082, 0.034, 0.018, 0.012,
+];
+
+/**
+ * Ensures the realtime bar series matches the displayed total views cleanly.
+ * If stored bars are empty or far below/above totalViews (e.g. demo bars summing
+ * to 45 beneath 22,002 views), scales them to sum accurately to totalViews using
+ * a screenshot-matched surge distribution.
+ */
+export function buildRealtimeBars(
+  rawBars: number[],
+  totalViews: number,
+  targetCount: number
+): number[] {
+  const safeTotal = Math.max(0, Math.round(totalViews));
+  if (safeTotal === 0) return Array(targetCount).fill(0);
+
+  const valid = Array.isArray(rawBars) ? rawBars.map((v) => Math.max(0, Number(v) || 0)) : [];
+  const rawSum = valid.reduce((acc, v) => acc + v, 0);
+
+  // Use stored bars directly if they already match totalViews reasonably closely
+  if (valid.length >= 2 && rawSum > 0) {
+    const ratio = safeTotal / rawSum;
+    if (ratio >= 0.45 && ratio <= 2.2 && valid.length === targetCount) {
+      return valid.map((v) => Math.round(v * ratio));
+    }
+    if (safeTotal < 500 && valid.length === targetCount) {
+      return valid.map((v) => Math.round(v * ratio));
+    }
+  }
+
+  // Otherwise generate a realistic viral-spike profile summing to safeTotal
+  const template =
+    targetCount === 28 ? REALTIME_SPIKE_SHAPE_28 : REALTIME_SPIKE_SHAPE_48;
+  const shape =
+    template.length === targetCount
+      ? template
+      : Array.from({ length: targetCount }, (_, i) => {
+          const tIdx = Math.min(
+            template.length - 1,
+            Math.floor((i / Math.max(1, targetCount)) * template.length)
+          );
+          return template[tIdx];
+        });
+  const shapeSum = shape.reduce((acc, v) => acc + v, 0) || 1;
+  return shape.map((w) => Math.round((w / shapeSum) * safeTotal));
+}
+
+function niceRealtimeTop(rawMax: number): number {
+  if (rawMax <= 3) return 3;
+  if (rawMax <= 30) return Math.ceil(rawMax / 3) * 3;
+  if (rawMax <= 300) return Math.ceil(rawMax / 30) * 30;
+  if (rawMax <= 900) return Math.ceil(rawMax / 300) * 300;
+  if (rawMax <= 3000) return Math.ceil(rawMax / 1500) * 1500; // 1.5K or 3.0K
+  if (rawMax <= 6000) return 6000;   // 0, 2.0K, 4.0K, 6.0K
+  if (rawMax <= 9000) return 9000;   // 0, 3.0K, 6.0K, 9.0K (exact screenshot match)
+  if (rawMax <= 12000) return 12000; // 0, 4.0K, 8.0K, 12.0K
+  if (rawMax <= 15000) return 15000; // 0, 5.0K, 10.0K, 15.0K
+  if (rawMax <= 18000) return 18000; // 0, 6.0K, 12.0K, 18.0K
+  if (rawMax <= 27000) return 27000; // 0, 9.0K, 18.0K, 27.0K
+  if (rawMax <= 30000) return 30000; // 0, 10.0K, 20.0K, 30.0K
+  if (rawMax <= 45000) return 45000; // 0, 15.0K, 30.0K, 45.0K
+  const step = Math.pow(10, Math.floor(Math.log10(rawMax / 3)));
+  return Math.ceil(rawMax / (step * 3)) * (step * 3);
+}
+
+interface RealtimeAxisBarChartProps {
+  bars: number[];
+  startLabel: string;
+  endLabel?: string;
+  color?: string;
+  numberSystem?: NumberSystem;
+}
+
+export const RealtimeAxisBarChart: React.FC<RealtimeAxisBarChartProps> = ({
+  bars,
+  startLabel,
+  endLabel = 'Now',
+  color = '#19b5e6',
+  numberSystem = 'international',
+}) => {
+  const [activeIdx, setActiveIdx] = useState<number | null>(null);
+  const safeBars = bars.length >= 2 ? bars : Array(48).fill(0);
+  const rawMax = Math.max(...safeBars, 3);
+  const topVal = niceRealtimeTop(rawMax);
+
+  const width = 320;
+  const height = 172;
+  const padL = 42;
+  const padR = 8;
+  const padT = 14;
+  const padB = 24;
+  const chartW = width - padL - padR;
+  const chartH = height - padT - padB;
+
+  const yPos = (val: number) =>
+    padT + chartH - (Math.max(0, Math.min(topVal, val)) / Math.max(topVal, 1)) * chartH;
+
+  const ticks = [topVal, (topVal * 2) / 3, topVal / 3, 0];
+  const slotW = chartW / safeBars.length;
+  const barW = Math.max(2, Math.min(4.8, slotW * 0.62));
+
+  const formatTick = (n: number) => {
+    if (n <= 0) return '0';
+    if (topVal >= 1000) {
+      return `${(n / 1000).toFixed(1)}K`;
+    }
+    return String(Math.round(n));
+  };
+
+  return (
+    <div className="relative select-none">
+      {activeIdx !== null && (
+        <div className="studio-chart-tooltip absolute -top-6 right-1 text-[11px] px-2 py-0.5 rounded-md border shadow-sm tabular-nums z-10 pointer-events-none">
+          <span className="font-semibold" style={{ color }}>
+            {formatStudioNumber(safeBars[activeIdx], numberSystem)}
+          </span>{' '}
+          views
+        </div>
+      )}
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="w-full overflow-visible"
+        onMouseLeave={() => setActiveIdx(null)}
+      >
+        {ticks.map((t, i) => {
+          const y = yPos(t);
+          return (
+            <g key={i}>
+              <line
+                x1={padL}
+                y1={y}
+                x2={width - padR}
+                y2={y}
+                className="studio-chart-grid"
+                strokeWidth="0.9"
+              />
+              <text
+                x={padL - 8}
+                y={y + 3.5}
+                textAnchor="end"
+                fontSize="10.5"
+                className="studio-chart-axis tabular-nums"
+              >
+                {formatTick(t)}
+              </text>
+            </g>
+          );
+        })}
+
+        {safeBars.map((val, idx) => {
+          if (val <= 0) return null;
+          const x = padL + idx * slotW + (slotW - barW) / 2;
+          const y = yPos(val);
+          const rawH = padT + chartH - y;
+          const h = Math.max(1.8, rawH);
+          const adjustedY = rawH < 1.8 ? padT + chartH - 1.8 : y;
+          return (
+            <rect
+              key={idx}
+              x={x.toFixed(1)}
+              y={adjustedY.toFixed(1)}
+              width={barW.toFixed(1)}
+              height={h.toFixed(1)}
+              rx="1.2"
+              fill={color}
+              opacity={activeIdx === null || activeIdx === idx ? 1 : 0.4}
+              onMouseEnter={() => setActiveIdx(idx)}
+              onClick={() => setActiveIdx(idx)}
+              className="cursor-pointer transition-opacity"
+            />
+          );
+        })}
+
+        <text x={padL} y={height - 4} fontSize="10.5" className="studio-chart-axis">
+          {startLabel}
+        </text>
+        <text
+          x={width - padR}
+          y={height - 4}
+          fontSize="10.5"
+          textAnchor="end"
+          className="studio-chart-axis"
+        >
+          {endLabel}
+        </text>
+      </svg>
+    </div>
+  );
+};
+
 

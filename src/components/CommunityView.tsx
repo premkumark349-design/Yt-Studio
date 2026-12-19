@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import {
   ThumbsUp,
   ThumbsDown,
-  MessageSquareText,
   Heart,
   X,
   Send,
 } from 'lucide-react';
+import { StudioCommentIcon } from './StudioIcons';
 import { ChannelProfile, LayoutConfig } from '../types/studio';
 import { formatStudioNumber } from '../utils/format';
 import { VideoThumbnail } from './MediaThumb';
@@ -178,7 +178,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                     }
                     className="hover:text-white transition-colors flex items-center gap-1 text-[12px]"
                   >
-                    <MessageSquareText className="w-3.5 h-3.5" />
+                    <StudioCommentIcon className="w-[15px] h-[15px]" strokeWidth={1.85} />
                     {c.replies.length > 0 && (
                       <span className="tabular-nums">{c.replies.length}</span>
                     )}

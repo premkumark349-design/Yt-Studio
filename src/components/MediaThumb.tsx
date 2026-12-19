@@ -6,7 +6,7 @@ interface ChannelAvatarProps {
   src?: string;
   name: string;
   accent?: string;
-  size?: 'xs' | 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
 }
 
@@ -15,6 +15,7 @@ const SIZE_CLASSES = {
   sm: 'w-9 h-9 text-xs',
   md: 'w-12 h-12 text-sm',
   lg: 'w-[62px] h-[62px] text-lg',
+  xl: 'w-[86px] h-[86px] text-2xl',
 };
 
 export const ChannelAvatar: React.FC<ChannelAvatarProps> = ({
@@ -77,6 +78,7 @@ interface VideoThumbnailProps {
   duration?: string;
   size?: 'xs' | 'sm' | 'md' | 'wide' | 'dashboard';
   className?: string;
+  showDuration?: boolean;
 }
 
 export const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
@@ -87,13 +89,14 @@ export const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
   duration,
   size = 'sm',
   className = '',
+  showDuration,
 }) => {
   const [failed, setFailed] = useState(false);
   const validSrc = !failed && isSafeMediaUrl(src) ? src : '';
 
   const dims =
     size === 'dashboard'
-      ? 'w-11 h-[60px] rounded-md'
+      ? 'w-[54px] h-[72px] rounded-[8px]'
       : size === 'xs'
       ? 'w-11 h-11 rounded-md'
       : size === 'sm'
@@ -130,8 +133,8 @@ export const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
           )}
         </div>
       )}
-      {duration && size !== 'xs' && (
-        <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-medium px-1 py-0.5 rounded tabular-nums leading-none">
+      {duration?.trim() && (showDuration ?? size !== 'xs') && (
+        <span className="video-duration-badge absolute bottom-1 right-1 z-10 bg-black/85 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded tabular-nums leading-none">
           {duration}
         </span>
       )}

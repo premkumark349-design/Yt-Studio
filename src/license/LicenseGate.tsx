@@ -46,12 +46,26 @@ export default function LicenseGate() {
     const check = async () => {
       const token = localStorage.getItem(SESSION_KEY);
       if (!token) {
+        try {
+          const healthRes = await fetch('/api/license/health', { credentials: 'same-origin' });
+          const health = await healthRes.json().catch(() => ({}));
+          if (!cancelled && healthRes.ok && health.previewMode === true) {
+            setStatus('active');
+            return;
+          }
+        } catch {
+          // fall through to locked screen
+        }
         if (!cancelled) setStatus('locked');
         return;
       }
       try {
-        const result = await api<{ active: boolean; verifiedAt: string }>('/api/license/verify', { sessionToken: token });
+        const result = await api<{ active: boolean; verifiedAt: string; previewMode?: boolean }>('/api/license/verify', { sessionToken: token });
         if (cancelled) return;
+        if (result.previewMode) {
+          setStatus('active');
+          return;
+        }
         localStorage.setItem(VERIFIED_KEY, String(Date.now()));
         setStatus(result.active ? 'active' : 'locked');
       } catch (error) {

@@ -20,6 +20,8 @@ import {
   getCurrencySymbol,
 } from '../utils/format';
 import {
+  buildRealtimeBars,
+  RealtimeAxisBarChart,
   RealtimeBarChart,
   StudioLineChart,
   ViewerHeatmapChart,
@@ -30,6 +32,8 @@ interface AnalyticsViewProps {
   channel: ChannelProfile;
   layout: LayoutConfig;
   onSelectVideo: (video: VideoItem) => void;
+  onOpenAskStudio?: () => void;
+  onRegisterBack?: (fn: (() => boolean) | null) => void;
 }
 
 const TIMEFRAMES = ['7D', '28D', '90D', '365D', 'Dec', 'Nov'] as const;
@@ -38,6 +42,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   channel,
   layout,
   onSelectVideo,
+  onOpenAskStudio,
+  onRegisterBack,
 }) => {
   const [subTab, setSubTab] = useState<AnalyticsSubTab>('overview');
   const [overviewDot, setOverviewDot] = useState(0);
@@ -48,8 +54,49 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     'All' | 'Watch Page ads' | 'Shorts Feed ads' | 'Supers'
   >('All');
   const [showTopContentDetail, setShowTopContentDetail] = useState(false);
+  const [showRealtimeDetail, setShowRealtimeDetail] = useState(false);
+  const [rtWindow, setRtWindow] = useState<'60 MIN' | '48 HRS'>('48 HRS');
+  const [rtType, setRtType] = useState<'All' | 'Videos' | 'Shorts'>('All');
+  const [isSubLoading, setIsSubLoading] = useState(false);
+  const subTimerRef = React.useRef<number | null>(null);
   const [topContentPeriod, setTopContentPeriod] = useState<string>('28D');
   const [trendQuery, setTrendQuery] = useState('');
+
+  React.useEffect(() => {
+    return () => {
+      if (subTimerRef.current !== null) {
+        window.clearTimeout(subTimerRef.current);
+      }
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (!onRegisterBack) return;
+    onRegisterBack(() => {
+      if (showRealtimeDetail) {
+        runSubLoad(() => setShowRealtimeDetail(false), 240);
+        return true;
+      }
+      if (showTopContentDetail) {
+        setShowTopContentDetail(false);
+        return true;
+      }
+      return false;
+    });
+    return () => onRegisterBack(null);
+  }, [onRegisterBack, showRealtimeDetail, showTopContentDetail]);
+
+  const runSubLoad = (action?: () => void, ms = 360) => {
+    action?.();
+    setIsSubLoading(true);
+    if (subTimerRef.current !== null) {
+      window.clearTimeout(subTimerRef.current);
+    }
+    subTimerRef.current = window.setTimeout(() => {
+      setIsSubLoading(false);
+      subTimerRef.current = null;
+    }, ms);
+  };
 
   const { analytics, earnings } = channel;
   const isCompact = layout.density === 'compact';
@@ -81,7 +128,178 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       ? 0.85
       : 1;
 
-  // Top content full-screen drill-down matching 0:29 in recording
+  // Channel Realtime drill-down matching recording 00:55–01:04
+  if (showRealtimeDetail) {
+    const is60 = rtWindow === '60 MIN';
+    const filteredList = [...channel.videos]
+      .filter((v) =>
+        rtType === 'All' ? true : rtType === 'Shorts' ? v.isShort : !v.isShort
+      )
+      .sort((a, b) => b.realtimeViews48h - a.realtimeViews48h);
+    const baseTotal =
+      rtType === 'All'
+        ? analytics.realtimeViews48h
+        : filteredList.reduce((acc, v) => acc + v.realtimeViews48h, 0);
+    const displayedTotal = is60
+      ? Math.max(0, Math.round(baseTotal * 0.015))
+      : baseTotal;
+    const rawBars = is60
+      ? [0, 0, 1, 0, 2, 0, 1, 0, 0, 3, 1, 0, 0, 2, 0, 1, 0, 4, 2, 1, 0, 2, 5, 1, 3, 0, 2, 1]
+      : analytics.realtime48hBars;
+    const scaledBars = buildRealtimeBars(
+      is60 ? rawBars : analytics.realtime48hBars,
+      displayedTotal,
+      is60 ? 28 : 48
+    );
+
+    return (
+      <div data-theme-surface="analytics" className="space-y-4 pb-6">
+        <div className="sticky top-0 z-20 studio-subpage-header -mx-4 px-2 pt-1 pb-2">
+          <div className="flex items-center justify-between h-[48px]">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => runSubLoad(() => setShowRealtimeDetail(false), 260)}
+                className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full shrink-0"
+                aria-label="Back to Analytics"
+              >
+                <ArrowLeft className="w-[22px] h-[22px]" strokeWidth={2} />
+              </button>
+              <h2 className="studio-subpage-title text-[20px] font-medium tracking-[-0.01em] truncate">
+                Realtime
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenAskStudio?.()}
+              aria-label="Ask Studio"
+              className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full shrink-0"
+            >
+              <svg viewBox="0 0 24 24" className="w-[21px] h-[21px] fill-current" aria-hidden="true">
+                <path d="M12 2.5C12.75 7.7 16.3 11.25 21.5 12C16.3 12.75 12.75 16.3 12 21.5C11.25 16.3 7.7 12.75 2.5 12C7.7 11.25 11.25 7.7 12 2.5Z" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-2 pt-1">
+            {(['60 MIN', '48 HRS'] as const).map((w) => (
+              <button
+                key={w}
+                type="button"
+                onClick={() => {
+                  if (w === rtWindow) return;
+                  runSubLoad(() => setRtWindow(w), 360);
+                }}
+                className={`studio-filter-chip px-3.5 py-1.5 rounded-[10px] text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  rtWindow === w ? 'is-active' : ''
+                }`}
+              >
+                {w}
+              </button>
+            ))}
+            <span className="studio-pill-divider w-[1px] h-6 mx-0.5 shrink-0" />
+            {(['All', 'Videos', 'Shorts'] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => {
+                  if (t === rtType) return;
+                  runSubLoad(() => setRtType(t), 360);
+                }}
+                className={`studio-filter-chip px-3.5 py-1.5 rounded-[10px] text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  rtType === t ? 'is-active' : ''
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {isSubLoading ? (
+          <div role="status" aria-label="Loading realtime" className="min-h-[360px] flex items-center justify-center">
+            <svg viewBox="0 0 40 40" className="studio-view-spinner w-[36px] h-[36px] animate-spin" aria-hidden="true">
+              <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="68 28" />
+            </svg>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            <div className="text-center pt-1">
+              <div className="text-[28px] font-bold text-[#0f0f0f] tabular-nums leading-none">
+                {displayedTotal.toLocaleString()}
+              </div>
+              <div className="text-[13px] text-[#606060] mt-1">Views</div>
+            </div>
+
+            <RealtimeAxisBarChart
+              bars={scaledBars}
+              startLabel={is60 ? '60 minutes ago' : '48 hours ago'}
+              endLabel="Now"
+              color={layout.accentColor}
+              numberSystem={layout.numberSystem}
+            />
+
+            <div className="space-y-3 pt-2 border-t border-[#e5e5e5]">
+              <h3 className="text-[17px] font-bold text-[#0f0f0f] tracking-tight">
+                Top videos
+              </h3>
+              {filteredList.length === 0 ? (
+                <div className="studio-muted-card rounded-xl p-5 text-center text-[13px]">
+                  No items in this filter.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {filteredList.slice(0, 8).map((v) => {
+                    const rowViews = is60
+                      ? Math.max(0, Math.round(v.realtimeViews48h * 0.015))
+                      : v.realtimeViews48h;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => onSelectVideo(v)}
+                        className="w-full text-left flex items-center gap-3 hover:bg-[#f7f7f7] rounded-lg p-1 -mx-1 transition-colors"
+                      >
+                        <VideoThumbnail
+                          src={v.thumbnail}
+                          title={v.title}
+                          palette={v.thumbnailPalette}
+                          isShort={v.isShort}
+                          size="xs"
+                          className="!w-[40px] !h-[52px] !rounded-[6px] shrink-0"
+                        />
+                        <div className="text-[14px] text-[#0f0f0f] truncate flex-1">
+                          {v.title}
+                        </div>
+                        <div className="text-[14px] font-semibold text-[#0f0f0f] tabular-nums shrink-0 text-right">
+                          {formatStudioNumber(rowViews, layout.numberSystem)}
+                        </div>
+                        <div className="flex items-end gap-[1.5px] h-4 w-12 shrink-0 border-b border-[#e5e5e5]">
+                          {[2, 5, 1, 8, 3, 6, 2, 4, 1, 3].map((h, idx) => (
+                            <span
+                              key={idx}
+                              className="flex-1 rounded-t-[1px]"
+                              style={{
+                                height: `${Math.min(100, h * 11)}%`,
+                                backgroundColor: layout.accentColor,
+                                opacity: rowViews > 0 ? 0.9 : 0.2,
+                              }}
+                            />
+                          ))}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Top content full-screen drill-down
   if (showTopContentDetail) {
     const maxViews = Math.max(
       ...topVideos.map((v) => Math.round(v.views * periodMultiplier)),
@@ -360,7 +578,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       return (
         <div
           key="realtime"
-          className={`bg-white rounded-xl ${cardPad} border border-[#e5e5e5]`}
+          onClick={() => runSubLoad(() => setShowRealtimeDetail(true), 380)}
+          className={`bg-white rounded-xl ${cardPad} border border-[#e5e5e5] cursor-pointer active:scale-[0.99] transition-transform`}
         >
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -427,13 +646,16 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
   return (
     <div data-theme-surface="analytics" className="space-y-3.5 pb-4">
-      {/* Sub-navigation bar */}
-      <div className="flex items-center gap-5 border-b border-[#e5e5e5] -mx-3 px-3 overflow-x-auto no-scrollbar">
+      {/* Sub-navigation bar: stays pinned while only the top Studio header scrolls away */}
+      <div className="sticky top-0 z-20 studio-subpage-header flex items-center gap-5 border-b border-[#e5e5e5] -mx-4 px-4 lg:-mx-6 lg:px-6 -mt-2 pt-2.5 overflow-x-auto no-scrollbar">
         {subTabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
-            onClick={() => setSubTab(tab.id)}
+            onClick={() => {
+              if (tab.id === activeSubTab) return;
+              runSubLoad(() => setSubTab(tab.id), 340);
+            }}
             className={`pb-2.5 text-[13.5px] font-medium whitespace-nowrap relative transition-colors ${
               activeSubTab === tab.id
                 ? 'text-[#0f0f0f]'
@@ -448,15 +670,23 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         ))}
       </div>
 
+      {isSubLoading && (
+        <div role="status" aria-label="Loading analytics tab" className="min-h-[340px] flex items-center justify-center">
+          <svg viewBox="0 0 40 40" className="studio-view-spinner w-[38px] h-[38px] animate-spin" aria-hidden="true">
+            <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="68 28" />
+          </svg>
+        </div>
+      )}
+
       {/* OVERVIEW */}
-      {activeSubTab === 'overview' && (
+      {!isSubLoading && activeSubTab === 'overview' && (
         <div className="space-y-3.5">
           {layout.analyticsOrder.map((wId) => renderOverviewWidget(wId))}
         </div>
       )}
 
       {/* CONTENT */}
-      {activeSubTab === 'content' && (
+      {!isSubLoading && activeSubTab === 'content' && (
         <div className="space-y-3.5">
           {/* Swipeable purple cards */}
           <div>
@@ -628,7 +858,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       )}
 
       {/* AUDIENCE */}
-      {activeSubTab === 'audience' && (
+      {!isSubLoading && activeSubTab === 'audience' && (
         <div className="space-y-3.5">
           {/* Swipeable audience KPIs */}
           <div>
@@ -961,7 +1191,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       )}
 
       {/* REVENUE (Monetized Mode - Matches YouTube Studio Revenue Screenshot) */}
-      {activeSubTab === 'revenue' && channel.mode === 'monetized' && (() => {
+      {!isSubLoading && activeSubTab === 'revenue' && channel.mode === 'monetized' && (() => {
         const revenueFilters = [
           'All',
           'Watch Page ads',
@@ -1158,7 +1388,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       })()}
 
       {/* TRENDS */}
-      {activeSubTab === 'trends' && (
+      {!isSubLoading && activeSubTab === 'trends' && (
         <div className="space-y-3.5">
           <div>
             <div className="flex items-center justify-between mb-2">

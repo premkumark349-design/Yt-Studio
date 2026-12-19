@@ -1,16 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import {
-  MessageSquareText,
   ChevronUp,
   ChevronDown,
   ChevronRight,
+  CheckCircle2,
   ArrowDownCircle,
-  ArrowUpCircle,
   Heart,
   CircleDollarSign,
   ArrowUp,
   X,
 } from 'lucide-react';
+import { StudioCommentIcon } from './StudioIcons';
 import {
   ChannelProfile,
   DashboardSectionId,
@@ -112,44 +112,36 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       return (
         <section key="channelAnalytics">
-          <div className="flex items-baseline justify-between mb-2.5">
-            <h2 className="text-[17px] font-bold text-[#f1f1f1] tracking-tight">
+          <div className="flex items-baseline justify-between mb-3">
+            <h2 className="text-[21px] font-bold text-[#f1f1f1] tracking-[-0.015em]">
               Channel analytics
             </h2>
             <button
               type="button"
               onClick={() => onNavigateTab('analytics')}
-              className="text-[12.5px] text-[#aaaaaa] hover:text-white transition-colors"
+              className="text-[14px] text-[#aaaaaa] hover:text-white transition-colors"
             >
               {channel.analytics.dateRangeLabel}
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-3">
             {metricCards.map((m) => (
               <button
                 key={m.label}
                 type="button"
                 onClick={() => onNavigateTab('analytics')}
-                className={`dashboard-metric-card text-left bg-[#1a1a1a] hover:bg-[#232323] active:scale-[0.99] transition-all rounded-2xl ${cardPad} border border-white/[0.04]`}
+                className={`dashboard-metric-card text-left bg-[#1a1a1a] hover:bg-[#232323] active:scale-[0.99] transition-all rounded-[14px] ${cardPad} border border-white/[0.05]`}
               >
-                <div className="text-[12.5px] text-[#aaaaaa] truncate">
+                <div className="text-[13.5px] text-[#aaaaaa] truncate">
                   {m.label}
                 </div>
                 <div
-                  className={`mt-1.5 font-bold tabular-nums tracking-tight text-[#ffffff] ${
-                    isCompact ? 'text-[21px]' : 'text-[24px]'
+                  className={`mt-2 font-studio-sans font-bold tracking-[-0.02em] text-[#ffffff] leading-none ${
+                    isCompact ? 'text-[23px]' : 'text-[25px]'
                   }`}
                 >
-                  <span className="inline-flex items-center gap-1.5">
-                    {m.value}
-                    <span
-                      aria-label="Up"
-                      className="inline-flex items-center justify-center w-[15px] h-[15px] rounded-full bg-[#2ba640] text-white shrink-0"
-                    >
-                      <ArrowUp className="w-[10px] h-[10px]" strokeWidth={3} />
-                    </span>
-                  </span>
+                  {m.value}
                 </div>
               </button>
             ))}
@@ -162,15 +154,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       const latestVideos = channel.videos.slice(0, 3);
       return (
         <section key="latestContent">
-          <div className="flex items-center justify-between mb-2.5">
-            <h2 className="text-[17px] font-bold text-[#f1f1f1] tracking-tight">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-[21px] font-bold text-[#f1f1f1] tracking-[-0.015em]">
               Latest published content
             </h2>
             {channel.videos.length > 3 && (
               <button
                 type="button"
                 onClick={() => onNavigateTab('content')}
-                className="text-[12.5px] text-[#aaaaaa] hover:text-white transition-colors"
+                className="text-[13.5px] text-[#aaaaaa] hover:text-white transition-colors"
               >
                 View all
               </button>
@@ -196,7 +188,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onSelectVideo(video)}
-                      className={`w-full text-left flex items-center gap-3.5 ${cardPad} pb-3 hover:bg-white/[0.02] transition-colors`}
+                      className="w-full text-left flex items-center gap-4 px-4 py-3.5 hover:bg-white/[0.02] transition-colors"
                     >
                       <VideoThumbnail
                         src={video.thumbnail}
@@ -206,35 +198,35 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         size="dashboard"
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="text-[14px] font-medium text-[#f1f1f1] truncate leading-snug">
+                        <div className="text-[15.5px] font-normal text-[#f1f1f1] truncate leading-snug">
                           {video.title}
                         </div>
-                        <div className="text-[12.5px] text-[#aaaaaa] mt-1 truncate">
+                        <div className="text-[14px] text-[#aaaaaa] mt-1.5 truncate">
                           {video.publishedLabel}
                         </div>
                       </div>
                     </button>
 
-                    <div className="flex items-center justify-between px-3.5 py-2.5 border-t border-white/[0.06]">
-                      <div className="flex items-center gap-4 text-[13px] text-[#e5e5e5] tabular-nums">
+                    <div className="mx-4 flex items-center justify-between py-3 border-t border-white/[0.08]">
+                      <div className="flex items-center gap-5 text-[14.5px] text-[#e5e5e5] tabular-nums">
                         {channel.mode === 'monetized' && (
                           <CircleDollarSign
                             aria-label="Monetized"
-                            className="w-[17px] h-[17px] text-[#2ba640] shrink-0"
+                            className="w-[18px] h-[18px] text-[#2ba640] shrink-0"
                           />
                         )}
-                        <span className="flex items-center gap-1.5">
-                          <svg aria-label="Views" viewBox="0 0 24 24" className="w-[15px] h-[15px] text-[#aaaaaa] shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18" /><path d="M8 16v-5 M13 16V5 M18 16v-3" /></svg>
+                        <span className="flex items-center gap-2">
+                          <svg aria-label="Views" viewBox="0 0 24 24" className="w-[19px] h-[19px] text-[#f1f1f1] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4v16h16" /><path d="M8.5 16.5v-4.5 M12.5 16.5V7 M16.5 16.5v-6.5" /></svg>
                           {formatStudioNumber(video.views, layout.numberSystem)}
                         </span>
-                        <span className="flex items-center gap-1.5">
-                          <Heart className="w-[18px] h-[18px] text-[#aaaaaa] shrink-0" strokeWidth={2} />
+                        <span className="flex items-center gap-2">
+                          <Heart className="w-[19px] h-[19px] text-[#f1f1f1] shrink-0" strokeWidth={1.85} />
                           {video.likesUnavailable
                             ? '–'
                             : formatStudioNumber(video.likes, layout.numberSystem)}
                         </span>
-                        <span className="flex items-center gap-1.5">
-                          <MessageSquareText className="w-[15px] h-[15px] text-[#aaaaaa]" />
+                        <span className="flex items-center gap-2">
+                          <StudioCommentIcon className="w-[20px] h-[20px] text-[#f1f1f1] shrink-0" strokeWidth={1.75} />
                           {formatStudioNumber(
                             video.comments,
                             layout.numberSystem
@@ -245,58 +237,67 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         type="button"
                         onClick={() => toggleExpand(video.id)}
                         aria-label={isExpanded ? 'Collapse metrics' : 'Expand metrics'}
-                        className="dashboard-expand-button w-7 h-7 -mr-1 flex items-center justify-center rounded-full text-[#aaaaaa] hover:text-white hover:bg-white/5 transition-colors"
+                        className="dashboard-expand-button w-8 h-8 -mr-1.5 flex items-center justify-center rounded-full text-[#aaaaaa] hover:text-white hover:bg-white/5 transition-colors"
                       >
                         {isExpanded ? (
-                          <ChevronUp className="w-4 h-4" />
+                          <ChevronUp className="w-5 h-5" strokeWidth={1.9} />
                         ) : (
-                          <ChevronDown className="w-4 h-4" />
+                          <ChevronDown className="w-5 h-5" strokeWidth={1.9} />
                         )}
                       </button>
                     </div>
 
                     {isExpanded && (
-                      <div className="dashboard-video-metrics px-3 pb-3 pt-1.5 border-t border-white/[0.06] space-y-2.5 text-[13px]">
+                      <div className="dashboard-video-metrics mx-4 pb-4 pt-3 border-t border-white/[0.08] space-y-3.5 text-[15px]">
                         <button
                           type="button"
                           onClick={() => onSelectVideo(video)}
-                          className="dashboard-ranking-row w-full flex items-center justify-between text-[#d4d4d4] hover:text-white transition-colors"
+                          className="dashboard-ranking-row w-full flex items-center justify-between text-[#f1f1f1] hover:opacity-80 transition-opacity"
                         >
                           <span>Ranking by views</span>
-                          <span className="flex items-center gap-1 font-medium text-[#f1f1f1] tabular-nums">
+                          <span className="flex items-center gap-2 font-normal text-[#f1f1f1] tabular-nums">
                             {video.ranking} of {video.rankingOutOf}
-                            <ChevronRight className="w-4 h-4 text-[#aaaaaa]" />
+                            <ChevronRight className="w-[19px] h-[19px] text-[#aaaaaa]" strokeWidth={2} />
                           </span>
                         </button>
-                        <div className="flex items-center justify-between text-[#d4d4d4]">
+                        <div className="flex items-center justify-between text-[#f1f1f1]">
                           <span>Views</span>
-                          <span className="flex items-center gap-1.5 font-medium text-[#f1f1f1] tabular-nums">
+                          <span className="flex items-center gap-2.5 font-normal text-[#f1f1f1] tabular-nums">
                             {formatStudioNumber(
                               video.views,
                               layout.numberSystem
                             )}
                             {isLowViews ? (
-                              <ArrowDownCircle className="w-4 h-4 text-[#aaaaaa]" />
+                              <ArrowDownCircle className="w-[21px] h-[21px] text-[#aaaaaa]" strokeWidth={1.9} />
                             ) : (
-                              <ArrowUpCircle className="w-4 h-4 text-[#2ba640]" />
+                              <CheckCircle2 className="w-[21px] h-[21px] text-[#0f7d18] shrink-0" strokeWidth={2} />
                             )}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between text-[#d4d4d4]">
+                        <div className="flex items-center justify-between text-[#f1f1f1]">
                           <span>Average percentage viewed</span>
-                          <span className="font-medium text-[#f1f1f1] tabular-nums">
+                          <span className="flex items-center gap-2.5 font-normal text-[#f1f1f1] tabular-nums">
                             {video.avgPercentageViewed}
+                            <span
+                              aria-label="Above typical"
+                              className="dashboard-up-badge inline-flex items-center justify-center w-[20px] h-[20px] rounded-full bg-[#0f7d18] text-white shrink-0"
+                            >
+                              <ArrowUp className="w-[12px] h-[12px]" strokeWidth={3} />
+                            </span>
                           </span>
                         </div>
-                        <div className="flex items-center justify-between text-[#d4d4d4]">
+                        <div className="flex items-center justify-between text-[#f1f1f1]">
                           <span>Likes</span>
-                          <span className="font-medium text-[#f1f1f1] tabular-nums">
+                          <span className="flex items-center gap-2.5 font-normal text-[#f1f1f1] tabular-nums">
                             {video.likesUnavailable || video.likes <= 0
                               ? '–'
                               : formatStudioNumber(
                                   video.likes,
                                   layout.numberSystem
                                 )}
+                            {!video.likesUnavailable && video.likes > 0 && (
+                              <CheckCircle2 className="w-[21px] h-[21px] text-[#0f7d18] shrink-0" strokeWidth={2} />
+                            )}
                           </span>
                         </div>
                       </div>
@@ -381,23 +382,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div data-theme-surface="dashboard" className={`${sectionGap} pb-4`}>
       {/* Channel Header */}
-      <div className="flex items-center gap-3.5 pt-1">
+      <div className="flex items-center gap-4 pt-2 pb-1">
         <ChannelAvatar
           src={channel.avatar}
           name={channel.name}
           accent={channel.avatarAccent}
-          size="lg"
+          size="xl"
+          className="border-0"
         />
         <div className="min-w-0 flex-1">
-          <h1 className="text-[17px] font-bold text-[#f1f1f1] truncate">
+          <h1 className="text-[20px] font-bold text-[#f1f1f1] truncate leading-tight">
             {channel.name}
           </h1>
-          <div className="dashboard-subscriber-count font-bold tabular-nums">
+          <div className="dashboard-subscriber-count font-bold mt-0.5">
             {channel.subscribersUnavailable
               ? '—'
               : formatExactSubscribers(channel.subscribers, layout.numberSystem)}
           </div>
-          <div className="text-[12px] text-[#aaaaaa] mt-0.5">
+          <div className="text-[14.5px] text-[#aaaaaa] mt-0.5">
             Total subscribers
           </div>
         </div>

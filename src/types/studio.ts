@@ -40,6 +40,24 @@ export interface VideoItem {
   estimatedRevenue?: number;
   videoRpm?: number;
   videoCpm?: number;
+  description?: string;
+  audience?: 'not-made-for-kids' | 'made-for-kids';
+  location?: string;
+  relatedVideoId?: string;
+  playlists?: string[];
+  paidPromotion?: boolean;
+  collaborator?: string;
+  commentsMode?: 'On' | 'Hold' | 'Off';
+  showLikes?: boolean;
+  shortsRemixing?:
+    | 'Allow video and audio remixing'
+    | 'Allow only audio remixing'
+    | "Don't allow remixing";
+  aiUse?: boolean;
+  category?: string;
+  tags?: string;
+  licensing?: 'Standard YouTube License' | 'Creative Commons - Attribution';
+  embedding?: boolean;
 }
 
 export interface CommentItem {

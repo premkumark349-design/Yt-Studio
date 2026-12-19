@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Settings,
@@ -12,11 +12,17 @@ import {
   FileText,
   Lock,
   X,
-  Search,
   Video,
   FolderOpen,
   Mic,
   Plus,
+  MoreVertical,
+  Trophy,
+  Menu,
+  SquarePen,
+  Play,
+  Megaphone,
+  Bell,
 } from 'lucide-react';
 import { ChannelProfile, LayoutConfig } from '../types/studio';
 import { formatExactSubscribers } from '../utils/format';
@@ -25,46 +31,62 @@ import { ChannelAvatar, VideoThumbnail } from './MediaThumb';
 interface NotificationsOverlayProps {
   channel: ChannelProfile;
   onClose: () => void;
+  onOpenAskStudio?: () => void;
 }
 
 export const NotificationsOverlay: React.FC<NotificationsOverlayProps> = ({
   channel,
   onClose,
+  onOpenAskStudio,
 }) => {
-  const [filter, setFilter] = useState<'All' | 'Achievements' | 'Comments' | 'News'>(
+  const [filter, setFilter] = useState<'All' | 'Achievements' | 'News' | 'Updates'>(
     'All'
   );
 
   const items =
     filter === 'All'
       ? channel.notifications
+      : filter === 'Updates'
+      ? channel.notifications.filter((n) => n.category === 'Comments')
       : channel.notifications.filter((n) => n.category === filter);
 
   return (
-    <div className="space-y-3 pb-6">
-      <div className="flex items-center gap-3 -mx-3 px-3 py-1.5 border-b border-white/[0.08]">
+    <div className="studio-notif-screen space-y-2 pb-6">
+      <div className="sticky top-0 z-20 studio-subpage-header flex items-center justify-between -mx-4 px-2 h-[56px]">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full transition-colors shrink-0"
+            aria-label="Back"
+          >
+            <ArrowLeft className="w-[22px] h-[22px]" strokeWidth={2} />
+          </button>
+          <h2 className="studio-subpage-title text-[20px] font-medium tracking-[-0.01em] truncate">
+            Notifications
+          </h2>
+        </div>
         <button
           type="button"
-          onClick={onClose}
-          className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full hover:bg-white/10"
-          aria-label="Back"
+          onClick={() => onOpenAskStudio?.()}
+          aria-label="Ask Studio"
+          className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full transition-colors shrink-0"
         >
-          <ArrowLeft className="w-5 h-5 text-white" />
+          <svg viewBox="0 0 24 24" className="w-[22px] h-[22px] fill-current" aria-hidden="true">
+            <path d="M12 2.2C12.75 7.5 16.5 11.25 21.8 12C16.5 12.75 12.75 16.5 12 21.8C11.25 16.5 7.5 12.75 2.2 12C7.5 11.25 11.25 7.5 12 2.2Z" />
+          </svg>
         </button>
-        <h2 className="text-[17px] font-bold text-white">Notifications</h2>
       </div>
 
-      {/* Category filters matching 0:10 */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-        {(['All', 'Achievements', 'Comments', 'News'] as const).map((cat) => (
+      {/* Category filter pills matching recording 00:05–00:07 */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 pb-2">
+        {(['All', 'Achievements', 'News', 'Updates'] as const).map((cat) => (
           <button
             key={cat}
             type="button"
             onClick={() => setFilter(cat)}
-            className={`px-3 py-1.5 rounded-lg text-[12.5px] font-medium whitespace-nowrap transition-colors ${
-              filter === cat
-                ? 'bg-[#f1f1f1] text-[#0f0f0f]'
-                : 'bg-[#272727] text-[#f1f1f1] hover:bg-[#333333]'
+            className={`studio-filter-chip px-3.5 py-1.5 rounded-[10px] text-[14px] font-medium whitespace-nowrap transition-colors ${
+              filter === cat ? 'is-active' : ''
             }`}
           >
             {cat}
@@ -72,42 +94,60 @@ export const NotificationsOverlay: React.FC<NotificationsOverlayProps> = ({
         ))}
       </div>
 
-      <div className="text-[13px] font-semibold text-[#aaaaaa] pt-1">
-        This week
-      </div>
-
-      <div className="space-y-3">
+      <div className="divide-y divide-transparent space-y-1">
         {items.length === 0 ? (
-          <div className="bg-[#1f1f1f] rounded-xl p-5 text-center text-[13px] text-[#aaaaaa]">
+          <div className="studio-muted-card rounded-2xl p-6 text-center text-[13.5px]">
             No notifications in this category.
           </div>
         ) : (
-          items.map((n) => (
-            <div key={n.id} className="flex items-start gap-3">
+          items.map((n, idx) => {
+            const isUnread = idx === 0 && filter === 'All';
+            return (
               <div
-                className="w-9 h-9 rounded-full flex items-center justify-center text-[13px] font-bold text-white shrink-0"
-                style={{ backgroundColor: n.avatarColor }}
+                key={n.id}
+                className="video-edit-row flex items-start gap-2.5 py-3 -mx-2 px-2 rounded-xl transition-colors"
               >
-                {n.avatarText}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-[13px] text-[#f1f1f1] leading-snug">
-                  {n.title}
+                <div className="w-2 flex items-center justify-center pt-4 shrink-0">
+                  {isUnread && (
+                    <span className="w-[6px] h-[6px] rounded-full bg-[#3ea6ff]" />
+                  )}
                 </div>
-                <div className="text-[11.5px] text-[#aaaaaa] mt-0.5">
-                  {n.timeAgo}
+                <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 studio-notif-icon-wrap">
+                  {n.category === 'Achievements' ? (
+                    <Trophy className="w-[18px] h-[18px]" strokeWidth={1.9} />
+                  ) : n.category === 'News' ? (
+                    <Megaphone className="w-[18px] h-[18px]" strokeWidth={1.9} />
+                  ) : (
+                    <Bell className="w-[18px] h-[18px]" strokeWidth={1.9} />
+                  )}
                 </div>
+                <div className="min-w-0 flex-1 pr-1">
+                  <div className="studio-subpage-title text-[14.5px] leading-[1.35]">
+                    {n.title}
+                  </div>
+                  <div className="video-edit-row-sub text-[12.5px] mt-1">
+                    {n.timeAgo}
+                  </div>
+                </div>
+                {(n.videoThumbnail || n.videoPalette) && (
+                  <VideoThumbnail
+                    src={n.videoThumbnail || ''}
+                    title={n.title}
+                    palette={n.videoPalette}
+                    size="xs"
+                    className="!w-[56px] !h-[38px] !rounded-[6px] shrink-0"
+                  />
+                )}
+                <button
+                  type="button"
+                  aria-label="More options"
+                  className="video-edit-row-sub w-7 h-7 flex items-center justify-center rounded-full shrink-0 -mr-1"
+                >
+                  <MoreVertical className="w-[17px] h-[17px]" />
+                </button>
               </div>
-              {n.videoPalette && (
-                <VideoThumbnail
-                  src={n.videoThumbnail}
-                  title={n.title}
-                  palette={n.videoPalette}
-                  size="xs"
-                />
-              )}
-            </div>
-          ))
+            );
+          })
         )}
       </div>
     </div>
@@ -145,7 +185,7 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
         </button>
       </div>
 
-      {/* Profile Header matching 0:17 */}
+      {/* Profile Header */}
       <div className="flex items-center gap-3">
         <ChannelAvatar
           src={activeChannel.avatar}
@@ -163,7 +203,7 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
         </div>
       </div>
 
-      {/* Action chips matching 0:17 */}
+      {/* Action chips */}
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
         <button
           type="button"
@@ -212,7 +252,7 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
         </div>
       )}
 
-      {/* Authentic YT Studio Account Menu matching 0:17 */}
+      {/* Account Menu */}
       <div className="border-t border-white/[0.08] pt-2 space-y-0.5">
         {[
           { label: 'Settings', icon: Settings },
@@ -314,86 +354,81 @@ export const CreateMediaSheet: React.FC<CreateMediaSheetProps> = ({
   onClose,
 }) => {
   const [tab, setTab] = useState<'videos' | 'collections'>('videos');
-  const [search, setSearch] = useState('');
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-[#1c1f24] rounded-t-3xl p-4 pb-6 space-y-3.5 border-t border-white/10"
+        className="w-full max-w-lg bg-[#1c1b20] rounded-t-[26px] pt-3 pb-6 border-t border-white/10 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-10 h-1 bg-white/25 rounded-full mx-auto" />
-        <div className="flex items-center gap-2 bg-[#282b30] rounded-full px-3.5 py-2">
-          <Search className="w-4 h-4 text-[#aaaaaa]" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search gallery videos"
-            className="flex-1 bg-transparent text-[13.5px] text-white placeholder-[#999999] focus:outline-none"
-          />
+        <div className="w-10 h-1 bg-white/30 rounded-full mx-auto mb-3" />
+
+        <div className="flex items-center justify-between px-4 pb-3">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setTab('videos')}
+              className={`px-4 py-2 rounded-full text-[13.5px] font-medium flex items-center gap-1.5 transition-colors ${
+                tab === 'videos'
+                  ? 'bg-[#c5b3f7] text-[#1e1538]'
+                  : 'bg-[#2c2b33] text-[#e5e5e5]'
+              }`}
+            >
+              <Video className="w-4 h-4" /> Videos
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('collections')}
+              className={`px-4 py-2 rounded-full text-[13.5px] font-medium flex items-center gap-1.5 transition-colors ${
+                tab === 'collections'
+                  ? 'bg-[#c5b3f7] text-[#1e1538]'
+                  : 'bg-[#2c2b33] text-[#e5e5e5]'
+              }`}
+            >
+              <FolderOpen className="w-4 h-4" /> Collections
+            </button>
+          </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="text-[#aaaaaa] hover:text-white"
+            className="content-more-btn w-9 h-9 rounded-full flex items-center justify-center text-[#d4d4d4] active:opacity-60 transition-opacity"
           >
-            <X className="w-4 h-4" />
+            <MoreVertical className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => setTab('videos')}
-            className={`py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors ${
-              tab === 'videos'
-                ? 'bg-[#8ab4f8] text-[#0f172a]'
-                : 'bg-[#282b30] text-[#e5e5e5]'
-            }`}
-          >
-            <Video className="w-4 h-4" /> Videos
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('collections')}
-            className={`py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors ${
-              tab === 'collections'
-                ? 'bg-[#8ab4f8] text-[#0f172a]'
-                : 'bg-[#282b30] text-[#e5e5e5]'
-            }`}
-          >
-            <FolderOpen className="w-4 h-4" /> Collections
-          </button>
-        </div>
-
-        <div className="grid grid-cols-3 gap-1.5 max-h-[260px] overflow-y-auto">
-          {channel.videos
-            .filter((v) =>
-              !search.trim()
-                ? true
-                : v.title.toLowerCase().includes(search.toLowerCase())
-            )
-            .slice(0, 6)
-            .map((v) => (
-              <div
-                key={v.id}
-                onClick={onClose}
-                className="aspect-square rounded-lg overflow-hidden relative cursor-pointer"
-              >
-                <VideoThumbnail
-                  src={v.thumbnail}
-                  title={v.title}
-                  palette={v.thumbnailPalette}
-                  duration={v.duration}
-                  size="wide"
-                  className="!aspect-square !rounded-lg"
-                />
+        <div className="grid grid-cols-3 gap-[3px] max-h-[300px] overflow-y-auto px-[2px]">
+          {channel.videos.slice(0, 9).map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              onClick={onClose}
+              className="aspect-square relative overflow-hidden bg-[#2b2a30] group text-left"
+            >
+              <VideoThumbnail
+                src={v.thumbnail}
+                title={v.title}
+                palette={v.thumbnailPalette}
+                size="wide"
+                className="!aspect-square !rounded-none"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+              <div className="absolute top-1.5 right-1.5 flex items-center gap-1 text-[11px] font-semibold text-white drop-shadow">
+                <span className="tabular-nums">{v.duration || '0:00'}</span>
+                <span className="w-[18px] h-[18px] rounded-full bg-white text-[#111111] flex items-center justify-center">
+                  <Play className="w-2.5 h-2.5 fill-current ml-[1px]" />
+                </span>
               </div>
-            ))}
+            </button>
+          ))}
+        </div>
+
+        <div className="px-4 pt-3 text-[15px] font-medium text-[#e5e5e5]">
+          December
         </div>
       </div>
     </div>
@@ -409,106 +444,173 @@ export const AskStudioSheet: React.FC<AskStudioSheetProps> = ({
   channel,
   onClose,
 }) => {
+  const [isLoading, setIsLoading] = useState(true);
   const [selectedPrompt, setSelectedPrompt] = useState<string | null>(null);
   const [inputVal, setInputVal] = useState('');
 
+  useEffect(() => {
+    const t = window.setTimeout(() => setIsLoading(false), 460);
+    return () => window.clearTimeout(t);
+  }, []);
+
   const suggestions = [
-    'Refine my video title',
-    'Suggest new video ideas',
-    'Summarise my channel performance',
+    channel.mode === 'monetized'
+      ? 'Check my revenue trend'
+      : 'Steps to start earning',
+    'Analyze channel performance',
+    'Summarize recent comments',
   ];
 
   const getReply = (prompt: string) => {
-    if (prompt.includes('title')) {
-      return `Try tightening your latest title into a curiosity hook under 55 characters while keeping 1–2 relevant hashtags.`;
+    const lower = prompt.toLowerCase();
+    if (lower.includes('earn') || lower.includes('revenue')) {
+      return `Focus on consistent Shorts uploads and keeping average percentage viewed above 85% to accelerate eligibility and growth.`;
     }
-    if (prompt.includes('ideas')) {
-      return `Your top videos average strong Shorts Feed retention. Try a 2-part follow-up building on "${
-        channel.videos[0]?.title.slice(0, 36) || 'your latest upload'
-      }".`;
+    if (lower.includes('comment')) {
+      return `You currently have ${channel.comments.length} recent comment threads. Replying within the first few hours boosts repeat viewers.`;
     }
     return `Over the last 28 days, ${channel.name} reached ${channel.analytics.views28d.toLocaleString()} views and ${channel.analytics.watchTimeHours28d.toLocaleString()} watch hours with ${channel.analytics.stayedToWatchPct.toFixed(
       1
-    )}% of viewers staying to watch.`;
+    )}% staying to watch.`;
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/55"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-[#161616] rounded-t-3xl p-4 pb-5 border-t border-white/10 space-y-4"
+        className="studio-ask-sheet w-full max-w-lg min-h-[430px] rounded-t-[26px] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-[16px] font-bold text-white">Ask Studio</span>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close Ask Studio"
-            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 text-white"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="space-y-3">
-          <div>
-            <div className="text-[20px] font-bold text-white">
-              Hello, {channel.name}
-            </div>
-            <div className="text-[20px] font-bold text-[#f1f1f1]">
-              How can I help you?
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {suggestions.map((s) => (
+        {isLoading ? (
+          <>
+            <div className="flex items-center justify-end px-4 pt-4">
               <button
-                key={s}
                 type="button"
-                onClick={() => setSelectedPrompt(s)}
-                className="px-3.5 py-2 rounded-full bg-[#242424] hover:bg-[#303030] border border-white/10 text-[13px] text-[#f1f1f1] text-left transition-colors"
+                onClick={onClose}
+                aria-label="Close Ask Studio"
+                className="video-edit-icon-btn w-9 h-9 rounded-full flex items-center justify-center"
               >
-                {s}
+                <X className="w-[22px] h-[22px]" strokeWidth={2} />
               </button>
-            ))}
-          </div>
-
-          {selectedPrompt && (
-            <div className="bg-[#212121] rounded-2xl p-3.5 border border-white/[0.06] space-y-1.5">
-              <div className="text-[12px] font-semibold text-[#3ea6ff]">
-                {selectedPrompt}
-              </div>
-              <p className="text-[13px] text-[#e5e5e5] leading-relaxed">
-                {getReply(selectedPrompt)}
-              </p>
             </div>
-          )}
-        </div>
+            <div className="flex-1 flex items-center justify-center pb-10">
+              <svg
+                viewBox="0 0 40 40"
+                className="studio-view-spinner w-[36px] h-[36px] animate-spin"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="20"
+                  cy="20"
+                  r="15"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeDasharray="68 28"
+                />
+              </svg>
+            </div>
+          </>
+        ) : (
+          <div className="flex-1 flex flex-col px-4 pt-3 pb-4">
+            {/* Sheet header matching 00:12 */}
+            <div className="flex items-center justify-between pb-3">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  aria-label="Menu"
+                  className="video-edit-icon-btn w-9 h-9 -ml-1.5 rounded-full flex items-center justify-center"
+                >
+                  <Menu className="w-[21px] h-[21px]" strokeWidth={1.9} />
+                </button>
+                <span className="studio-subpage-title text-[19px] font-medium tracking-[-0.01em]">
+                  Ask Studio
+                </span>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPrompt(null)}
+                  aria-label="New chat"
+                  className="video-edit-icon-btn w-9 h-9 rounded-full flex items-center justify-center"
+                >
+                  <SquarePen className="w-[20px] h-[20px]" strokeWidth={1.85} />
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close Ask Studio"
+                  className="video-edit-icon-btn w-9 h-9 -mr-1.5 rounded-full flex items-center justify-center"
+                >
+                  <X className="w-[22px] h-[22px]" strokeWidth={2} />
+                </button>
+              </div>
+            </div>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!inputVal.trim()) return;
-            setSelectedPrompt(inputVal.trim());
-            setInputVal('');
-          }}
-          className="flex items-center gap-2 bg-[#242424] rounded-full px-3.5 py-2 border border-white/10"
-        >
-          <Plus className="w-4 h-4 text-[#aaaaaa]" />
-          <input
-            type="text"
-            value={inputVal}
-            onChange={(e) => setInputVal(e.target.value)}
-            placeholder="Ask something"
-            className="flex-1 bg-transparent text-[13.5px] text-white placeholder-[#888888] focus:outline-none"
-          />
-          <Mic className="w-4 h-4 text-[#aaaaaa]" />
-        </form>
+            <div className="flex-1 flex flex-col justify-end space-y-5 pt-2 pb-4">
+              <div>
+                <div className="video-edit-row-sub text-[24px] font-normal leading-tight">
+                  Hello, {channel.name}
+                </div>
+                <div className="studio-subpage-title text-[26px] font-bold leading-tight tracking-[-0.015em] mt-0.5">
+                  How can I help you?
+                </div>
+              </div>
+
+              {selectedPrompt ? (
+                <div className="studio-muted-card rounded-2xl p-3.5 space-y-1.5">
+                  <div className="studio-subpage-title text-[13px] font-semibold">
+                    {selectedPrompt}
+                  </div>
+                  <p className="video-edit-row-sub text-[13.5px] leading-relaxed">
+                    {getReply(selectedPrompt)}
+                  </p>
+                </div>
+              ) : (
+                <div className="flex flex-col items-start gap-2.5">
+                  {suggestions.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setSelectedPrompt(s)}
+                      className="studio-ask-chip px-4 py-2.5 rounded-full text-[14px] font-normal text-left transition-colors"
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!inputVal.trim()) return;
+                setSelectedPrompt(inputVal.trim());
+                setInputVal('');
+              }}
+              className="studio-ask-input flex items-center gap-2.5 rounded-full px-4 h-[52px]"
+            >
+              <Plus className="video-edit-icon-btn w-[21px] h-[21px] shrink-0" strokeWidth={1.9} />
+              <input
+                type="text"
+                value={inputVal}
+                onChange={(e) => setInputVal(e.target.value)}
+                placeholder="Ask something"
+                className="video-edit-input flex-1 bg-transparent text-[15px] focus:outline-none"
+              />
+              <Mic className="video-edit-icon-btn w-[20px] h-[20px] shrink-0" strokeWidth={1.9} />
+            </form>
+
+            <p className="video-edit-row-sub text-[10.5px] text-center leading-snug mt-2.5 px-2">
+              AI can make mistakes. You are responsible for the content you publish.{' '}
+              <span className="underline">Learn more</span>
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

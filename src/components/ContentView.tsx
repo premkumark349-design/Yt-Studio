@@ -1,9 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Search,
   BarChart2,
   Heart,
-  MessageSquareText,
   Globe,
   Lock,
   Link2,
@@ -15,6 +14,7 @@ import {
   Share2,
   Play,
 } from 'lucide-react';
+import { StudioCommentIcon } from './StudioIcons';
 import { ChannelProfile, LayoutConfig, VideoItem } from '../types/studio';
 import { formatStudioNumber, isSafeMediaUrl } from '../utils/format';
 
@@ -24,6 +24,7 @@ interface ContentViewProps {
   searchOpen: boolean;
   onCloseSearch: () => void;
   onSelectVideo: (video: VideoItem) => void;
+  onBackfillDurations?: (durations: Record<string, string>) => void;
 }
 
 type SortMode = 'recent' | 'views' | 'likes';
@@ -37,6 +38,7 @@ export const ContentView: React.FC<ContentViewProps> = ({
   searchOpen,
   onCloseSearch,
   onSelectVideo,
+  onBackfillDurations,
 }) => {
   const [sortBy, setSortBy] = useState<SortMode>('recent');
   const [visibilityFilter, setVisibilityFilter] =
@@ -49,6 +51,56 @@ export const ContentView: React.FC<ContentViewProps> = ({
   >(null);
   const [actionVideo, setActionVideo] = useState<VideoItem | null>(null);
   const [failedThumbs, setFailedThumbs] = useState<Record<string, boolean>>({});
+  const attemptedDurationIdsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (!onBackfillDurations) return;
+    const missingIds = channel.videos
+      .filter(
+        (v) =>
+          !v.duration?.trim() &&
+          /^[A-Za-z0-9_-]{11}$/.test(v.id) &&
+          !attemptedDurationIdsRef.current.has(v.id)
+      )
+      .map((v) => v.id)
+      .slice(0, 20);
+
+    if (missingIds.length === 0) return;
+    missingIds.forEach((id) => attemptedDurationIdsRef.current.add(id));
+
+    let cancelled = false;
+    const token = (() => {
+      try {
+        return localStorage.getItem('studio_license_session_v1') || '';
+      } catch {
+        return '';
+      }
+    })();
+
+    fetch('/api/youtube/durations', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ videoIds: missingIds }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.durations) return;
+        const found = data.durations as Record<string, string>;
+        if (Object.keys(found).length > 0) {
+          onBackfillDurations(found);
+        }
+      })
+      .catch(() => {
+        // Silent fallback if offline or rate-limited
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [channel.id, channel.videos, onBackfillDurations]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -80,10 +132,12 @@ export const ContentView: React.FC<ContentViewProps> = ({
     sortBy !== 'recent';
 
   return (
-    <div className="space-y-3 pb-4 relative">
+    <div data-theme-surface="content" className="space-y-3 pb-4 relative">
+      {/* Sticky Content toolbar: stays pinned while only the top Studio header scrolls away */}
+      <div className="content-toolbar sticky top-0 z-20 studio-subpage-header -mx-4 px-4 lg:-mx-6 lg:px-6 -mt-2 pt-2 pb-2.5 border-b border-white/[0.06] space-y-2.5">
       {/* Inline search bar when top-bar search icon is tapped */}
       {searchOpen && (
-        <div className="flex items-center gap-2 bg-[#1f1f1f] border border-white/10 rounded-xl px-3 py-2">
+        <div className="content-search-bar flex items-center gap-2 bg-[#1f1f1f] border border-white/10 rounded-xl px-3 py-2">
           <Search className="w-4 h-4 text-[#aaaaaa] shrink-0" />
           <input
             type="text"
@@ -115,13 +169,13 @@ export const ContentView: React.FC<ContentViewProps> = ({
             setOpenMenu((prev) => (prev === 'filters' ? null : 'filters'))
           }
           aria-label="Content filters"
-          className={`h-9 px-3 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+          className={`content-chip h-[36px] px-3 rounded-[10px] flex items-center justify-center shrink-0 transition-colors ${
             openMenu === 'filters' || formatFilter !== 'all'
-              ? 'bg-[#f1f1f1] text-[#0f0f0f]'
+              ? 'is-active bg-[#f1f1f1] text-[#0f0f0f]'
               : 'bg-[#212121] text-[#f1f1f1] hover:bg-[#2b2b2b]'
           }`}
         >
-          <SlidersHorizontal className="w-4 h-4" />
+          <SlidersHorizontal className="w-[18px] h-[18px]" strokeWidth={1.9} />
         </button>
 
         <button
@@ -129,9 +183,9 @@ export const ContentView: React.FC<ContentViewProps> = ({
           onClick={() =>
             setOpenMenu((prev) => (prev === 'sort' ? null : 'sort'))
           }
-          className={`h-9 px-3 rounded-lg flex items-center gap-1.5 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+          className={`content-chip h-[36px] px-3.5 rounded-[10px] flex items-center gap-1.5 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors ${
             sortBy !== 'recent' || openMenu === 'sort'
-              ? 'bg-[#f1f1f1] text-[#0f0f0f]'
+              ? 'is-active bg-[#f1f1f1] text-[#0f0f0f]'
               : 'bg-[#212121] text-[#f1f1f1] hover:bg-[#2b2b2b]'
           }`}
         >
@@ -142,7 +196,7 @@ export const ContentView: React.FC<ContentViewProps> = ({
               ? 'Most viewed'
               : 'Most liked'}
           </span>
-          <ChevronDown className="w-3.5 h-3.5 opacity-80" />
+          <ChevronDown className="w-4 h-4 opacity-90" strokeWidth={2} />
         </button>
 
         <button
@@ -150,16 +204,16 @@ export const ContentView: React.FC<ContentViewProps> = ({
           onClick={() =>
             setOpenMenu((prev) => (prev === 'visibility' ? null : 'visibility'))
           }
-          className={`h-9 px-3 rounded-lg flex items-center gap-1.5 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+          className={`content-chip h-[36px] px-3.5 rounded-[10px] flex items-center gap-1.5 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors ${
             visibilityFilter !== 'all' || openMenu === 'visibility'
-              ? 'bg-[#f1f1f1] text-[#0f0f0f]'
+              ? 'is-active bg-[#f1f1f1] text-[#0f0f0f]'
               : 'bg-[#212121] text-[#f1f1f1] hover:bg-[#2b2b2b]'
           }`}
         >
           <span>
             {visibilityFilter === 'all' ? 'Visibility' : visibilityFilter}
           </span>
-          <ChevronDown className="w-3.5 h-3.5 opacity-80" />
+          <ChevronDown className="w-4 h-4 opacity-90" strokeWidth={2} />
         </button>
 
         <button
@@ -167,9 +221,9 @@ export const ContentView: React.FC<ContentViewProps> = ({
           onClick={() =>
             setOpenMenu((prev) => (prev === 'views' ? null : 'views'))
           }
-          className={`h-9 px-3 rounded-lg flex items-center gap-1.5 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+          className={`content-chip h-[36px] px-3.5 rounded-[10px] flex items-center gap-1.5 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors ${
             viewsFilter !== 'all' || openMenu === 'views'
-              ? 'bg-[#f1f1f1] text-[#0f0f0f]'
+              ? 'is-active bg-[#f1f1f1] text-[#0f0f0f]'
               : 'bg-[#212121] text-[#f1f1f1] hover:bg-[#2b2b2b]'
           }`}
         >
@@ -182,13 +236,13 @@ export const ContentView: React.FC<ContentViewProps> = ({
               ? '10K+ views'
               : '100K+ views'}
           </span>
-          <ChevronDown className="w-3.5 h-3.5 opacity-80" />
+          <ChevronDown className="w-4 h-4 opacity-90" strokeWidth={2} />
         </button>
       </div>
 
       {/* Contextual Filter Popover Panel */}
       {openMenu && (
-        <div className="bg-[#1f1f1f] border border-white/10 rounded-xl p-2 flex flex-wrap gap-1.5">
+        <div className="content-filter-popover bg-[#1f1f1f] border border-white/10 rounded-xl p-2 flex flex-wrap gap-1.5">
           {openMenu === 'filters' &&
             (
               [
@@ -301,6 +355,7 @@ export const ContentView: React.FC<ContentViewProps> = ({
           )}
         </div>
       )}
+      </div>
 
       {/* Flat Dark Video Rows matching screenshot */}
       {filtered.length === 0 ? (
@@ -328,8 +383,8 @@ export const ContentView: React.FC<ContentViewProps> = ({
                   onClick={() => onSelectVideo(video)}
                   className="flex items-start gap-3 flex-1 min-w-0 text-left active:opacity-80 transition-opacity"
                 >
-                  {/* 16:9 Rounded Dark Thumbnail Frame matching screenshot */}
-                  <div className="relative w-[124px] h-[70px] rounded-xl overflow-hidden shrink-0 bg-[#121212] border border-white/[0.1] flex items-center justify-center">
+                  {/* 16:9 Rounded Thumbnail Frame matching screenshot */}
+                  <div className="content-thumb relative w-[144px] h-[81px] rounded-[12px] overflow-hidden shrink-0 bg-[#121212] border border-white/[0.08] flex items-center justify-center">
                     {validThumb ? (
                       <img
                         src={validThumb}
@@ -346,48 +401,52 @@ export const ContentView: React.FC<ContentViewProps> = ({
                     ) : (
                       <div className="w-full h-full bg-[#121212] flex items-center justify-center" />
                     )}
-                    {video.duration?.trim() && (
-                      <span className="video-duration-badge absolute bottom-1.5 right-1.5 bg-black/85 text-white text-[11px] font-semibold px-1.5 py-0.5 rounded tabular-nums leading-none">
+                    {video.duration?.trim() ? (
+                      <span className="video-duration-badge absolute bottom-1.5 right-1.5 z-10 bg-black/85 text-white text-[11px] font-semibold px-1.5 py-0.5 rounded tabular-nums leading-none shadow-sm">
                         {video.duration}
+                      </span>
+                    ) : (
+                      <span className="video-duration-badge absolute bottom-1.5 right-1.5 z-10 bg-black/80 text-white text-[10.5px] font-semibold px-1.5 py-0.5 rounded tabular-nums leading-none shadow-sm">
+                        --:--
                       </span>
                     )}
                   </div>
 
                   {/* Right Info Stack */}
                   <div className="min-w-0 flex-1 pt-0.5">
-                    <div className="text-[15px] font-medium text-[#f1f1f1] truncate leading-snug">
+                    <div className="content-title text-[15px] font-medium text-[#f1f1f1] truncate leading-snug">
                       {video.title}
                     </div>
 
                     {/* Views + Published age */}
-                    <div className="mt-1 flex items-center gap-1.5 text-[13px] text-[#aaaaaa] tabular-nums">
-                      <BarChart2 className="w-3.5 h-3.5 text-[#aaaaaa] shrink-0" />
+                    <div className="content-meta-text mt-1 flex items-center gap-1.5 text-[13.5px] text-[#aaaaaa] tabular-nums">
+                      <BarChart2 className="content-icon w-[16px] h-[16px] text-[#aaaaaa] shrink-0" strokeWidth={1.9} />
                       <span>
                         {formatStudioNumber(video.views, layout.numberSystem)}
                       </span>
-                      <span aria-hidden="true">·</span>
+                      <span aria-hidden="true">•</span>
                       <span className="truncate">{video.publishedLabel}</span>
                     </div>
 
                     {/* Icons Row: Visibility + Green $ (if monetized) + Likes + Comments */}
-                    <div className="mt-1.5 flex items-center gap-3 text-[13px] text-[#aaaaaa] tabular-nums">
+                    <div className="content-meta-text mt-1.5 flex items-center gap-3 text-[13.5px] text-[#aaaaaa] tabular-nums">
                       {video.visibility === 'Public' ? (
-                        <Globe className="w-[15px] h-[15px] text-[#aaaaaa] shrink-0" />
+                        <Globe className="content-icon w-[17px] h-[17px] text-[#aaaaaa] shrink-0" strokeWidth={1.75} />
                       ) : video.visibility === 'Unlisted' ? (
-                        <Link2 className="w-[15px] h-[15px] text-[#aaaaaa] shrink-0" />
+                        <Link2 className="content-icon w-[17px] h-[17px] text-[#aaaaaa] shrink-0" strokeWidth={1.75} />
                       ) : (
-                        <Lock className="w-[15px] h-[15px] text-[#aaaaaa] shrink-0" />
+                        <Lock className="content-icon w-[17px] h-[17px] text-[#aaaaaa] shrink-0" strokeWidth={1.75} />
                       )}
 
                       {isMonetized && (
                         <CircleDollarSign
                           aria-label="Monetized"
-                          className="w-[16px] h-[16px] text-[#2ba640] shrink-0"
+                          className="w-[17px] h-[17px] text-[#2ba640] shrink-0"
                         />
                       )}
 
                       <span className="flex items-center gap-1">
-                        <Heart className="w-[18px] h-[18px] text-[#aaaaaa] shrink-0" strokeWidth={2} />
+                        <Heart className="content-icon w-[18px] h-[18px] text-[#aaaaaa] shrink-0" strokeWidth={1.8} />
                         <span>
                           {video.likesUnavailable
                             ? '–'
@@ -396,7 +455,7 @@ export const ContentView: React.FC<ContentViewProps> = ({
                       </span>
 
                       <span className="flex items-center gap-1">
-                        <MessageSquareText className="w-[14px] h-[14px] shrink-0" />
+                        <StudioCommentIcon className="content-icon w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
                         <span>
                           {formatStudioNumber(
                             video.comments,
@@ -413,9 +472,9 @@ export const ContentView: React.FC<ContentViewProps> = ({
                   type="button"
                   onClick={() => setActionVideo(video)}
                   aria-label={`More actions for ${video.title}`}
-                  className="w-8 h-8 -mr-1.5 flex items-center justify-center rounded-full text-[#aaaaaa] hover:text-white hover:bg-white/10 shrink-0"
+                  className="content-icon content-more-btn w-8 h-8 -mr-1.5 flex items-center justify-center rounded-full text-[#aaaaaa] hover:text-white active:opacity-60 shrink-0 transition-opacity"
                 >
-                  <MoreVertical className="w-4 h-4" />
+                  <MoreVertical className="w-[18px] h-[18px]" />
                 </button>
               </div>
             );

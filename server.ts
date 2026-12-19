@@ -223,17 +223,34 @@ function parseRelativeAge(isoDate: string): string {
   if (Number.isNaN(publishedMs)) return 'Recently';
   const diffMs = Math.max(0, Date.now() - publishedMs);
   const mins = Math.floor(diffMs / 60_000);
-  if (mins < 60) return `First ${Math.max(1, mins)} minutes`;
+  if (mins < 60) {
+    const safeMins = Math.max(1, mins);
+    return `First ${safeMins} ${safeMins === 1 ? 'minute' : 'minutes'}`;
+  }
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `First ${hours} hours`;
+  if (hours < 24) {
+    const remMins = mins % 60;
+    const hrLabel = `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+    if (remMins === 0) return `First ${hrLabel}`;
+    return `First ${hrLabel} ${remMins} ${remMins === 1 ? 'minute' : 'minutes'}`;
+  }
   const days = Math.floor(hours / 24);
   if (days < 7) {
     const remHours = hours % 24;
-    return remHours > 0 ? `First ${days} days, ${remHours} hours` : `First ${days} days`;
+    const dayLabel = `${days} ${days === 1 ? 'day' : 'days'}`;
+    if (remHours === 0) return `First ${dayLabel}`;
+    return `First ${dayLabel} ${remHours} ${remHours === 1 ? 'hour' : 'hours'}`;
   }
-  if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
-  if (days < 365) return `${Math.floor(days / 30)} months ago`;
-  return `${Math.floor(days / 365)} years ago`;
+  if (days < 30) {
+    const weeks = Math.floor(days / 7);
+    return `${weeks} ${weeks === 1 ? 'week' : 'weeks'} ago`;
+  }
+  if (days < 365) {
+    const months = Math.floor(days / 30);
+    return `${months} ${months === 1 ? 'month' : 'months'} ago`;
+  }
+  const years = Math.floor(days / 365);
+  return `${years} ${years === 1 ? 'year' : 'years'} ago`;
 }
 
 function buildCanonicalYouTubeUrl(rawInput: string): {
@@ -390,13 +407,35 @@ async function fetchVideoEngagement(videoId: string): Promise<ParsedVideoStats> 
     if (viewMatch) views = parseInt(viewMatch[1], 10);
 
     const lengthMatch = html.match(/"lengthSeconds"\s*:\s*"(\d+)"/);
+    const approxMsMatch = html.match(/"approxDurationMs"\s*:\s*"(\d+)"/);
+    const metaIsoMatch =
+      html.match(/<meta[^>]+itemprop="duration"[^>]+content="(PT[^"]+)"/i) ||
+      html.match(/content="(PT[^"]+)"[^>]+itemprop="duration"/i);
+    const lengthTextMatch = html.match(/"lengthText"\s*:\s*\{\s*"simpleText"\s*:\s*"(\d+:\d+(?::\d+)?)"/);
     let isShort = false;
     if (lengthMatch) {
       const secs = parseInt(lengthMatch[1], 10);
       isShort = secs > 0 && secs <= 62;
-      const m = Math.floor(secs / 60);
-      const s = secs % 60;
       duration = formatVideoDuration(secs);
+    } else if (approxMsMatch) {
+      const secs = Math.round(parseInt(approxMsMatch[1], 10) / 1000);
+      if (secs > 0) {
+        isShort = secs <= 62;
+        duration = formatVideoDuration(secs);
+      }
+    } else if (metaIsoMatch) {
+      const parsed = parseYouTubeIsoDuration(metaIsoMatch[1]);
+      if (parsed) {
+        duration = parsed;
+        const parts = parsed.split(':').map((n) => parseInt(n, 10) || 0);
+        const totalSecs =
+          parts.length === 3
+            ? parts[0] * 3600 + parts[1] * 60 + parts[2]
+            : parts[0] * 60 + (parts[1] || 0);
+        isShort = totalSecs > 0 && totalSecs <= 62;
+      }
+    } else if (lengthTextMatch) {
+      duration = lengthTextMatch[1];
     }
 
     // Parse YouTube's current segmented button model, then use HTML fallbacks.
@@ -882,6 +921,54 @@ async function startServer() {
       const message =
         err instanceof Error ? err.message : 'Unable to fetch channel data right now.';
       res.status(400).json({ error: message });
+    }
+  });
+
+  // Backfill missing video/Short durations for already-imported channels
+  app.post('/api/youtube/durations', requireActiveLicense, async (req, res) => {
+    try {
+      const rawIds: unknown[] = Array.isArray(req.body?.videoIds)
+        ? req.body.videoIds
+        : [];
+      const videoIds: string[] = Array.from(
+        new Set<string>(
+          rawIds
+            .filter((id): id is string => typeof id === 'string')
+            .map((id) => id.trim())
+            .filter((id) => /^[A-Za-z0-9_-]{11}$/.test(id))
+        )
+      ).slice(0, 20);
+
+      if (videoIds.length === 0) {
+        res.json({ durations: {} });
+        return;
+      }
+
+      const durations: Record<string, string> = {};
+
+      if (process.env.YOUTUBE_API_KEY) {
+        const official = await fetchOfficialVideoStats(videoIds);
+        for (const id of videoIds) {
+          const d = official.get(id)?.duration;
+          if (d) durations[id] = d;
+        }
+      }
+
+      const missing = videoIds.filter((id) => !durations[id]);
+      if (missing.length > 0) {
+        const results = await Promise.allSettled(
+          missing.map((id) => fetchVideoEngagement(id))
+        );
+        results.forEach((result, i) => {
+          if (result.status === 'fulfilled' && result.value.duration) {
+            durations[missing[i]] = result.value.duration;
+          }
+        });
+      }
+
+      res.json({ durations });
+    } catch {
+      res.status(500).json({ durations: {} });
     }
   });
 

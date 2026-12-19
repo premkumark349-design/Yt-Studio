@@ -3,8 +3,9 @@
 
 @layer base {
   :root {
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-display: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+    --font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    --font-studio-sans: 'Plus Jakarta Sans', 'Roboto', -apple-system, sans-serif;
+    --font-display: 'Barlow Condensed', 'Roboto', sans-serif;
   }
 
   html,
@@ -13,12 +14,28 @@
     background-color: #0f0f0f;
     color: #f1f1f1;
     overscroll-behavior-y: none;
+    overscroll-behavior-x: none;
     -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
   }
 }
 
 .font-studio-wordmark {
   font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.font-studio-sans {
+  font-family: var(--font-studio-sans);
+  font-variant-numeric: proportional-nums;
   letter-spacing: -0.02em;
 }
 
@@ -43,7 +60,7 @@ html[data-theme="light"] body {
 }
 html[data-theme="light"] [class*="bg-[#0f0f0f]"],
 html[data-theme="light"] [class*="bg-[#070707]"] {
-  background-color: #f5f6f8 !important;
+  background-color: #ffffff !important;
 }
 html[data-theme="light"] [class*="bg-[#181818]"],
 html[data-theme="light"] [class*="bg-[#1a1a1a]"],
@@ -57,9 +74,10 @@ html[data-theme="light"] [class*="bg-[#2a2a2a]"],
 html[data-theme="light"] [class*="bg-[#2b2b2b]"] {
   background-color: #ffffff !important;
 }
+html[data-theme="light"] [class*="bg-[#212121]"],
 html[data-theme="light"] [class*="bg-[#232323]"],
 html[data-theme="light"] [class*="bg-[#262626]"] {
-  background-color: #f0f1f3 !important;
+  background-color: #f2f2f2 !important;
 }
 html[data-theme="light"] [class*="bg-white/"] {
   background-color: rgb(0 0 0 / 0.045) !important;
@@ -77,12 +95,92 @@ html[data-theme="light"] [class*="text-[#666666]"] {
   color: #62666d !important;
 }
 html[data-theme="light"] [class*="border-white/"] {
-  border-color: rgb(32 33 36 / 0.12) !important;
+  border-color: rgba(0, 0, 0, 0.06) !important;
+}
+html[data-theme="light"] [class*="divide-white/"] > :not(:first-child) {
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+html[data-theme="light"] [class*="border-[#e5e5e5]"],
+html[data-theme="light"] [class*="border-[#e6e6e6]"],
+html[data-theme="light"] [class*="border-[#ececec]"] {
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+/* Global screenshot-matched soft hairline cards in Light Theme across all tabs */
+html[data-theme="light"] main .rounded-2xl[class*="bg-[#1"]:not(.content-thumb),
+html[data-theme="light"] main .rounded-xl[class*="bg-[#1"]:not(.content-thumb),
+html[data-theme="light"] main .rounded-2xl[class*="bg-white"]:not(.content-thumb),
+html[data-theme="light"] main .rounded-xl[class*="bg-white"]:not(.content-thumb),
+html[data-theme="light"] [data-theme-surface="analytics"] [class*="rounded-2xl"][class*="bg-white"] {
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06) !important;
+}
+/* Screenshot-matched Content tab Light Theme: pure white canvas, soft gray borderless chips, clean thumbnails & crisp dark icons */
+html[data-theme="light"] [data-theme-surface="content"] {
+  background-color: #ffffff !important;
+}
+html[data-theme="light"] [data-theme-surface="content"] .content-toolbar {
+  background-color: #ffffff !important;
+  border-bottom-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] [data-theme-surface="content"] .content-search-bar {
+  background-color: #f2f2f2 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] [data-theme-surface="content"] .content-chip {
+  background-color: #f2f2f2 !important;
+  color: #0f0f0f !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] [data-theme-surface="content"] .content-chip:hover,
+html[data-theme="light"] [data-theme-surface="content"] .content-chip:active {
+  background-color: #e5e5e5 !important;
+}
+html[data-theme="light"] [data-theme-surface="content"] .content-chip.is-active {
+  background-color: #0f0f0f !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] [data-theme-surface="content"] .content-chip.is-active svg {
+  color: #ffffff !important;
+}
+html[data-theme="light"] [data-theme-surface="content"] .content-thumb,
+html[data-theme="light"] [data-theme-surface="content"] .content-thumb > div {
+  background-color: #f2f2f2 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] [data-theme-surface="content"] .content-title {
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] [data-theme-surface="content"] .content-meta-text {
+  color: #606060 !important;
+}
+html[data-theme="light"] [data-theme-surface="content"] .content-icon {
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .content-more-btn,
+html[data-theme="light"] .content-more-btn:hover,
+html[data-theme="light"] .content-more-btn:active {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] [data-theme-surface="content"] .content-filter-popover {
+  background-color: #f7f7f7 !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+}
+/* Subtle crisp card borders in Dark Theme across all tabs */
+html[data-theme="dark"] main .rounded-2xl[class*="bg-[#1"],
+html[data-theme="dark"] main .rounded-xl[class*="bg-[#1"] {
+  border-color: rgba(255, 255, 255, 0.08);
 }
 html[data-theme="light"] input,
 html[data-theme="light"] textarea,
 html[data-theme="light"] select {
-  color: #202124;
+  color: #0f0f0f;
 }
 html[data-theme="light"] input::placeholder,
 html[data-theme="light"] textarea::placeholder {
@@ -126,7 +224,7 @@ html[data-theme="light"] [data-theme-surface="dashboard"] [class*="text-[#d4d4d4
 }
 html[data-theme="light"] [data-theme-surface="earn"] [class*="border-white/"],
 html[data-theme="light"] [data-theme-surface="dashboard"] [class*="border-white/"] {
-  border-color: rgb(32 33 36 / 0.12) !important;
+  border-color: rgba(0, 0, 0, 0.06) !important;
 }
 
 
@@ -158,14 +256,99 @@ html[data-theme="dark"] [data-theme-surface="bottom-nav"] {
   border-top-color: rgb(255 255 255 / 0.12) !important;
 }
 html[data-theme="dark"] [data-theme-surface="bottom-nav"] [data-nav-item] {
-  color: #bdbdbd !important;
+  color: #f1f1f1 !important;
 }
-html[data-theme="dark"] [data-theme-surface="bottom-nav"] [data-nav-item].text-\\[\\#0f0f0f\\] {
+html[data-theme="dark"] [data-theme-surface="bottom-nav"] [data-nav-item][aria-current="page"] {
   color: #ffffff !important;
 }
-html[data-theme="dark"] [data-theme-surface="bottom-nav"] [data-nav-item] span.bg-\\[\\#0f0f0f\\] {
+html[data-theme="dark"] [data-theme-surface="bottom-nav"] [data-nav-item] .nav-cutout {
+  fill: #000000 !important;
+}
+html[data-theme="dark"] [data-theme-surface="bottom-nav"] [data-nav-item] .nav-cutout-stroke {
+  stroke: #000000 !important;
+}
+
+/* Pull-to-refresh floating spinner pill */
+.pull-refresh-badge {
+  color: #f1f1f1;
+}
+html[data-theme="light"] .pull-refresh-badge {
   background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
   color: #0f0f0f !important;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.16) !important;
+}
+
+/* Keep the notification count badge crisp white on red in Light Theme */
+html[data-theme="light"] .notification-badge {
+  background-color: #e51c23 !important;
+  color: #ffffff !important;
+  --tw-ring-color: #ffffff !important;
+}
+
+/* Centered YouTube Studio view-transition C-arc spinner */
+.studio-view-spinner {
+  color: #f1f1f1;
+}
+html[data-theme="light"] .studio-view-spinner {
+  color: #0f0f0f;
+}
+
+/* Theme-aware Analytics & Video charts */
+.studio-chart-grid {
+  stroke: rgba(255, 255, 255, 0.12);
+}
+.studio-chart-axis {
+  fill: #9a9a9a;
+}
+.studio-chart-band {
+  fill: #787878;
+  fill-opacity: 0.38;
+}
+.studio-chart-cursor {
+  stroke: rgba(255, 255, 255, 0.35);
+}
+.studio-chart-dot-stroke {
+  stroke: #181818;
+}
+.studio-chart-tooltip {
+  background-color: #262626;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f1f1f1;
+}
+.studio-chart-baseline {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.studio-chart-bar-empty {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="light"] .studio-chart-grid {
+  stroke: rgba(0, 0, 0, 0.09);
+}
+html[data-theme="light"] .studio-chart-axis {
+  fill: #606060;
+}
+html[data-theme="light"] .studio-chart-band {
+  fill: #9e9e9e;
+  fill-opacity: 0.28;
+}
+html[data-theme="light"] .studio-chart-cursor {
+  stroke: rgba(0, 0, 0, 0.28);
+}
+html[data-theme="light"] .studio-chart-dot-stroke {
+  stroke: #ffffff;
+}
+html[data-theme="light"] .studio-chart-tooltip {
+  background-color: #ffffff;
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #0f0f0f;
+}
+html[data-theme="light"] .studio-chart-baseline {
+  border-color: rgba(0, 0, 0, 0.12);
+}
+html[data-theme="light"] .studio-chart-bar-empty {
+  background-color: rgba(0, 0, 0, 0.08);
 }
 
 /* Video details: keep the Comments card readable in both Studio themes. */
@@ -199,8 +382,8 @@ html[data-theme="light"] .video-detail-comments-summary {
 
 
 /* Light theme only: remove the faint dark shadow beneath the top action icons. */
-html[data-theme="light"] header.sticky.top-0 > div > button,
-html[data-theme="light"] header.sticky.top-0 > div > button svg {
+html[data-theme="light"] header.app-top-header > div > button,
+html[data-theme="light"] header.app-top-header > div > button svg {
   box-shadow: none !important;
   filter: none !important;
   -webkit-filter: none !important;
@@ -209,113 +392,61 @@ html[data-theme="light"] header.sticky.top-0 > div > button svg {
 
 
 /* Match the original YouTube Studio header in Light Theme: plain icons on white. */
-html[data-theme="light"] header.sticky.top-0 {
+html[data-theme="light"] header.app-top-header {
   background: #ffffff !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  border-bottom-color: rgb(0 0 0 / 0.08) !important;
+  border-bottom-color: transparent !important;
 }
-html[data-theme="light"] header.sticky.top-0 > div > button:not(:first-child) {
+html[data-theme="light"] header.app-top-header > div > button:not(:first-child) {
   background: transparent !important;
   box-shadow: none !important;
   filter: none !important;
   -webkit-filter: none !important;
   text-shadow: none !important;
 }
-html[data-theme="light"] header.sticky.top-0 > div > button:not(:first-child):hover,
-html[data-theme="light"] header.sticky.top-0 > div > button:not(:first-child):active {
+html[data-theme="light"] header.app-top-header > div > button:not(:first-child):hover,
+html[data-theme="light"] header.app-top-header > div > button:not(:first-child):active {
   background: transparent !important;
 }
-html[data-theme="light"] header.sticky.top-0 > div > button:not(:first-child) svg {
+html[data-theme="light"] header.app-top-header > div > button:not(:first-child) svg {
   color: #0f0f0f !important;
 }
 
 
 /* Light theme: remove all header button fills, including the first action icon and Studio logo hover fill. */
-html[data-theme="light"] header.sticky.top-0 button,
-html[data-theme="light"] header.sticky.top-0 button:hover,
-html[data-theme="light"] header.sticky.top-0 button:active {
+html[data-theme="light"] header.app-top-header button,
+html[data-theme="light"] header.app-top-header button:hover,
+html[data-theme="light"] header.app-top-header button:active {
   background-color: transparent !important;
   box-shadow: none !important;
 }
 
 
-/* Light theme dashboard: remove faint dark elevation from metric/video cards and ranking chevron. */
-html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-metric-card,
-html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card,
-html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row,
-html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row svg {
-  box-shadow: none !important;
-  filter: none !important;
-  -webkit-filter: none !important;
-  text-shadow: none !important;
-}
-html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-metric-card,
-html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card {
-  border-color: #e5e7eb !important;
-}
-html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row,
-html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row svg {
-  background: transparent !important;
-}
-
-
-/* Final Light Theme cleanup for dashboard elevation and the expand/collapse chevron. */
-html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-metric-card,
-html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card,
-html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expand-button {
-  box-shadow: none !important;
-  -webkit-box-shadow: none !important;
-  filter: none !important;
-  -webkit-filter: none !important;
-  text-shadow: none !important;
-  outline: none !important;
-}
-html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-metric-card::before,
-html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-metric-card::after,
-html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card::before,
-html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card::after {
-  box-shadow: none !important;
-  filter: none !important;
-}
-html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expand-button,
-html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expand-button:hover,
-html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expand-button:active {
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-
-/* Hard override: Light Theme Dashboard must have flat surfaces like the YouTube Studio reference. */
-html[data-theme="light"] [data-theme-surface="dashboard"],
-html[data-theme="light"] [data-theme-surface="dashboard"] *,
-html[data-theme="light"] [data-theme-surface="dashboard"] *::before,
-html[data-theme="light"] [data-theme-surface="dashboard"] *::after {
-  box-shadow: none !important;
-  -webkit-box-shadow: none !important;
-  text-shadow: none !important;
-  filter: none !important;
-  -webkit-filter: none !important;
-}
+/* Clean transparent ranking/expand buttons on dashboard in Light Theme. */
 html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expand-button,
 html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expand-button:hover,
 html[data-theme="light"] [data-theme-surface="dashboard"] button.dashboard-expand-button:active {
   background-color: transparent !important;
   background-image: none !important;
   box-shadow: none !important;
-  -webkit-box-shadow: none !important;
+  outline: none !important;
 }
 
 
-/* Match the supplied original YouTube Studio HTML reference in Light Theme. */
+/* Match the supplied YouTube Studio mobile screenshot in Light Theme. */
 html[data-theme="light"] body {
   background-color: #ffffff !important;
+}
+html[data-theme="light"] [data-theme-surface="dashboard"] {
+  background-color: #ffffff !important;
+  box-shadow: none !important;
 }
 html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-metric-card,
 html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card {
   background-color: #ffffff !important;
-  border: 1px solid #e2e2e2 !important;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.09) !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08) !important;
 }
 html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-expand-button,
 html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-expand-button:hover,
@@ -332,61 +463,39 @@ html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-ranking-row
   box-shadow: none !important;
 }
 
+/* Keep the solid green arrow badge icon crisp white in Light Theme. */
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-up-badge,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-up-badge svg {
+  color: #ffffff !important;
+}
 
-/* Subscriber count typography matches the supplied original HTML (Arial, bold). */
+/* Subscriber count typography matching YouTube Sans style and compact screenshot proportions. */
 html [data-theme-surface="dashboard"] .dashboard-subscriber-count {
-  font-family: Arial, Helvetica, sans-serif !important;
-  font-size: 46px !important;
-  font-weight: 700 !important;
-  line-height: 1.1 !important;
-  letter-spacing: 0 !important;
-}
-@media (max-width: 500px) {
-  html [data-theme-surface="dashboard"] .dashboard-subscriber-count {
-    font-size: 39px !important;
-  }
+  font-family: var(--font-studio-sans);
+  font-size: 31px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  font-variant-numeric: proportional-nums;
 }
 
-
-/* Light Theme dashboard cleanup: remove unwanted dark elevation/shading across dashboard sections.
-   Keep this scoped to the dashboard and Light Theme so Dark Theme and other tabs are untouched. */
-html[data-theme="light"] [data-theme-surface="dashboard"] {
-  background-color: #ffffff !important;
-  box-shadow: none !important;
-  -webkit-box-shadow: none !important;
-  filter: none !important;
-  -webkit-filter: none !important;
-}
-html[data-theme="light"] [data-theme-surface="dashboard"] *,
-html[data-theme="light"] [data-theme-surface="dashboard"] *::before,
-html[data-theme="light"] [data-theme-surface="dashboard"] *::after {
-  box-shadow: none !important;
-  -webkit-box-shadow: none !important;
-  filter: none !important;
-  -webkit-filter: none !important;
-  text-shadow: none !important;
-}
-
-
-/* Dashboard video title/caption strip: keep the thumbnail row pure white in Light Theme.
-   This overrides the generic bg-white/ remap on the hover utility without changing Dark Theme. */
+/* Dashboard video title/caption strip: keep the thumbnail row pure white in Light Theme. */
 html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card > button:first-child,
 html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card > button:first-child:hover,
 html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card > button:first-child:active {
   background-color: #ffffff !important;
   background-image: none !important;
   box-shadow: none !important;
-  -webkit-box-shadow: none !important;
-  filter: none !important;
-  -webkit-filter: none !important;
 }
 
-
-/* Light Theme: darken expanded video metric labels to match the original Studio reference. */
+/* Light Theme: keep expanded video metric labels crisp and dark. */
 html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-metrics,
 html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-metrics .dashboard-ranking-row,
 html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-metrics > div {
-  color: #202124 !important;
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card [class*="border-white/"] {
+  border-color: rgba(0, 0, 0, 0.08) !important;
 }
 
 
@@ -395,3 +504,297 @@ html[data-theme="light"] .video-duration-badge {
   color: #ffffff !important;
   background-color: rgb(0 0 0 / 0.85) !important;
 }
+
+/* Edit video screen & sub-pages (matched to YouTube Studio mobile recording) */
+.video-edit-surface {
+  background-color: #0f0f0f;
+  color: #f1f1f1;
+}
+.video-edit-header {
+  background-color: #0f0f0f;
+}
+.video-edit-title,
+.video-edit-row-label,
+.video-edit-icon-btn,
+.video-edit-input {
+  color: #f1f1f1;
+}
+.video-edit-row-icon {
+  color: #e5e5e5;
+}
+.video-edit-row-sub {
+  color: #aaaaaa;
+}
+.video-edit-input::placeholder {
+  color: #888888;
+}
+.video-edit-divider {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+.video-edit-icon-btn:hover,
+.video-edit-row:hover,
+.video-edit-row:active {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+.video-edit-thumb-badge {
+  background-color: #272727;
+  color: #f1f1f1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.video-edit-save-btn.is-disabled {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #717171;
+  cursor: not-allowed;
+}
+.video-edit-save-btn.is-active {
+  background-color: #f1f1f1;
+  color: #0f0f0f;
+}
+.video-edit-show-more {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #f1f1f1;
+}
+.video-edit-show-more:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+.video-edit-field {
+  background-color: #1f1f1f;
+  color: #f1f1f1;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.video-edit-field:focus {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.video-edit-toggle.is-off {
+  background-color: transparent;
+  border: 2px solid #888888;
+}
+.video-edit-toggle.is-off .video-edit-toggle-thumb {
+  background-color: #888888;
+}
+.video-edit-toggle.is-on {
+  background-color: #f1f1f1;
+  border: 2px solid #f1f1f1;
+}
+.video-edit-toggle.is-on .video-edit-toggle-thumb {
+  background-color: #0f0f0f;
+}
+.video-edit-radio {
+  border-color: #888888;
+}
+.video-edit-radio-active {
+  border-color: #f1f1f1;
+}
+.video-edit-radio-dot {
+  background-color: #f1f1f1;
+}
+.video-edit-check-active {
+  background-color: #f1f1f1;
+  border-color: #f1f1f1;
+  color: #0f0f0f;
+}
+
+/* Light theme overrides for Edit video screen */
+html[data-theme="light"] .video-edit-surface {
+  background-color: #ffffff !important;
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .video-edit-header {
+  background-color: #ffffff !important;
+}
+html[data-theme="light"] .video-edit-title,
+html[data-theme="light"] .video-edit-row-label,
+html[data-theme="light"] .video-edit-icon-btn,
+html[data-theme="light"] .video-edit-input {
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .video-edit-row-icon {
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .video-edit-row-sub {
+  color: #606060 !important;
+}
+html[data-theme="light"] .video-edit-input::placeholder {
+  color: #777b82 !important;
+}
+html[data-theme="light"] .video-edit-divider {
+  background-color: rgba(0, 0, 0, 0.08) !important;
+}
+html[data-theme="light"] .video-edit-icon-btn:hover,
+html[data-theme="light"] .video-edit-row:hover,
+html[data-theme="light"] .video-edit-row:active {
+  background-color: rgba(0, 0, 0, 0.04) !important;
+}
+html[data-theme="light"] .video-edit-thumb-badge {
+  background-color: #ffffff !important;
+  color: #0f0f0f !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+html[data-theme="light"] .video-edit-save-btn.is-disabled {
+  background-color: #ececec !important;
+  color: #9e9e9e !important;
+}
+html[data-theme="light"] .video-edit-save-btn.is-active {
+  background-color: #0f0f0f !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .video-edit-show-more {
+  background-color: #f2f2f2 !important;
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .video-edit-show-more:hover {
+  background-color: #e6e6e6 !important;
+}
+html[data-theme="light"] .video-edit-field {
+  background-color: #f5f5f5 !important;
+  color: #0f0f0f !important;
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+html[data-theme="light"] .video-edit-field:focus {
+  border-color: rgba(0, 0, 0, 0.35) !important;
+}
+html[data-theme="light"] .video-edit-toggle.is-off {
+  background-color: #ffffff !important;
+  border: 2px solid #0f0f0f !important;
+}
+html[data-theme="light"] .video-edit-toggle.is-off .video-edit-toggle-thumb {
+  background-color: #0f0f0f !important;
+}
+html[data-theme="light"] .video-edit-toggle.is-on {
+  background-color: #0f0f0f !important;
+  border: 2px solid #0f0f0f !important;
+}
+html[data-theme="light"] .video-edit-toggle.is-on .video-edit-toggle-thumb {
+  background-color: #ffffff !important;
+}
+html[data-theme="light"] .video-edit-radio {
+  border-color: #606060 !important;
+}
+html[data-theme="light"] .video-edit-radio-active {
+  border-color: #0f0f0f !important;
+}
+html[data-theme="light"] .video-edit-radio-dot {
+  background-color: #0f0f0f !important;
+}
+html[data-theme="light"] .video-edit-check-active {
+  background-color: #0f0f0f !important;
+  border-color: #0f0f0f !important;
+  color: #ffffff !important;
+}
+
+/* Shared sub-page headers, filter chips, Ask Studio sheet, Notifications & Skeleton */
+.studio-subpage-header {
+  background-color: #0f0f0f;
+}
+.studio-subpage-title {
+  color: #f1f1f1;
+}
+.studio-filter-chip {
+  background-color: #272727;
+  color: #f1f1f1;
+}
+.studio-filter-chip.is-active {
+  background-color: #f1f1f1;
+  color: #0f0f0f;
+}
+.studio-muted-card {
+  background-color: #1c1c1c;
+  color: #aaaaaa;
+}
+.studio-notif-icon-wrap {
+  background-color: #272727;
+  color: #f1f1f1;
+}
+.studio-ask-sheet {
+  background-color: #1b1b1b;
+  color: #f1f1f1;
+}
+.studio-ask-chip {
+  background-color: #272727;
+  color: #f1f1f1;
+}
+.studio-ask-chip:hover {
+  background-color: #333333;
+}
+.studio-ask-input {
+  background-color: #272727;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.studio-skeleton {
+  background-color: #262626;
+}
+.studio-pill-divider {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme="light"] .studio-subpage-header {
+  background-color: #ffffff !important;
+}
+html[data-theme="light"] .studio-subpage-title {
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .studio-filter-chip {
+  background-color: #f2f2f2 !important;
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .studio-filter-chip.is-active {
+  background-color: #0f0f0f !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .studio-muted-card {
+  background-color: #f5f5f5 !important;
+  color: #606060 !important;
+}
+html[data-theme="light"] .studio-notif-icon-wrap {
+  background-color: #f2f2f2 !important;
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .studio-ask-sheet {
+  background-color: #ffffff !important;
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .studio-ask-chip {
+  background-color: #f2f2f2 !important;
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .studio-ask-chip:hover {
+  background-color: #e6e6e6 !important;
+}
+html[data-theme="light"] .studio-ask-input {
+  background-color: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06) !important;
+}
+html[data-theme="light"] .studio-skeleton {
+  background-color: #e8e8e8 !important;
+}
+html[data-theme="light"] .studio-pill-divider {
+  background-color: rgba(0, 0, 0, 0.14) !important;
+}
+html[data-theme="light"] .video-analytics-up-badge,
+html[data-theme="light"] .video-analytics-up-badge svg {
+  color: #ffffff !important;
+}
+
+/* Android left/right edge swipe-back floating pill */
+.edge-back-pill {
+  background-color: #2b2b2b;
+  color: #f1f1f1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.edge-back-pill.is-ready {
+  background-color: #f1f1f1;
+  color: #0f0f0f;
+}
+html[data-theme="light"] .edge-back-pill {
+  background-color: #f1f3f4 !important;
+  color: #0f0f0f !important;
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18) !important;
+}
+html[data-theme="light"] .edge-back-pill.is-ready {
+  background-color: #0f0f0f !important;
+  color: #ffffff !important;
+}
+
+

@@ -154,15 +154,15 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
 
     try {
       const sessionToken = localStorage.getItem('studio_license_session_v1');
-      if (!sessionToken) {
-        throw new Error('Your app license is not active. Please activate your PIN again.');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (sessionToken) {
+        headers.Authorization = `Bearer ${sessionToken}`;
       }
       const res = await fetch('/api/youtube/fetch', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${sessionToken}`,
-        },
+        headers,
         credentials: 'same-origin',
         body: JSON.stringify({ url: ytUrl.trim() }),
       });
@@ -1710,6 +1710,56 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
                           }
                           className="w-full bg-[#121212] border border-white/10 rounded-lg px-2.5 py-1.5 text-[12px] text-white tabular-nums"
                         />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[10.5px] text-[#888888] mb-1.5">
+                        Quick time presets
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          { label: '1h', value: 'First 1 hour' },
+                          { label: '2h', value: 'First 2 hours' },
+                          { label: '3h', value: 'First 3 hours' },
+                          { label: '4h', value: 'First 4 hours' },
+                          { label: '6h', value: 'First 6 hours' },
+                          { label: '7h', value: 'First 7 hours' },
+                          { label: '8h', value: 'First 8 hours' },
+                          { label: '9h', value: 'First 9 hours' },
+                          { label: '12h', value: 'First 12 hours' },
+                          { label: '18h', value: 'First 18 hours' },
+                          { label: '1d', value: 'First 1 day' },
+                          { label: '2d', value: 'First 2 days' },
+                          { label: '5d', value: '5 days ago' },
+                        ].map((preset) => {
+                          const active =
+                            selectedVideo.publishedLabel.trim().toLowerCase() ===
+                            preset.value.toLowerCase();
+                          return (
+                            <button
+                              key={preset.value}
+                              type="button"
+                              onClick={() =>
+                                onUpdateChannel((ch) => ({
+                                  ...ch,
+                                  videos: ch.videos.map((v) =>
+                                    v.id === selectedVideo.id
+                                      ? { ...v, publishedLabel: preset.value }
+                                      : v
+                                  ),
+                                }))
+                              }
+                              className={`px-2 py-1 rounded-md text-[11px] font-medium border transition-colors ${
+                                active
+                                  ? 'bg-[#3ea6ff] text-[#0f0f0f] border-[#3ea6ff]'
+                                  : 'bg-[#121212] text-[#cccccc] border-white/10 hover:bg-[#232323]'
+                              }`}
+                            >
+                              {preset.label}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 

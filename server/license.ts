@@ -13,20 +13,40 @@ const DATABASE_URL = process.env.DATABASE_URL;
 const LICENSE_SECRET = process.env.LICENSE_SECRET || '';
 const ADMIN_PASSWORD = process.env.LICENSE_ADMIN_PASSWORD || '';
 const OFFLINE_GRACE_MS = 72 * 60 * 60 * 1000;
-const pool = DATABASE_URL
-  ? new Pool({
+let pool: Pool | null = null;
+if (DATABASE_URL) {
+  try {
+    pool = new Pool({
       connectionString: DATABASE_URL,
       ssl: process.env.DATABASE_SSL === 'false' ? false : { rejectUnauthorized: false },
       max: 5,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 8_000,
-    })
-  : null;
+    });
+  } catch (err) {
+    console.warn('[AI Studio] PostgreSQL not connected — using preview fallback.', err);
+    pool = null;
+  }
+}
+
+export function isLicenseConfigured(): boolean {
+  return Boolean(pool && LICENSE_SECRET.length >= 32 && ADMIN_PASSWORD);
+}
+
+let previewWarningLogged = false;
+function logPreviewModeOnce(): void {
+  if (!previewWarningLogged) {
+    previewWarningLogged = true;
+    console.warn(
+      '[AI Studio] License database/secrets not configured (DATABASE_URL, LICENSE_SECRET, LICENSE_ADMIN_PASSWORD) — running in preview mode.'
+    );
+  }
+}
 
 let schemaReady: Promise<void> | null = null;
 
 function ensureConfigured(res: Response): boolean {
-  if (!pool || LICENSE_SECRET.length < 32 || !ADMIN_PASSWORD) {
+  if (!isLicenseConfigured()) {
     res.status(503).json({
       error: 'License service is not configured. Set DATABASE_URL, LICENSE_SECRET (32+ characters), and LICENSE_ADMIN_PASSWORD on the server.',
       code: 'LICENSE_NOT_CONFIGURED',
@@ -168,7 +188,11 @@ async function withLicenseTransaction<T>(work: (client: PoolClient) => Promise<T
  * during PIN activation. The token is never accepted from a query parameter.
  */
 export async function requireActiveLicense(req: Request, res: Response, next: NextFunction): Promise<void> {
-  if (!ensureConfigured(res)) return;
+  if (!isLicenseConfigured()) {
+    logPreviewModeOnce();
+    next();
+    return;
+  }
   const authorization = req.headers.authorization || '';
   const token = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
   if (!token || token.length > 200) {
@@ -203,7 +227,17 @@ export async function requireActiveLicense(req: Request, res: Response, next: Ne
 
 export function registerLicenseRoutes(app: Express): void {
   app.get('/api/license/health', async (_req, res) => {
-    if (!ensureConfigured(res)) return;
+    if (!isLicenseConfigured()) {
+      logPreviewModeOnce();
+      res.json({
+        configured: false,
+        previewMode: true,
+        status: 'ok',
+        offlineGraceHours: 72,
+        maxDevices: 2,
+      });
+      return;
+    }
     try {
       await ensureSchema();
       await pool!.query('SELECT 1');
@@ -273,7 +307,16 @@ export function registerLicenseRoutes(app: Express): void {
   });
 
   app.post('/api/license/verify', async (req, res) => {
-    if (!ensureConfigured(res)) return;
+    if (!isLicenseConfigured()) {
+      logPreviewModeOnce();
+      res.json({
+        active: true,
+        previewMode: true,
+        verifiedAt: new Date().toISOString(),
+        offlineGraceHours: 72,
+      });
+      return;
+    }
     const token = typeof req.body?.sessionToken === 'string' ? req.body.sessionToken : '';
     if (!token || token.length > 200) {
       res.status(401).json({ error: 'License session is missing. Enter your PIN again.' });

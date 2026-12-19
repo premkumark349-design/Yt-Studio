@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { PlusCircle, Bell, Search } from 'lucide-react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { PlusCircle, Bell, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   ChannelProfile,
   LayoutConfig,
@@ -18,6 +18,7 @@ import { AnalyticsView } from './components/AnalyticsView';
 import { CommunityView } from './components/CommunityView';
 import { EarnView } from './components/EarnView';
 import { VideoDetailView } from './components/VideoDetailView';
+import { VideoEditView } from './components/VideoEditView';
 import { CustomizationHub } from './components/CustomizationHub';
 import {
   AccountOverlay,
@@ -38,13 +39,34 @@ function loadSavedChannels(): ChannelProfile[] {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
         return parsed.map((ch: ChannelProfile) => {
+          let next = ch;
           if (ch.earnings?.monthlyHistory?.[0]?.month === 'Jul') {
-            return {
-              ...ch,
+            next = {
+              ...next,
               earnings: DEFAULT_MONETIZED_CHANNEL.earnings,
             };
           }
-          return ch;
+          const geo = next.analytics?.topGeographies;
+          const isOldSeedGeo =
+            !geo ||
+            geo.length === 0 ||
+            (geo[0]?.label === 'India' &&
+              geo[0]?.percent === 45 &&
+              geo[1]?.label === 'United States' &&
+              geo[2]?.label === 'Philippines');
+          if (isOldSeedGeo) {
+            next = {
+              ...next,
+              analytics: {
+                ...next.analytics,
+                topGeographies:
+                  next.mode === 'monetized'
+                    ? DEFAULT_MONETIZED_CHANNEL.analytics.topGeographies
+                    : DEFAULT_NON_MONETIZED_CHANNEL.analytics.topGeographies,
+              },
+            };
+          }
+          return next;
         });
       }
     }
@@ -66,47 +88,148 @@ function loadSavedLayout(): LayoutConfig {
   return DEFAULT_LAYOUT_CONFIG;
 }
 
-// Custom bottom-navigation icons matched to the supplied original YouTube Studio reference.
-const DashboardNavIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true" {...props}>
-    <rect x="4" y="4" width="17" height="17" rx="4.5" />
-    <rect x="27" y="4" width="17" height="17" rx="4.5" />
-    <rect x="4" y="27" width="17" height="17" rx="4.5" />
-    <rect x="27" y="27" width="17" height="17" rx="4.5" />
+type NavIconProps = React.SVGProps<SVGSVGElement> & { active?: boolean };
+
+// Navigation icons matched to the YouTube Studio mobile screenshot.
+const DashboardNavIcon = ({ active, ...props }: NavIconProps) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+    {active ? (
+      <g fill="currentColor">
+        <rect x="3" y="3" width="8" height="10" rx="2.2" />
+        <rect x="13" y="3" width="8" height="6" rx="2.2" />
+        <rect x="13" y="11" width="8" height="10" rx="2.2" />
+        <rect x="3" y="15" width="8" height="6" rx="2.2" />
+      </g>
+    ) : (
+      <g fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round">
+        <rect x="3.5" y="3.5" width="7" height="9" rx="1.8" />
+        <rect x="13.5" y="3.5" width="7" height="5.5" rx="1.8" />
+        <rect x="13.5" y="11.5" width="7" height="9" rx="1.8" />
+        <rect x="3.5" y="15" width="7" height="5.5" rx="1.8" />
+      </g>
+    )}
   </svg>
 );
-const ContentNavIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
-    <path d="M8 13v27a3 3 0 0 0 3 3h25" />
-    <rect x="14" y="4" width="29" height="31" rx="3.5" />
-    <path d="m25 12 11 7.5L25 27z" fill="currentColor" stroke="none" />
+
+const ContentNavIcon = ({ active, ...props }: NavIconProps) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+    <path
+      d="M4.2 8.2v9.6a2 2 0 0 0 2 2h10.6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.85"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <rect
+      x="7.2"
+      y="3.8"
+      width="13"
+      height="13"
+      rx="2"
+      fill={active ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth="1.85"
+    />
+    <path
+      d="m11.8 7.6 4.8 2.7-4.8 2.7V7.6z"
+      fill={active ? '#ffffff' : 'currentColor'}
+      className={active ? 'nav-cutout' : undefined}
+    />
   </svg>
 );
-const AnalyticsNavIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
-    <rect x="4" y="4" width="40" height="40" rx="4" />
-    <path d="M15 32V25M24 32V14M33 32V20" />
+
+const AnalyticsNavIcon = ({ active, ...props }: NavIconProps) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+    <rect
+      x="3.5"
+      y="3.5"
+      width="17"
+      height="17"
+      rx="2.6"
+      fill={active ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth="1.85"
+    />
+    <rect
+      x="7.1"
+      y="12.6"
+      width="2.2"
+      height="4.8"
+      rx="0.5"
+      fill={active ? '#ffffff' : 'currentColor'}
+      className={active ? 'nav-cutout' : undefined}
+    />
+    <rect
+      x="10.9"
+      y="7.4"
+      width="2.2"
+      height="10"
+      rx="0.5"
+      fill={active ? '#ffffff' : 'currentColor'}
+      className={active ? 'nav-cutout' : undefined}
+    />
+    <rect
+      x="14.7"
+      y="10.3"
+      width="2.2"
+      height="7.1"
+      rx="0.5"
+      fill={active ? '#ffffff' : 'currentColor'}
+      className={active ? 'nav-cutout' : undefined}
+    />
   </svg>
 );
-const CommunityNavIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
-    <circle cx="24" cy="13" r="7" />
-    <circle cx="9.5" cy="17" r="5.5" />
-    <circle cx="38.5" cy="17" r="5.5" />
-    <path d="M10 39c.7-8 5.5-12 14-12s13.3 4 14 12M2.5 36c.4-5.8 3.2-9 8.5-9 2.2 0 4 .5 5.3 1.5M45.5 36c-.4-5.8-3.2-9-8.5-9-2.2 0-4 .5-5.3 1.5" />
+
+const CommunityNavIcon = ({ active, ...props }: NavIconProps) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+    {active ? (
+      <g fill="currentColor">
+        <circle cx="12" cy="7.5" r="3" />
+        <circle cx="5.7" cy="9.2" r="2.2" />
+        <circle cx="18.3" cy="9.2" r="2.2" />
+        <path d="M6.3 19.2c.4-3.6 2.5-5.8 5.7-5.8s5.3 2.2 5.7 5.8H6.3Z" />
+        <path d="M2 18.4c.3-2.6 1.5-4.3 3.7-4.5-.5.8-.9 2-1.1 3.3l-.1 1.2H2Zm20 0h-2.5l-.1-1.2c-.2-1.3-.6-2.5-1.1-3.3 2.2.2 3.4 1.9 3.7 4.5Z" />
+      </g>
+    ) : (
+      <g fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="7.2" r="2.9" />
+        <circle cx="5.6" cy="9.1" r="2.1" />
+        <circle cx="18.4" cy="9.1" r="2.1" />
+        <path d="M6.6 19c.3-3.5 2.4-5.4 5.4-5.4s5.1 1.9 5.4 5.4" />
+        <path d="M2.4 18.3c.2-2.4 1.5-3.9 3.6-4.1" />
+        <path d="M21.6 18.3c-.2-2.4-1.5-3.9-3.6-4.1" />
+      </g>
+    )}
   </svg>
 );
-const EarnNavIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
-    <circle cx="24" cy="24" r="20" />
-    <path d="M30 15h-9a5 5 0 0 0 0 10h6a5 5 0 0 1 0 10H17M24 10v28" />
+
+const EarnNavIcon = ({ active, ...props }: NavIconProps) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+    <circle
+      cx="12"
+      cy="12"
+      r="9"
+      fill={active ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth="1.85"
+    />
+    <path
+      d="M14.7 9.1c0-1.1-1.1-1.8-2.6-1.8-1.5 0-2.5.7-2.5 1.8 0 2.6 5.2 1.1 5.2 3.9 0 1.2-1.1 2-2.7 2-1.6 0-2.7-.8-2.7-2M12.1 5.7v12.6"
+      fill="none"
+      stroke={active ? '#ffffff' : 'currentColor'}
+      strokeWidth="1.85"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={active ? 'nav-cutout-stroke' : undefined}
+    />
   </svg>
 );
 
 const NAV_ITEMS: {
   id: StudioTab;
   label: string;
-  icon: React.ElementType;
+  icon: React.ComponentType<NavIconProps>;
 }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: DashboardNavIcon },
   { id: 'content', label: 'Content', icon: ContentNavIcon },
@@ -161,6 +284,7 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<StudioTab>('dashboard');
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
+  const [isEditingVideo, setIsEditingVideo] = useState(false);
   const [activeOverlay, setActiveOverlay] = useState<
     'none' | 'notifications' | 'account'
   >('none');
@@ -169,9 +293,362 @@ export default function App() {
   const [contentSearchOpen, setContentSearchOpen] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [showMonetizationWelcome, setShowMonetizationWelcome] = useState(false);
+  const [isTabLoading, setIsTabLoading] = useState(false);
+  const tabLoadTimerRef = useRef<number | null>(null);
+  const [notificationBadgeCount, setNotificationBadgeCount] = useState<number>(() => {
+    const initial = channels.find((c) => c.id === activeChannelId) || channels[0];
+    return Math.min(9, Math.max(0, initial?.notifications.length ?? 0));
+  });
+
+  const triggerViewRefresh = useCallback((durationMs = 520) => {
+    if (tabLoadTimerRef.current !== null) {
+      window.clearTimeout(tabLoadTimerRef.current);
+    }
+    setIsTabLoading(true);
+    tabLoadTimerRef.current = window.setTimeout(() => {
+      setIsTabLoading(false);
+      tabLoadTimerRef.current = null;
+    }, durationMs);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (tabLoadTimerRef.current !== null) {
+        window.clearTimeout(tabLoadTimerRef.current);
+      }
+    };
+  }, []);
+
+  const tabHistoryRef = useRef<StudioTab[]>([]);
+  const subBackHandlerRef = useRef<(() => boolean) | null>(null);
+  const registerSubBack = useCallback((fn: (() => boolean) | null) => {
+    subBackHandlerRef.current = fn;
+  }, []);
+
+  const navigateToTab = useCallback(
+    (tab: StudioTab) => {
+      const leavingSubView = selectedVideoId !== null || activeOverlay !== 'none';
+      if (tab === activeTab && !leavingSubView) return;
+      if (tab !== activeTab) {
+        tabHistoryRef.current = [...tabHistoryRef.current.slice(-12), activeTab];
+      }
+      setSelectedVideoId(null);
+      setIsEditingVideo(false);
+      setActiveOverlay('none');
+      setActiveTab(tab);
+      triggerViewRefresh(500);
+    },
+    [activeTab, activeOverlay, selectedVideoId, triggerViewRefresh]
+  );
+
+  // Unified back action used by Android system/edge back (popstate) & in-app swipe gesture
+  const handleSystemBack = useCallback((): boolean => {
+    if (askStudioOpen) {
+      setAskStudioOpen(false);
+      return true;
+    }
+    if (createSheetOpen) {
+      setCreateSheetOpen(false);
+      return true;
+    }
+    if (customizeOpen) {
+      setCustomizeOpen(false);
+      return true;
+    }
+    if (contentSearchOpen) {
+      setContentSearchOpen(false);
+      return true;
+    }
+    if (subBackHandlerRef.current && subBackHandlerRef.current()) {
+      return true;
+    }
+    if (isEditingVideo) {
+      setIsEditingVideo(false);
+      return true;
+    }
+    if (selectedVideoId !== null) {
+      setSelectedVideoId(null);
+      triggerViewRefresh(360);
+      return true;
+    }
+    if (activeOverlay !== 'none') {
+      setActiveOverlay('none');
+      return true;
+    }
+    if (tabHistoryRef.current.length > 0) {
+      const nextHistory = [...tabHistoryRef.current];
+      const prevTab = nextHistory.pop()!;
+      tabHistoryRef.current = nextHistory;
+      setActiveTab(prevTab);
+      triggerViewRefresh(380);
+      return true;
+    }
+    if (activeTab !== 'dashboard') {
+      setActiveTab('dashboard');
+      triggerViewRefresh(380);
+      return true;
+    }
+    return false;
+  }, [
+    askStudioOpen,
+    createSheetOpen,
+    customizeOpen,
+    contentSearchOpen,
+    isEditingVideo,
+    selectedVideoId,
+    activeOverlay,
+    activeTab,
+    triggerViewRefresh,
+  ]);
+
+  const hasBackTarget =
+    askStudioOpen ||
+    createSheetOpen ||
+    customizeOpen ||
+    contentSearchOpen ||
+    isEditingVideo ||
+    selectedVideoId !== null ||
+    activeOverlay !== 'none' ||
+    activeTab !== 'dashboard' ||
+    tabHistoryRef.current.length > 0;
+
+  const handleBackRef = useRef(handleSystemBack);
+  handleBackRef.current = handleSystemBack;
+  const hasBackTargetRef = useRef(hasBackTarget);
+  hasBackTargetRef.current = hasBackTarget;
+  const historyGuardPushedRef = useRef(false);
+
+  useEffect(() => {
+    if (hasBackTarget && !historyGuardPushedRef.current) {
+      window.history.pushState({ studioGuard: true }, '');
+      historyGuardPushedRef.current = true;
+    } else if (!hasBackTarget) {
+      historyGuardPushedRef.current = false;
+    }
+  }, [hasBackTarget]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      historyGuardPushedRef.current = false;
+      const handled = handleBackRef.current();
+      if (handled) {
+        // Re-arm guard after state flushes if we still have screens/tabs below
+        window.setTimeout(() => {
+          if (hasBackTargetRef.current && !historyGuardPushedRef.current) {
+            window.history.pushState({ studioGuard: true }, '');
+            historyGuardPushedRef.current = true;
+          }
+        }, 0);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Custom left & right screen-edge swipe-back gesture with Android chevron pill
+  const EDGE_ZONE = 30;
+  const EDGE_BACK_THRESHOLD = 52;
+  const [edgeSwipe, setEdgeSwipe] = useState<{
+    side: 'left' | 'right';
+    progress: number;
+    y: number;
+  } | null>(null);
+  const edgeStartRef = useRef<{
+    side: 'left' | 'right';
+    x: number;
+    y: number;
+    decided: boolean;
+    active: boolean;
+    progress: number;
+  } | null>(null);
+  const appFrameRef = useRef<HTMLDivElement | null>(null);
+
+  const handleEdgeTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length !== 1 || !hasBackTargetRef.current) {
+      edgeStartRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    const rect = appFrameRef.current?.getBoundingClientRect();
+    const leftEdge = rect ? rect.left : 0;
+    const rightEdge = rect ? rect.right : window.innerWidth;
+    const distLeft = t.clientX - leftEdge;
+    const distRight = rightEdge - t.clientX;
+    if (distLeft <= EDGE_ZONE) {
+      edgeStartRef.current = {
+        side: 'left',
+        x: t.clientX,
+        y: t.clientY,
+        decided: false,
+        active: false,
+        progress: 0,
+      };
+    } else if (distRight <= EDGE_ZONE) {
+      edgeStartRef.current = {
+        side: 'right',
+        x: t.clientX,
+        y: t.clientY,
+        decided: false,
+        active: false,
+        progress: 0,
+      };
+    } else {
+      edgeStartRef.current = null;
+    }
+  };
+
+  const handleEdgeTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = edgeStartRef.current;
+    if (!start || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    const inward = start.side === 'left' ? dx : -dx;
+
+    if (!start.decided) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      start.decided = true;
+      if (inward > 4 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        start.active = true;
+      } else {
+        edgeStartRef.current = null;
+        return;
+      }
+    }
+    if (!start.active) return;
+
+    const progress = Math.max(0, Math.min(82, inward));
+    start.progress = progress;
+    setEdgeSwipe({ side: start.side, progress, y: t.clientY });
+  };
+
+  const handleEdgeTouchEnd = () => {
+    const start = edgeStartRef.current;
+    edgeStartRef.current = null;
+    setEdgeSwipe(null);
+    if (start && start.active && start.progress >= EDGE_BACK_THRESHOLD) {
+      handleBackRef.current();
+    }
+  };
+
+  const handleNotificationTap = () => {
+    setNotificationBadgeCount((prev) => {
+      let next = Math.floor(Math.random() * 9) + 1;
+      while (next === prev) {
+        next = Math.floor(Math.random() * 9) + 1;
+      }
+      return next;
+    });
+    setActiveOverlay('notifications');
+  };
+
+  // Pull-to-refresh (visual fake refresh animation)
+  const PULL_THRESHOLD = 58;
+  const MAX_PULL = 88;
+  const [pullDistance, setPullDistance] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const pullStartYRef = useRef<number | null>(null);
+  const pullStartXRef = useRef<number | null>(null);
+  const pullActiveRef = useRef(false);
+  const pullDistanceRef = useRef(0);
+  const refreshTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (refreshTimerRef.current !== null) {
+        window.clearTimeout(refreshTimerRef.current);
+      }
+    };
+  }, []);
+
+  const isAtTop = useCallback(() => {
+    const containerTop = scrollContainerRef.current?.scrollTop ?? 0;
+    const windowTop = window.scrollY || document.documentElement.scrollTop || 0;
+    return containerTop <= 1 && windowTop <= 1;
+  }, []);
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (
+      isRefreshing ||
+      customizeOpen ||
+      createSheetOpen ||
+      askStudioOpen ||
+      showMonetizationWelcome ||
+      activeOverlay !== 'none' ||
+      !isAtTop()
+    ) {
+      pullActiveRef.current = false;
+      pullStartYRef.current = null;
+      return;
+    }
+    const touch = e.touches[0];
+    if (!touch) return;
+    pullStartYRef.current = touch.clientY;
+    pullStartXRef.current = touch.clientX;
+    pullActiveRef.current = false;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (pullStartYRef.current === null || pullStartXRef.current === null || isRefreshing) {
+      return;
+    }
+    const touch = e.touches[0];
+    if (!touch) return;
+    const dy = touch.clientY - pullStartYRef.current;
+    const dx = touch.clientX - pullStartXRef.current;
+
+    if (!pullActiveRef.current) {
+      if (dy <= 6) return;
+      if (Math.abs(dx) > Math.abs(dy) || !isAtTop()) {
+        pullStartYRef.current = null;
+        return;
+      }
+      pullActiveRef.current = true;
+    }
+
+    if (dy <= 0) {
+      pullDistanceRef.current = 0;
+      setPullDistance(0);
+      return;
+    }
+
+    const damped = Math.min(MAX_PULL, dy * 0.52);
+    pullDistanceRef.current = damped;
+    setPullDistance(damped);
+  };
+
+  const handleTouchEnd = () => {
+    const reached = pullActiveRef.current && pullDistanceRef.current >= PULL_THRESHOLD;
+    pullStartYRef.current = null;
+    pullStartXRef.current = null;
+    pullActiveRef.current = false;
+
+    if (reached) {
+      setIsRefreshing(true);
+      pullDistanceRef.current = PULL_THRESHOLD;
+      setPullDistance(PULL_THRESHOLD);
+      if (refreshTimerRef.current !== null) {
+        window.clearTimeout(refreshTimerRef.current);
+      }
+      refreshTimerRef.current = window.setTimeout(() => {
+        setIsRefreshing(false);
+        pullDistanceRef.current = 0;
+        setPullDistance(0);
+        refreshTimerRef.current = null;
+      }, 1150);
+    } else {
+      pullDistanceRef.current = 0;
+      setPullDistance(0);
+    }
+  };
 
   const activeChannel =
     channels.find((c) => c.id === activeChannelId) || channels[0];
+
+  useEffect(() => {
+    setNotificationBadgeCount(Math.min(9, Math.max(0, activeChannel.notifications.length)));
+  }, [activeChannel.id]);
 
   // Check the pending welcome only once when the app starts.
   // Turning monetization on during this session queues it for the next app opening.
@@ -332,18 +809,85 @@ export default function App() {
 
   const handleSelectVideo = (video: VideoItem) => {
     setSelectedVideoId(video.id);
+    setIsEditingVideo(false);
     setActiveOverlay('none');
+    triggerViewRefresh(560);
   };
+
+  const handleUpdateVideo = useCallback(
+    (updated: VideoItem) => {
+      updateActiveChannel((ch) => ({
+        ...ch,
+        videos: ch.videos.map((v) => (v.id === updated.id ? updated : v)),
+      }));
+      setIsEditingVideo(false);
+    },
+    [updateActiveChannel]
+  );
+
+  const handleBackfillDurations = useCallback(
+    (durations: Record<string, string>) => {
+      updateActiveChannel((ch) => ({
+        ...ch,
+        videos: ch.videos.map((v) =>
+          !v.duration?.trim() && durations[v.id]
+            ? { ...v, duration: durations[v.id] }
+            : v
+        ),
+      }));
+    },
+    [updateActiveChannel]
+  );
 
   const isInSubView = selectedVideo !== null || activeOverlay !== 'none';
   const useMobileFrame = layout.mobileFrameOnDesktop;
 
   const renderMainContent = () => {
+    if (isTabLoading) {
+      if (activeTab === 'analytics' && !selectedVideo && activeOverlay === 'none') {
+        return (
+          <div role="status" aria-label="Loading analytics" className="space-y-4 pt-1 pb-6 animate-pulse">
+            <div className="studio-skeleton h-[184px] w-full rounded-[16px]" />
+            <div className="studio-skeleton h-[10px] w-14 rounded-full mx-auto" />
+            <div className="studio-skeleton h-[184px] w-full rounded-[16px]" />
+            <div className="studio-skeleton h-[184px] w-full rounded-[16px]" />
+          </div>
+        );
+      }
+      return (
+        <div
+          role="status"
+          aria-label="Loading view"
+          className={`flex flex-col items-center justify-center ${
+            useMobileFrame ? 'min-h-[640px]' : 'min-h-[calc(100vh-148px)]'
+          }`}
+        >
+          <svg
+            viewBox="0 0 40 40"
+            className="studio-view-spinner w-[38px] h-[38px] animate-spin"
+            aria-hidden="true"
+          >
+            <circle
+              cx="20"
+              cy="20"
+              r="15"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeDasharray="68 28"
+            />
+          </svg>
+        </div>
+      );
+    }
+
     if (activeOverlay === 'notifications') {
       return (
         <NotificationsOverlay
           channel={activeChannel}
           onClose={() => setActiveOverlay('none')}
+          onOpenAskStudio={() => setAskStudioOpen(true)}
         />
       );
     }
@@ -366,12 +910,15 @@ export default function App() {
           channel={activeChannel}
           video={selectedVideo}
           layout={layout}
-          onBack={() => setSelectedVideoId(null)}
-          onOpenAskStudio={() => setAskStudioOpen(true)}
-          onNavigateCommunity={() => {
+          onBack={() => {
             setSelectedVideoId(null);
-            setActiveTab('community');
+            setIsEditingVideo(false);
+            triggerViewRefresh(420);
           }}
+          onOpenAskStudio={() => setAskStudioOpen(true)}
+          onNavigateCommunity={() => navigateToTab('community')}
+          onEditVideo={() => setIsEditingVideo(true)}
+          onRegisterBack={registerSubBack}
         />
       );
     }
@@ -382,7 +929,7 @@ export default function App() {
           <DashboardView
             channel={activeChannel}
             layout={layout}
-            onNavigateTab={(t) => setActiveTab(t)}
+            onNavigateTab={navigateToTab}
             onSelectVideo={handleSelectVideo}
           />
         );
@@ -394,6 +941,7 @@ export default function App() {
             searchOpen={contentSearchOpen}
             onCloseSearch={() => setContentSearchOpen(false)}
             onSelectVideo={handleSelectVideo}
+            onBackfillDurations={handleBackfillDurations}
           />
         );
       case 'analytics':
@@ -402,6 +950,8 @@ export default function App() {
             channel={activeChannel}
             layout={layout}
             onSelectVideo={handleSelectVideo}
+            onOpenAskStudio={() => setAskStudioOpen(true)}
+            onRegisterBack={registerSubBack}
           />
         );
       case 'community':
@@ -435,15 +985,53 @@ export default function App() {
       }`}
     >
       <div
-        className={`flex flex-col min-h-screen bg-[#0f0f0f] ${
+        ref={appFrameRef}
+        onTouchStartCapture={handleEdgeTouchStart}
+        onTouchMoveCapture={handleEdgeTouchMove}
+        onTouchEndCapture={handleEdgeTouchEnd}
+        onTouchCancelCapture={handleEdgeTouchEnd}
+        className={`flex flex-col min-h-screen bg-[#0f0f0f] relative ${
           useMobileFrame
-            ? 'w-full lg:w-[412px] lg:min-h-[820px] lg:max-h-[880px] lg:rounded-[34px] lg:border lg:border-white/15 lg:shadow-2xl lg:overflow-hidden relative'
+            ? 'w-full lg:w-[412px] lg:min-h-[820px] lg:max-h-[880px] lg:rounded-[34px] lg:border lg:border-white/15 lg:shadow-2xl lg:overflow-hidden'
             : 'w-full'
         }`}
       >
-        {/* TOP HEADER BAR (Matches Screenshot) */}
-        {!isInSubView && (
-          <header className="sticky top-0 z-30 h-[52px] bg-[#0f0f0f]/95 backdrop-blur-md px-3 flex items-center justify-between border-b border-white/[0.06] shrink-0">
+        {/* Android Left/Right Edge Swipe-Back Visual Pill */}
+        {edgeSwipe && (
+          <div
+            aria-hidden="true"
+            className={`edge-back-pill pointer-events-none fixed z-[120] flex items-center justify-center w-[42px] h-[52px] rounded-full shadow-lg transition-colors ${
+              edgeSwipe.progress >= EDGE_BACK_THRESHOLD ? 'is-ready' : ''
+            }`}
+            style={{
+              top: `${Math.max(72, Math.min(window.innerHeight - 100, edgeSwipe.y - 26))}px`,
+              [edgeSwipe.side]: `${Math.max(-24, edgeSwipe.progress * 0.55 - 24)}px`,
+              opacity: Math.min(1, edgeSwipe.progress / 28),
+              transform: `scale(${0.85 + Math.min(0.2, (edgeSwipe.progress / EDGE_BACK_THRESHOLD) * 0.2)})`,
+            }}
+          >
+            {edgeSwipe.side === 'left' ? (
+              <ChevronLeft className="w-6 h-6" strokeWidth={2.4} />
+            ) : (
+              <ChevronRight className="w-6 h-6" strokeWidth={2.4} />
+            )}
+          </div>
+        )}
+
+        {selectedVideo && isEditingVideo ? (
+          <VideoEditView
+            video={selectedVideo}
+            allVideos={activeChannel.videos}
+            onBack={() => setIsEditingVideo(false)}
+            onSave={handleUpdateVideo}
+            onOpenAskStudio={() => setAskStudioOpen(true)}
+            onRegisterBack={registerSubBack}
+          />
+        ) : (
+        <>
+        {/* TOP HEADER BAR (Matches Screenshot) — scrolls up naturally with the page */}
+        {!isInSubView && !useMobileFrame && (
+          <header className="app-top-header relative z-30 h-[56px] bg-[#0f0f0f] px-4 flex items-center justify-between border-b border-white/[0.06] shrink-0">
             {/* Top-left Studio Logo -> The ONLY trigger for Studio Customization */}
             <button
               type="button"
@@ -452,50 +1040,50 @@ export default function App() {
               className="flex items-center gap-1.5 py-1 pr-2 rounded-lg hover:bg-white/[0.06] active:scale-[0.97] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3ea6ff]"
             >
               {/* Crisp Studio Red Play Mark */}
-              <span className="w-[28px] h-[20px] rounded-[5px] bg-[#ff0033] flex items-center justify-center shrink-0">
+              <span className="w-[31px] h-[22px] rounded-[6px] bg-[#ff0033] flex items-center justify-center shrink-0">
                 <svg
                   viewBox="0 0 16 16"
-                  className="w-3 h-3 text-white fill-white ml-0.5"
+                  className="w-3.5 h-3.5 text-white fill-white ml-0.5"
                   aria-hidden="true"
                 >
                   <polygon points="4,2.5 13.5,8 4,13.5" />
                 </svg>
               </span>
-              <span className="font-studio-wordmark text-[22px] font-bold text-white leading-none tracking-tight">
+              <span className="font-studio-wordmark text-[24px] font-bold text-white leading-none tracking-[-0.02em]">
                 Studio
               </span>
             </button>
 
             {/* Right action icons matching screenshot */}
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2">
               {activeTab === 'content' && (
                 <button
                   type="button"
                   onClick={() => setContentSearchOpen((v) => !v)}
                   aria-label="Search content"
-                  className="w-10 h-10 flex items-center justify-center rounded-full text-[#f1f1f1] hover:bg-white/[0.08] active:scale-95 transition-all"
+                  className="w-9 h-9 flex items-center justify-center rounded-full text-[#f1f1f1] hover:bg-white/[0.08] active:scale-95 transition-all"
                 >
-                  <Search className="w-[20px] h-[20px] stroke-[1.8]" />
+                  <Search className="w-[22px] h-[22px] stroke-[1.9]" />
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setCreateSheetOpen(true)}
                 aria-label="Create upload"
-                className="w-10 h-10 flex items-center justify-center rounded-full text-[#f1f1f1] hover:bg-white/[0.08] active:scale-95 transition-all"
+                className="w-9 h-9 flex items-center justify-center rounded-full text-[#f1f1f1] hover:bg-white/[0.08] active:scale-95 transition-all"
               >
-                <PlusCircle className="w-[21px] h-[21px] stroke-[1.75]" />
+                <PlusCircle className="w-[24px] h-[24px] stroke-[1.85]" />
               </button>
               <button
                 type="button"
-                onClick={() => setActiveOverlay('notifications')}
+                onClick={handleNotificationTap}
                 aria-label="Notifications"
-                className="relative w-10 h-10 flex items-center justify-center rounded-full text-[#f1f1f1] hover:bg-white/[0.08] active:scale-95 transition-all"
+                className="relative w-9 h-9 flex items-center justify-center rounded-full text-[#f1f1f1] hover:bg-white/[0.08] active:scale-95 transition-all"
               >
-                <Bell className="w-[21px] h-[21px] stroke-[1.75]" />
-                {activeChannel.notifications.length > 0 && (
-                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#e51c23] text-white text-[10px] font-bold leading-none flex items-center justify-center ring-2 ring-[#0f0f0f]">
-                    {Math.min(9, activeChannel.notifications.length)}
+                <Bell className="w-[24px] h-[24px] stroke-[1.85]" />
+                {notificationBadgeCount > 0 && (
+                  <span className="notification-badge absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#e51c23] text-white text-[10px] font-bold leading-none flex items-center justify-center ring-2 ring-[#0f0f0f] tabular-nums">
+                    {notificationBadgeCount}
                   </span>
                 )}
               </button>
@@ -503,21 +1091,21 @@ export default function App() {
                 type="button"
                 onClick={() => setAskStudioOpen(true)}
                 aria-label="Ask Studio"
-                className="w-10 h-10 flex items-center justify-center rounded-full text-[#ffffff] hover:bg-white/[0.08] active:scale-95 transition-all"
+                className="w-9 h-9 flex items-center justify-center rounded-full text-[#ffffff] hover:bg-white/[0.08] active:scale-95 transition-all"
               >
                 <svg
                   viewBox="0 0 24 24"
-                  className="w-[24px] h-[24px] fill-current"
+                  className="w-[25px] h-[25px] fill-current"
                   aria-hidden="true"
                 >
-                  <path d="M12 2.5C12.75 7.7 16.3 11.25 21.5 12C16.3 12.75 12.75 16.3 12 21.5C11.25 16.3 7.7 12.75 2.5 12C7.7 11.25 11.25 7.7 12 2.5Z" />
+                  <path d="M12 2.2C12.75 7.5 16.5 11.25 21.8 12C16.5 12.75 12.75 16.5 12 21.8C11.25 16.5 7.5 12.75 2.2 12C7.5 11.25 11.25 7.5 12 2.2Z" />
                 </svg>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveOverlay('account')}
                 aria-label="Channel account switcher"
-                className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/[0.08] active:scale-95 transition-all"
+                className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/[0.08] active:scale-95 transition-all"
               >
                 <ChannelAvatar
                   src={activeChannel.avatar}
@@ -532,13 +1120,148 @@ export default function App() {
 
         {/* BODY WRAPPER: Responsive Desktop Left Rail + Scrollable Content */}
         <div
-          className={`flex-1 flex ${
-            useMobileFrame ? 'overflow-y-auto' : 'lg:flex-row'
+          ref={scrollContainerRef}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
+          className={`relative flex-1 flex ${
+            useMobileFrame ? 'flex-col overflow-y-auto' : 'lg:flex-row'
           }`}
         >
+          {/* Inside Mobile Frame preview, place top header inside the scrollable area so it scrolls away cleanly */}
+          {!isInSubView && useMobileFrame && (
+            <header className="app-top-header relative z-30 h-[56px] bg-[#0f0f0f] px-4 flex items-center justify-between border-b border-white/[0.06] shrink-0">
+              <button
+                type="button"
+                onClick={() => setCustomizeOpen(true)}
+                aria-label="Open Studio Customization"
+                className="flex items-center gap-1.5 py-1 pr-2 rounded-lg hover:bg-white/[0.06] active:scale-[0.97] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3ea6ff]"
+              >
+                <span className="w-[31px] h-[22px] rounded-[6px] bg-[#ff0033] flex items-center justify-center shrink-0">
+                  <svg
+                    viewBox="0 0 16 16"
+                    className="w-3.5 h-3.5 text-white fill-white ml-0.5"
+                    aria-hidden="true"
+                  >
+                    <polygon points="4,2.5 13.5,8 4,13.5" />
+                  </svg>
+                </span>
+                <span className="font-studio-wordmark text-[24px] font-bold text-white leading-none tracking-[-0.02em]">
+                  Studio
+                </span>
+              </button>
+
+              <div className="flex items-center gap-2">
+                {activeTab === 'content' && (
+                  <button
+                    type="button"
+                    onClick={() => setContentSearchOpen((v) => !v)}
+                    aria-label="Search content"
+                    className="w-9 h-9 flex items-center justify-center rounded-full text-[#f1f1f1] hover:bg-white/[0.08] active:scale-95 transition-all"
+                  >
+                    <Search className="w-[22px] h-[22px] stroke-[1.9]" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setCreateSheetOpen(true)}
+                  aria-label="Create upload"
+                  className="w-9 h-9 flex items-center justify-center rounded-full text-[#f1f1f1] hover:bg-white/[0.08] active:scale-95 transition-all"
+                >
+                  <PlusCircle className="w-[24px] h-[24px] stroke-[1.85]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNotificationTap}
+                  aria-label="Notifications"
+                  className="relative w-9 h-9 flex items-center justify-center rounded-full text-[#f1f1f1] hover:bg-white/[0.08] active:scale-95 transition-all"
+                >
+                  <Bell className="w-[24px] h-[24px] stroke-[1.85]" />
+                  {notificationBadgeCount > 0 && (
+                    <span className="notification-badge absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#e51c23] text-white text-[10px] font-bold leading-none flex items-center justify-center ring-2 ring-[#0f0f0f] tabular-nums">
+                      {notificationBadgeCount}
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAskStudioOpen(true)}
+                  aria-label="Ask Studio"
+                  className="w-9 h-9 flex items-center justify-center rounded-full text-[#ffffff] hover:bg-white/[0.08] active:scale-95 transition-all"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="w-[25px] h-[25px] fill-current"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 2.2C12.75 7.5 16.5 11.25 21.8 12C16.5 12.75 12.75 16.5 12 21.8C11.25 16.5 7.5 12.75 2.2 12C7.5 11.25 11.25 7.5 12 2.2Z" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveOverlay('account')}
+                  aria-label="Channel account switcher"
+                  className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/[0.08] active:scale-95 transition-all"
+                >
+                  <ChannelAvatar
+                    src={activeChannel.avatar}
+                    name={activeChannel.name}
+                    accent={activeChannel.avatarAccent}
+                    size="xs"
+                  />
+                </button>
+              </div>
+            </header>
+          )}
+          {/* Pull-to-refresh floating Material spinner */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed left-0 right-0 top-[56px] z-40 flex justify-center lg:absolute lg:top-0"
+            style={{
+              transform: `translateY(${
+                isRefreshing || pullDistance > 0
+                  ? Math.max(-44, pullDistance - 44)
+                  : -48
+              }px)`,
+              opacity: isRefreshing
+                ? 1
+                : Math.min(1, Math.max(0, pullDistance / (PULL_THRESHOLD * 0.75))),
+              transition:
+                pullActiveRef.current && !isRefreshing
+                  ? 'none'
+                  : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease',
+            }}
+          >
+            <div className="pull-refresh-badge w-10 h-10 rounded-full bg-[#272727] border border-white/10 shadow-[0_3px_12px_rgba(0,0,0,0.24)] flex items-center justify-center">
+              <svg
+                viewBox="0 0 24 24"
+                className={`w-[22px] h-[22px] ${isRefreshing ? 'animate-spin' : ''}`}
+                style={
+                  isRefreshing
+                    ? undefined
+                    : {
+                        transform: `rotate(${(pullDistance / PULL_THRESHOLD) * 280}deg)`,
+                      }
+                }
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="8.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  strokeDasharray={isRefreshing ? '36 22' : `${Math.min(40, (pullDistance / PULL_THRESHOLD) * 40)} 54`}
+                />
+              </svg>
+            </div>
+          </div>
+
           {/* Desktop Left Sidebar (hidden on mobile and hidden in Mobile Frame preview) */}
           {!useMobileFrame && (
-            <aside className="hidden lg:flex lg:flex-col w-[224px] shrink-0 border-r border-white/[0.07] bg-[#0f0f0f] sticky top-[52px] h-[calc(100vh-52px)] p-3 justify-between">
+            <aside className="hidden lg:flex lg:flex-col w-[224px] shrink-0 border-r border-white/[0.07] bg-[#0f0f0f] sticky top-[56px] h-[calc(100vh-56px)] p-3 justify-between">
               <div className="space-y-1">
                 <div className="px-2.5 py-2 mb-2 flex items-center gap-2.5">
                   <ChannelAvatar
@@ -567,18 +1290,14 @@ export default function App() {
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => {
-                        setSelectedVideoId(null);
-                        setActiveOverlay('none');
-                        setActiveTab(item.id);
-                      }}
+                      onClick={() => navigateToTab(item.id)}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-colors ${
                         active
                           ? 'bg-[#212121] text-white'
                           : 'text-[#aaaaaa] hover:text-white hover:bg-white/[0.04]'
                       }`}
                     >
-                      <Icon className="w-[18px] h-[18px]" />
+                      <Icon active={active} className="w-[20px] h-[20px] shrink-0" />
                       {item.label}
                     </button>
                   );
@@ -589,25 +1308,25 @@ export default function App() {
 
           {/* MAIN CONTENT CANVAS */}
           <main
-            className={`flex-1 min-w-0 px-3 pt-2.5 ${
+            className={`flex-1 min-w-0 px-4 pt-2 ${
               useMobileFrame
-                ? 'pb-[68px]'
-                : 'pb-[72px] lg:pb-8 lg:px-6 lg:max-w-4xl lg:mx-auto'
+                ? 'pb-[78px]'
+                : 'pb-[80px] lg:pb-8 lg:px-6 lg:max-w-4xl lg:mx-auto'
             }`}
           >
             {renderMainContent()}
           </main>
         </div>
 
-        {/* FIXED BOTTOM TAB BAR — YouTube Studio reference layout */}
+        {/* FIXED BOTTOM TAB BAR — exact YouTube Studio mobile screenshot match */}
         <nav
           aria-label="Studio navigation"
           data-theme-surface="bottom-nav"
-          className={` ${
+          className={`${
             useMobileFrame
               ? 'sticky bottom-0 left-0 right-0'
               : 'fixed bottom-0 left-0 right-0 lg:hidden'
-          } z-30 h-[72px] bg-white border-t border-[#e5e5e5] grid grid-cols-5 items-center shrink-0`}
+          } z-30 min-h-[62px] pb-[env(safe-area-inset-bottom)] bg-white border-t border-[#e6e6e6] grid grid-cols-5 items-center shrink-0`}
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -616,29 +1335,26 @@ export default function App() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => {
-                  setSelectedVideoId(null);
-                  setActiveOverlay('none');
-                  setActiveTab(item.id);
-                }}
+                title={item.label}
+                onClick={() => navigateToTab(item.id)}
                 data-nav-item
                 aria-current={isActive ? 'page' : undefined}
-                className={`h-full min-w-0 flex flex-col items-center justify-center gap-[2px] ${
-                  isActive ? 'text-[#0f0f0f]' : 'text-[#303030]'
+                className={`h-[62px] min-w-0 flex flex-col items-center justify-center gap-[3px] px-1 transition-colors duration-150 ${
+                  isActive ? 'text-[#0f0f0f] font-medium' : 'text-[#0f0f0f] font-normal'
                 }`}
               >
-                <span className={`w-[34px] h-[34px] flex items-center justify-center shrink-0 ${
-                  isActive ? 'rounded-full bg-[#0f0f0f] text-white' : ''
-                }`}>
-                  <Icon className="w-[28px] h-[28px]" />
+                <span className="w-[28px] h-[28px] flex items-center justify-center shrink-0">
+                  <Icon active={isActive} className="w-[25px] h-[25px] shrink-0" />
                 </span>
-                <span className="block max-w-full truncate text-[13px] font-normal leading-[16px] tracking-[-0.2px]">
+                <span className="block max-w-full whitespace-nowrap overflow-hidden text-ellipsis text-center text-[11.5px] leading-[1.2] tracking-[-0.01em]">
                   {item.label}
                 </span>
               </button>
             );
           })}
         </nav>
+        </>
+        )}
       </div>
 
       {showMonetizationWelcome && activeChannel.mode === 'monetized' && (

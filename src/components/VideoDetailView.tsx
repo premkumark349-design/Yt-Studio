@@ -10,14 +10,16 @@ import {
   Pencil,
   Play,
   Heart,
-  MessageSquareText,
 } from 'lucide-react';
+import { StudioCommentIcon } from './StudioIcons';
 import { ChannelProfile, LayoutConfig, VideoItem } from '../types/studio';
 import { formatCurrency, formatStudioNumber } from '../utils/format';
 import { VideoThumbnail } from './MediaThumb';
 import {
   AudienceRetentionChart,
+  buildRealtimeBars,
   MiniRealtimeBars,
+  RealtimeAxisBarChart,
   VideoTypicalBandChart,
 } from './StudioCharts';
 
@@ -28,6 +30,8 @@ interface VideoDetailViewProps {
   onBack: () => void;
   onOpenAskStudio?: () => void;
   onNavigateCommunity?: () => void;
+  onEditVideo?: () => void;
+  onRegisterBack?: (fn: (() => boolean) | null) => void;
 }
 
 const DEFAULT_RETENTION_CURVE = [
@@ -53,20 +57,87 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
   onBack,
   onOpenAskStudio,
   onNavigateCommunity,
+  onEditVideo,
+  onRegisterBack,
 }) => {
   const isMonetized = channel.mode === 'monetized';
   const [showAnalytics, setShowAnalytics] = useState(false);
+  const [isAnalyticsLoading, setIsAnalyticsLoading] = useState(false);
+  const analyticsTimerRef = useRef<number | null>(null);
   const [subTab, setSubTab] = useState<
     'overview' | 'reach' | 'engagement' | 'audience' | 'revenue'
   >('overview');
+  const [drillDown, setDrillDown] = useState<'none' | 'views' | 'realtime'>('none');
+  const [viewsRange, setViewsRange] = useState<'Since published' | 'First 24H' | '7D' | '28D'>('Since published');
+  const [realtimeRange, setRealtimeRange] = useState<'48 HRS' | '60 MIN'>('48 HRS');
+  const [isSubLoading, setIsSubLoading] = useState(false);
+  const subTimerRef = useRef<number | null>(null);
   const [chartCardIdx, setChartCardIdx] = useState(0);
   const carouselRef = useRef<HTMLDivElement | null>(null);
 
+  const runSubLoad = (action?: () => void, ms = 380) => {
+    action?.();
+    setIsSubLoading(true);
+    if (subTimerRef.current !== null) {
+      window.clearTimeout(subTimerRef.current);
+    }
+    subTimerRef.current = window.setTimeout(() => {
+      setIsSubLoading(false);
+      subTimerRef.current = null;
+    }, ms);
+  };
+
+  const openVideoAnalytics = () => {
+    setShowAnalytics(true);
+    setDrillDown('none');
+    setIsAnalyticsLoading(true);
+    if (analyticsTimerRef.current !== null) {
+      window.clearTimeout(analyticsTimerRef.current);
+    }
+    analyticsTimerRef.current = window.setTimeout(() => {
+      setIsAnalyticsLoading(false);
+      analyticsTimerRef.current = null;
+    }, 520);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (analyticsTimerRef.current !== null) {
+        window.clearTimeout(analyticsTimerRef.current);
+      }
+      if (subTimerRef.current !== null) {
+        window.clearTimeout(subTimerRef.current);
+      }
+    };
+  }, []);
+
   useEffect(() => {
     setShowAnalytics(false);
+    setIsAnalyticsLoading(false);
+    setIsSubLoading(false);
+    setDrillDown('none');
+    setViewsRange('Since published');
+    setRealtimeRange('48 HRS');
     setSubTab('overview');
     setChartCardIdx(0);
   }, [video.id]);
+
+  useEffect(() => {
+    if (!onRegisterBack) return;
+    onRegisterBack(() => {
+      if (drillDown !== 'none') {
+        runSubLoad(() => setDrillDown('none'), 240);
+        return true;
+      }
+      if (showAnalytics) {
+        setIsAnalyticsLoading(false);
+        setShowAnalytics(false);
+        return true;
+      }
+      return false;
+    });
+    return () => onRegisterBack(null);
+  }, [onRegisterBack, drillDown, showAnalytics]);
 
   useEffect(() => {
     if (!isMonetized && subTab === 'revenue') {
@@ -207,39 +278,40 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
     const isLowViews = video.views <= 5;
     return (
       <div className="space-y-3.5 pb-6">
-        {/* Top bar matching supplied HTML reference */}
-        <div className="sticky top-0 z-20 bg-white dark:bg-[#0f0f0f] flex items-center justify-between -mx-3 px-5 py-3.5">
+        {/* Top bar pinned flush at top — exact screenshot match */}
+        <div className="sticky top-0 z-20 studio-subpage-header flex items-center justify-between -mx-4 px-2.5 lg:-mx-6 lg:px-4 -mt-2 h-[56px]">
           <button
             type="button"
             onClick={onBack}
             aria-label="Back"
-            className="w-9 h-9 p-1.5 flex items-center justify-center rounded-full hover:bg-[#f0f0f0] dark:hover:bg-white/10 transition-colors duration-200"
+            className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full transition-colors duration-200 shrink-0"
           >
-            <svg viewBox="0 0 24 24" className="w-6 h-6 text-[#111111] dark:text-white" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <line x1="19" y1="12" x2="5" y2="12" />
-              <polyline points="12 19 5 12 12 5" />
+            <svg viewBox="0 0 24 24" className="w-[24px] h-[24px]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="19.5" y1="12" x2="4.5" y2="12" />
+              <polyline points="11 18.5 4.5 12 11 5.5" />
             </svg>
           </button>
 
-          <div className="flex items-center gap-[24px]">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => onOpenAskStudio?.()}
-              aria-label="Sparkle"
-              className="w-9 h-9 p-1.5 flex items-center justify-center rounded-full text-[#111111] dark:text-white hover:bg-[#f0f0f0] dark:hover:bg-white/10 transition-colors duration-200"
+              aria-label="Ask Studio"
+              className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full transition-colors duration-200 shrink-0"
             >
-              <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor" aria-hidden="true">
-                <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+              <svg viewBox="0 0 24 24" className="w-[23px] h-[23px] fill-current" aria-hidden="true">
+                <path d="M12 2.2C12.75 7.5 16.5 11.25 21.8 12C16.5 12.75 12.75 16.5 12 21.8C11.25 16.5 7.5 12.75 2.2 12C7.5 11.25 11.25 7.5 12 2.2Z" />
               </svg>
             </button>
             <button
               type="button"
-              aria-label="Edit"
-              className="w-9 h-9 p-1.5 flex items-center justify-center rounded-full text-[#111111] dark:text-white hover:bg-[#f0f0f0] dark:hover:bg-white/10 transition-colors duration-200"
+              onClick={() => onEditVideo?.()}
+              aria-label="Edit video"
+              className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full transition-colors duration-200 shrink-0"
             >
-              <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-                <path d="M15 5l4 4" />
+              <svg viewBox="0 0 24 24" className="w-[22px] h-[22px]" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M16.862 3.487a2.1 2.1 0 0 1 2.97 2.97L7.5 18.79 3 20l1.21-4.5L16.862 3.487Z" />
+                <path d="M14.5 5.85 18.15 9.5" />
               </svg>
             </button>
             <button
@@ -250,21 +322,21 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
                 }
               }}
               aria-label="Share"
-              className="w-9 h-9 p-1.5 flex items-center justify-center rounded-full text-[#111111] dark:text-white hover:bg-[#f0f0f0] dark:hover:bg-white/10 transition-colors duration-200"
+              className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full transition-colors duration-200 shrink-0"
             >
-              <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M14 9V5l7 7-7 7v-4c-5 0-8.5 1.5-11 5 1-5 4-10 11-11z" />
+              <svg viewBox="0 0 24 24" className="w-[23px] h-[23px]" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M14 9V5l7 7-7 7v-4.1c-4.9 0-8.2 1.4-11 4.6 1-4.9 3.9-9.6 11-10.5Z" />
               </svg>
             </button>
             <button
               type="button"
               onClick={onBack}
               aria-label="Video"
-              className="w-9 h-9 p-1.5 flex items-center justify-center rounded-full text-[#111111] dark:text-white hover:bg-[#f0f0f0] dark:hover:bg-white/10 transition-colors duration-200"
+              className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full transition-colors duration-200 shrink-0"
             >
-              <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="2" y="5" width="20" height="14" rx="4" ry="4" />
-                <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+              <svg viewBox="0 0 24 24" className="w-[23px] h-[23px]" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="2.5" y="5.2" width="19" height="13.6" rx="4.2" ry="4.2" />
+                <polygon points="10.2,9.2 15.2,12 10.2,14.8" fill="currentColor" stroke="none" />
               </svg>
             </button>
           </div>
@@ -319,7 +391,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
         {/* Video performance card -> Tap to open Video Analytics Overview */}
         <button
           type="button"
-          onClick={() => setShowAnalytics(true)}
+          onClick={openVideoAnalytics}
           className="w-full text-left bg-[#181818] hover:bg-[#222222] active:scale-[0.99] rounded-2xl p-4 border border-white/[0.04] transition-all space-y-3"
         >
           <div>
@@ -401,6 +473,347 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
   }
 
   // STEP 2: Video Analytics Overview screen (opened when tapping Video performance)
+  if (isAnalyticsLoading) {
+    return (
+      <div className="min-h-[calc(100vh-140px)] flex flex-col">
+        <div className="flex items-center justify-between py-2">
+          <button
+            type="button"
+            onClick={() => {
+              setIsAnalyticsLoading(false);
+              setShowAnalytics(false);
+            }}
+            className="w-9 h-9 -ml-1.5 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors"
+            aria-label="Back to video details"
+          >
+            <ArrowLeft className="w-[22px] h-[22px] text-white" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenAskStudio?.()}
+            aria-label="Ask Studio"
+            className="w-9 h-9 -mr-1 flex items-center justify-center rounded-full text-white hover:bg-white/10 transition-colors"
+          >
+            <svg viewBox="0 0 24 24" className="w-[21px] h-[21px] fill-current" aria-hidden="true">
+              <path d="M12 2.5C12.75 7.7 16.3 11.25 21.5 12C16.3 12.75 12.75 16.3 12 21.5C11.25 16.3 7.7 12.75 2.5 12C7.7 11.25 11.25 7.7 12 2.5Z" />
+            </svg>
+          </button>
+        </div>
+        <div role="status" aria-label="Loading analytics" className="flex-1 flex items-center justify-center pb-16">
+          <svg
+            viewBox="0 0 40 40"
+            className="studio-view-spinner w-[38px] h-[38px] animate-spin"
+            aria-hidden="true"
+          >
+            <circle
+              cx="20"
+              cy="20"
+              r="15"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeDasharray="68 28"
+            />
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
+  // STEP 2A: Video Analytics Views drill-down (matches recording 00:20–00:34)
+  if (drillDown === 'views') {
+    const viewChips: ('Since published' | 'First 24H' | '7D' | '28D')[] = [
+      'Since published',
+      'First 24H',
+      '7D',
+      '28D',
+    ];
+    const isShortRange = viewsRange === 'Since published' || viewsRange === 'First 24H';
+    const displayViews =
+      viewsRange === 'Since published'
+        ? video.views
+        : viewsRange === 'First 24H'
+        ? Math.max(0, Math.round(video.views * 0.96))
+        : viewsRange === '7D'
+        ? Math.max(0, Math.round(video.views * 0.08))
+        : Math.max(0, Math.round(video.views * 0.12));
+    const totalForSources = Math.max(displayViews, 1);
+    const sourcesList = [
+      { label: video.isShort ? 'Shorts feed' : 'Browse features', pct: 97.9, views: Math.round(totalForSources * 0.979) },
+      { label: 'YouTube search', pct: 2.0, views: Math.round(totalForSources * 0.02) },
+      { label: 'Other YouTube features', pct: 0.0, views: Math.max(0, Math.round(totalForSources * 0.0005)) },
+      { label: 'External', pct: 0.0, views: Math.max(0, Math.round(totalForSources * 0.0002)) },
+      { label: 'Browse features', pct: 0.0, views: displayViews > 1000 ? 1 : 0 },
+      { label: 'Channel pages', pct: 0.0, views: displayViews > 1000 ? 1 : 0 },
+    ].filter((_, i) => isShortRange || i < 3);
+
+    return (
+      <div className="space-y-4 pb-6">
+        <div className="sticky top-0 z-20 studio-subpage-header -mx-4 px-2 pt-1 pb-2">
+          <div className="flex items-center justify-between h-[48px]">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => runSubLoad(() => setDrillDown('none'), 260)}
+                className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full shrink-0"
+                aria-label="Back to video analytics"
+              >
+                <ArrowLeft className="w-[22px] h-[22px]" strokeWidth={2} />
+              </button>
+              <h1 className="studio-subpage-title text-[20px] font-medium tracking-[-0.01em] truncate">
+                Views
+              </h1>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenAskStudio?.()}
+              aria-label="Ask Studio"
+              className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full shrink-0"
+            >
+              <svg viewBox="0 0 24 24" className="w-[21px] h-[21px] fill-current" aria-hidden="true">
+                <path d="M12 2.5C12.75 7.7 16.3 11.25 21.5 12C16.3 12.75 12.75 16.3 12 21.5C11.25 16.3 7.7 12.75 2.5 12C7.7 11.25 11.25 7.7 12 2.5Z" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-2 pt-1">
+            {viewChips.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => {
+                  if (chip === viewsRange) return;
+                  runSubLoad(() => setViewsRange(chip), 360);
+                }}
+                className={`studio-filter-chip px-3.5 py-1.5 rounded-[10px] text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  viewsRange === chip ? 'is-active' : ''
+                }`}
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {isSubLoading ? (
+          <div role="status" aria-label="Loading views" className="min-h-[340px] flex items-center justify-center">
+            <svg viewBox="0 0 40 40" className="studio-view-spinner w-[36px] h-[36px] animate-spin" aria-hidden="true">
+              <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="68 28" />
+            </svg>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            <VideoTypicalBandChart
+              views={displayViews}
+              typicalMin={video.typicalRangeMin}
+              typicalMax={video.typicalRangeMax}
+              ageLabel={
+                viewsRange === 'Since published'
+                  ? overviewAgeLabel
+                  : viewsRange === 'First 24H'
+                  ? '24 hours'
+                  : viewsRange === '7D'
+                  ? '7 days'
+                  : '28 days'
+              }
+              color={chartBlue}
+              numberSystem={layout.numberSystem}
+              pattern={isShortRange ? video.viewsGrowthPattern || 'steady' : 'late-surge'}
+              showTypicalBand={isShortRange}
+            />
+
+            <div className="space-y-3 border-t border-white/[0.08] pt-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-[15px] font-medium text-white">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#19b5e6] shrink-0" />
+                    Views
+                  </div>
+                  {isShortRange && (
+                    <div className="text-[13px] font-medium text-[#2ba640] mt-1 pl-[18px]">
+                      {viewsDeltaLabel}
+                    </div>
+                  )}
+                </div>
+                <span className="text-[15px] font-semibold text-white tabular-nums">
+                  {displayViews.toLocaleString()}
+                </span>
+              </div>
+
+              {isShortRange && (
+                <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
+                  <div className="flex items-center gap-2 text-[15px] font-medium text-white">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#9e9e9e] shrink-0" />
+                    Typical
+                  </div>
+                  <span className="text-[15px] font-semibold text-white tabular-nums">
+                    {formatStudioNumber(video.typicalRangeMin, layout.numberSystem)} –{' '}
+                    {formatStudioNumber(video.typicalRangeMax, layout.numberSystem)}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-3.5 pt-2 border-t border-white/[0.08]">
+              <h2 className="text-[18px] font-bold text-white tracking-tight">Top sources</h2>
+              <div className="space-y-3.5">
+                {sourcesList.map((src) => (
+                  <div key={src.label}>
+                    <div className="flex items-center justify-between gap-2 text-[14.5px] mb-1.5">
+                      <span className="text-white truncate">{src.label}</span>
+                      <span className="text-white font-semibold tabular-nums shrink-0">
+                        {formatStudioNumber(src.views, layout.numberSystem)}{' '}
+                        <span className="text-[#aaaaaa] font-normal">
+                          ({src.pct.toFixed(1)}%)
+                        </span>
+                      </span>
+                    </div>
+                    <div className="h-[4px] w-full rounded-full overflow-hidden studio-skeleton">
+                      <div
+                        className="h-full rounded-full bg-[#19b5e6]"
+                        style={{ width: `${src.pct > 0 ? Math.max(2, src.pct) : 0}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // STEP 2B: Video Analytics Realtime drill-down (matches recording 00:35–00:42)
+  if (drillDown === 'realtime') {
+    const is60 = realtimeRange === '60 MIN';
+    const rtTotal = is60
+      ? Math.max(0, Math.round(video.realtimeViews48h * 0.012) || (video.realtimeViews48h > 0 ? 18 : 0))
+      : video.realtimeViews48h;
+    const rtBars = buildRealtimeBars(
+      is60
+        ? [0, 0, 1, 0, 0, 2, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 4, 2, 0, 1, 0]
+        : realtimeBars,
+      rtTotal,
+      is60 ? 28 : 48
+    );
+    const rtSources = is60
+      ? [
+          { label: video.isShort ? 'Shorts feed' : 'Browse features', views: Math.max(0, rtTotal - 1) },
+          { label: 'Other YouTube features', views: rtTotal > 0 ? 1 : 0 },
+        ]
+      : trafficSources;
+
+    return (
+      <div className="space-y-4 pb-6">
+        <div className="sticky top-0 z-20 studio-subpage-header -mx-4 px-2 pt-1 pb-2">
+          <div className="flex items-center justify-between h-[48px]">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => runSubLoad(() => setDrillDown('none'), 260)}
+                className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full shrink-0"
+                aria-label="Back to video analytics"
+              >
+                <ArrowLeft className="w-[22px] h-[22px]" strokeWidth={2} />
+              </button>
+              <h1 className="studio-subpage-title text-[20px] font-medium tracking-[-0.01em] truncate">
+                Realtime
+              </h1>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenAskStudio?.()}
+              aria-label="Ask Studio"
+              className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full shrink-0"
+            >
+              <svg viewBox="0 0 24 24" className="w-[21px] h-[21px] fill-current" aria-hidden="true">
+                <path d="M12 2.5C12.75 7.7 16.3 11.25 21.5 12C16.3 12.75 12.75 16.3 12 21.5C11.25 16.3 7.7 12.75 2.5 12C7.7 11.25 11.25 7.7 12 2.5Z" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 px-2 pt-1">
+            {(['48 HRS', '60 MIN'] as const).map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => {
+                  if (chip === realtimeRange) return;
+                  runSubLoad(() => setRealtimeRange(chip), 360);
+                }}
+                className={`studio-filter-chip px-3.5 py-1.5 rounded-[10px] text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                  realtimeRange === chip ? 'is-active' : ''
+                }`}
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {isSubLoading ? (
+          <div role="status" aria-label="Loading realtime" className="min-h-[340px] flex items-center justify-center">
+            <svg viewBox="0 0 40 40" className="studio-view-spinner w-[36px] h-[36px] animate-spin" aria-hidden="true">
+              <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="68 28" />
+            </svg>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            <div className="text-center pt-1">
+              <div className="text-[28px] font-bold text-white tabular-nums leading-none">
+                {rtTotal.toLocaleString()}
+              </div>
+              <div className="text-[13px] text-[#aaaaaa] mt-1">Views</div>
+            </div>
+
+            <RealtimeAxisBarChart
+              bars={rtBars}
+              startLabel={is60 ? '60 minutes ago' : '48 hours ago'}
+              endLabel="Now"
+              color={chartBlue}
+              numberSystem={layout.numberSystem}
+            />
+
+            <div className="space-y-3.5 pt-2 border-t border-white/[0.08]">
+              <h2 className="text-[17px] font-bold text-white tracking-tight">
+                Top traffic sources
+              </h2>
+              <div className="space-y-3.5">
+                {rtSources.map((src, idx) => (
+                  <div
+                    key={`${src.label}-${idx}`}
+                    className="flex items-center justify-between gap-3"
+                  >
+                    <span className="text-[14.5px] text-white truncate">{src.label}</span>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="text-[14.5px] font-semibold text-white tabular-nums">
+                        {formatStudioNumber(src.views, layout.numberSystem)}
+                      </span>
+                      <div className="w-[64px]">
+                        <MiniRealtimeBars
+                          bars={
+                            src.views > 0
+                              ? [0, 0, 0, 1, 0, 0, 2, 0, 5, 0, 0, 1, 0, 0, 3, 0, 1, 0]
+                              : Array(18).fill(0)
+                          }
+                          total={src.views}
+                          color={chartBlue}
+                          heightClass="h-5"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-3.5 pb-6">
       {/* Top Video Analytics Header matching screenshot */}
@@ -447,7 +860,10 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
             <button
               key={t}
               type="button"
-              onClick={() => setSubTab(t)}
+              onClick={() => {
+                if (t === subTab) return;
+                runSubLoad(() => setSubTab(t), 340);
+              }}
               className={`px-2 pb-2.5 pt-1 text-[13.5px] font-semibold capitalize whitespace-nowrap relative transition-colors ${
                 subTab === t ? 'text-white' : 'text-[#9e9e9e] hover:text-[#d4d4d4]'
               }`}
@@ -461,8 +877,16 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
         </div>
       </div>
 
+      {isSubLoading && (
+        <div role="status" aria-label="Loading tab" className="min-h-[360px] flex items-center justify-center">
+          <svg viewBox="0 0 40 40" className="studio-view-spinner w-[38px] h-[38px] animate-spin" aria-hidden="true">
+            <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="68 28" />
+          </svg>
+        </div>
+      )}
+
       {/* OVERVIEW TAB */}
-      {subTab === 'overview' && (
+      {!isSubLoading && subTab === 'overview' && (
         <div className="space-y-4">
           {/* Centered Insight Headline */}
           <div className="text-center px-3 pt-1">
@@ -478,10 +902,13 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
               onScroll={handleCarouselScroll}
               className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-3 px-3"
             >
-              {/* Card 1: Views */}
+              {/* Card 1: Views -> tap opens Views drill-down */}
               <div
-                onClick={() => scrollToCard(0)}
-                className="min-w-[85%] snap-center bg-[#181818] rounded-2xl p-4 border border-white/[0.04]"
+                onClick={() => {
+                  scrollToCard(0);
+                  runSubLoad(() => setDrillDown('views'), 360);
+                }}
+                className="min-w-[85%] snap-center bg-[#181818] rounded-2xl p-4 border border-white/[0.04] cursor-pointer active:scale-[0.99] transition-transform"
               >
                 <div className="text-[13px] text-[#aaaaaa]">Views</div>
                 <div className="flex items-center gap-2 mt-1">
@@ -657,8 +1084,12 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
             />
           </div>
 
-          {/* Real Time Card */}
-          <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
+          {/* Real Time Card -> tap opens Realtime drill-down */}
+          <button
+            type="button"
+            onClick={() => runSubLoad(() => setDrillDown('realtime'), 360)}
+            className="w-full text-left bg-[#181818] rounded-2xl p-4 border border-white/[0.04] active:scale-[0.99] transition-transform"
+          >
             <h3 className="text-[17px] font-bold text-white tracking-tight">
               Real time
             </h3>
@@ -719,12 +1150,12 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
                 ))}
               </div>
             </div>
-          </div>
+          </button>
         </div>
       )}
 
       {/* REACH TAB */}
-      {subTab === 'reach' && (
+      {!isSubLoading && subTab === 'reach' && (
         <div className="space-y-3.5">
           <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
             <div className="text-[13px] text-[#aaaaaa]">
@@ -769,7 +1200,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
       )}
 
       {/* ENGAGEMENT TAB */}
-      {subTab === 'engagement' && (
+      {!isSubLoading && subTab === 'engagement' && (
         <div className="space-y-3.5">
           <div className="grid grid-cols-2 gap-2.5">
             <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
@@ -784,7 +1215,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
             </div>
             <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
               <div className="flex items-center gap-1.5 text-[12.5px] text-[#aaaaaa]">
-                <MessageSquareText className="w-3.5 h-3.5" /> Comments
+                <StudioCommentIcon className="w-[15px] h-[15px]" strokeWidth={1.85} /> Comments
               </div>
               <div className="text-[22px] font-bold text-white tabular-nums mt-1.5">
                 {formatStudioNumber(video.comments, layout.numberSystem)}
@@ -814,7 +1245,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
       )}
 
       {/* AUDIENCE TAB */}
-      {subTab === 'audience' && (
+      {!isSubLoading && subTab === 'audience' && (
         <div className="space-y-3.5">
           {/* Audience insights matching the YouTube Studio Audience report */}
           <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
@@ -867,18 +1298,23 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
             <div className="text-[15px] font-bold text-white">Top geographies</div>
             <div className="text-[12px] text-[#aaaaaa] mt-0.5 mb-3">Views · Since published</div>
             <div className="space-y-3">
-              {[
-                { country: 'India', views: 65.1 },
-                { country: 'Iraq', views: 5.2 },
-                { country: 'Bangladesh', views: 2.4 },
-              ].map((item) => (
-                <div key={item.country}>
+              {(channel.analytics.topGeographies && channel.analytics.topGeographies.length > 0
+                ? channel.analytics.topGeographies.slice(0, 5)
+                : [
+                    { label: 'United States', percent: 38.4 },
+                    { label: 'United Kingdom', percent: 16.2 },
+                    { label: 'Canada', percent: 11.8 },
+                    { label: 'Australia', percent: 9.4 },
+                    { label: 'Germany', percent: 7.6 },
+                  ]
+              ).map((item) => (
+                <div key={item.label}>
                   <div className="mb-1 flex items-center justify-between text-[12.5px]">
-                    <span className="text-[#dddddd]">{item.country}</span>
-                    <span className="font-semibold tabular-nums text-white">{item.views.toFixed(1)}%</span>
+                    <span className="text-[#dddddd]">{item.label}</span>
+                    <span className="font-semibold tabular-nums text-white">{item.percent.toFixed(1)}%</span>
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#303030]">
-                    <div className="h-full rounded-full bg-[#a855f7]" style={{ width: `${item.views}%` }} />
+                    <div className="h-full rounded-full bg-[#a855f7]" style={{ width: `${Math.min(100, item.percent)}%` }} />
                   </div>
                 </div>
               ))}
@@ -932,7 +1368,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
       )}
 
       {/* REVENUE TAB (Monetized Channels Only) */}
-      {subTab === 'revenue' && isMonetized && (
+      {!isSubLoading && subTab === 'revenue' && isMonetized && (
         <div className="space-y-3.5">
           <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.04]">
             <div className="flex items-center justify-between">
