@@ -8,7 +8,7 @@ import {
   CircleDollarSign,
   Globe,
   Pencil,
-  Share2,
+  Forward,
   Play,
   Heart,
   MessageSquareText,
@@ -213,7 +213,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full bg-[#f0f1f2] dark:bg-[#242424] hover:bg-[#e6e7e8] dark:hover:bg-white/10 active:scale-95 transition-all"
+            className="w-9 h-9 -ml-1 flex items-center justify-center active:scale-95 transition-all"
             aria-label="Back"
           >
             <ArrowLeft className="w-[22px] h-[22px] text-[#0f0f0f] dark:text-white" strokeWidth={2.4} />
@@ -223,7 +223,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
               type="button"
               onClick={() => onOpenAskStudio?.()}
               aria-label="Ask Studio"
-              className="w-9 h-9 flex items-center justify-center rounded-full bg-[#f0f1f2] dark:bg-[#242424] text-[#0f0f0f] dark:text-white hover:bg-[#e6e7e8] dark:hover:bg-white/10 active:scale-95 transition-all"
+              className="w-9 h-9 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -236,7 +236,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
             </button>
             <button
               type="button"
-              className="w-9 h-9 flex items-center justify-center rounded-full bg-[#f0f1f2] dark:bg-[#242424] hover:bg-[#e6e7e8] dark:hover:bg-white/10 text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
+              className="w-9 h-9 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
               aria-label="Edit video"
             >
               <Pencil className="w-[22px] h-[22px] stroke-[2]" />
@@ -248,15 +248,15 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
                   navigator.clipboard.writeText(video.title).catch(() => {});
                 }
               }}
-              className="w-9 h-9 flex items-center justify-center rounded-full bg-[#f0f1f2] dark:bg-[#242424] hover:bg-[#e6e7e8] dark:hover:bg-white/10 text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
+              className="w-9 h-9 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
               aria-label="Share video"
             >
-              <Share2 className="w-[19px] h-[19px] stroke-[1.8]" />
+              <Forward className="w-[22px] h-[22px] stroke-[2.2]" />
             </button>
             <button
               type="button"
               onClick={onBack}
-              className="w-9 h-9 flex items-center justify-center rounded-full bg-[#f0f1f2] dark:bg-[#242424] hover:bg-[#e6e7e8] dark:hover:bg-white/10 text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
+              className="w-9 h-9 flex items-center justify-center text-[#0f0f0f] dark:text-white active:scale-95 transition-all"
               aria-label="Watch on YouTube"
             >
               <span className="w-[22px] h-[16px] rounded-[4px] border-[1.6px] border-current flex items-center justify-center">
