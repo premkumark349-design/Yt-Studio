@@ -623,7 +623,7 @@ export default function App() {
                 }}
                 data-nav-item
                 className={`h-full min-w-0 flex flex-col items-center justify-center gap-[3px] transition-colors ${
-                  isActive ? 'text-[#0f0f0f]' : 'text-[#303030] hover:text-black'
+                  isActive ? 'text-[#0f0f0f]' : 'text-[#303030]'
                 }`}
               >
                 <span className="w-[30px] h-[30px] flex items-center justify-center shrink-0">
