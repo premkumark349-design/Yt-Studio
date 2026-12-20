@@ -48,6 +48,13 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Generate Android launcher icon
+        run: |
+          npm install --no-save --legacy-peer-deps sharp @capacitor/assets
+          mkdir -p assets
+          node -e "require('sharp')('assets/icon.svg').resize(1024, 1024).png().toFile('assets/icon.png')"
+          npx capacitor-assets generate --android --iconBackgroundColor '#FFFFFF' --iconBackgroundColorDark '#FFFFFF'
+
       - name: Build debug APK
         run: |
           cd android
