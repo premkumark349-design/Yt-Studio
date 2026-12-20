@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Search,
-  BarChart2,
   Heart,
   Globe,
   Lock,
@@ -14,7 +13,7 @@ import {
   Share2,
   Play,
 } from 'lucide-react';
-import { StudioCommentIcon } from './StudioIcons';
+import { StudioCommentIcon, StudioViewsIcon } from './StudioIcons';
 import { ChannelProfile, LayoutConfig, VideoItem } from '../types/studio';
 import { formatStudioNumber, isSafeMediaUrl } from '../utils/format';
 
@@ -134,7 +133,7 @@ export const ContentView: React.FC<ContentViewProps> = ({
   return (
     <div data-theme-surface="content" className="space-y-3 pb-4 relative">
       {/* Sticky Content toolbar: stays pinned while only the top Studio header scrolls away */}
-      <div className="content-toolbar sticky top-0 z-20 studio-subpage-header -mx-4 px-4 lg:-mx-6 lg:px-6 -mt-2 pt-2 pb-2.5 border-b border-white/[0.06] space-y-2.5">
+      <div className="content-toolbar sticky top-0 z-20 studio-subpage-header -mx-4 px-4 lg:-mx-6 lg:px-6 -mt-2 pt-[calc(8px+env(safe-area-inset-top))] pb-2.5 border-b border-white/[0.06] space-y-2.5">
       {/* Inline search bar when top-bar search icon is tapped */}
       {searchOpen && (
         <div className="content-search-bar flex items-center gap-2 bg-[#1f1f1f] border border-white/10 rounded-xl px-3 py-2">
@@ -420,7 +419,7 @@ export const ContentView: React.FC<ContentViewProps> = ({
 
                     {/* Views + Published age */}
                     <div className="content-meta-text mt-1 flex items-center gap-1.5 text-[13.5px] text-[#aaaaaa] tabular-nums">
-                      <BarChart2 className="content-icon w-[16px] h-[16px] text-[#aaaaaa] shrink-0" strokeWidth={1.9} />
+                      <StudioViewsIcon className="content-icon w-[16px] h-[16px] text-[#aaaaaa] shrink-0" strokeWidth={1.9} />
                       <span>
                         {formatStudioNumber(video.views, layout.numberSystem)}
                       </span>
@@ -505,7 +504,7 @@ export const ContentView: React.FC<ContentViewProps> = ({
               }}
               className="w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl hover:bg-white/[0.06] text-[14px] text-[#f1f1f1]"
             >
-              <BarChart2 className="w-4 h-4 text-[#cccccc]" />
+              <StudioViewsIcon className="w-4 h-4 text-[#cccccc]" strokeWidth={1.9} />
               View video analytics
             </button>
             <button

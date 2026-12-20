@@ -265,8 +265,22 @@ export default function App() {
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const applyTheme = () => {
       const resolved = theme === 'system' ? (media.matches ? 'dark' : 'light') : theme;
+      const surfaceBg = resolved === 'light' ? '#ffffff' : '#0f0f0f';
       document.documentElement.dataset.theme = resolved;
       document.documentElement.style.colorScheme = resolved;
+      document.body.style.backgroundColor = surfaceBg;
+
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', surfaceBg);
+      }
+      const statusMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+      if (statusMeta) {
+        statusMeta.setAttribute(
+          'content',
+          resolved === 'light' ? 'default' : 'black-translucent'
+        );
+      }
     };
     applyTheme();
     if (theme !== 'system') return;
@@ -990,7 +1004,7 @@ export default function App() {
         onTouchMoveCapture={handleEdgeTouchMove}
         onTouchEndCapture={handleEdgeTouchEnd}
         onTouchCancelCapture={handleEdgeTouchEnd}
-        className={`flex flex-col min-h-screen bg-[#0f0f0f] relative ${
+        className={`flex flex-col min-h-[100dvh] bg-[#0f0f0f] relative ${
           useMobileFrame
             ? 'w-full lg:w-[412px] lg:min-h-[820px] lg:max-h-[880px] lg:rounded-[34px] lg:border lg:border-white/15 lg:shadow-2xl lg:overflow-hidden'
             : 'w-full'
@@ -1031,7 +1045,7 @@ export default function App() {
         <>
         {/* TOP HEADER BAR (Matches Screenshot) — scrolls up naturally with the page */}
         {!isInSubView && !useMobileFrame && (
-          <header className="app-top-header relative z-30 h-[56px] bg-[#0f0f0f] px-4 flex items-center justify-between border-b border-white/[0.06] shrink-0">
+          <header className="app-top-header relative z-30 h-[calc(56px+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] bg-[#0f0f0f] px-4 flex items-center justify-between border-b border-white/[0.06] shrink-0">
             {/* Top-left Studio Logo -> The ONLY trigger for Studio Customization */}
             <button
               type="button"
@@ -1217,7 +1231,7 @@ export default function App() {
           {/* Pull-to-refresh floating Material spinner */}
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed left-0 right-0 top-[56px] z-40 flex justify-center lg:absolute lg:top-0"
+            className="pointer-events-none fixed left-0 right-0 top-[calc(56px+env(safe-area-inset-top))] z-40 flex justify-center lg:absolute lg:top-0"
             style={{
               transform: `translateY(${
                 isRefreshing || pullDistance > 0

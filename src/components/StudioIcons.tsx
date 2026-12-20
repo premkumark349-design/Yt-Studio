@@ -29,3 +29,26 @@ export const StudioCommentIcon: React.FC<StudioIconProps> = ({
     <line x1="7.4" y1="12" x2="13.8" y2="12" />
   </svg>
 );
+
+/**
+ * Screenshot-matched YouTube Studio views icon:
+ * L-shaped axes with three vertical bar strokes.
+ */
+export const StudioViewsIcon: React.FC<StudioIconProps> = ({
+  className = 'w-[19px] h-[19px]',
+  strokeWidth = 1.9,
+}) => (
+  <svg
+    aria-label="Views"
+    viewBox="0 0 24 24"
+    className={className}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={strokeWidth}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M4 4v16h16" />
+    <path d="M8.5 16.5v-4.5 M12.5 16.5V7 M16.5 16.5v-6.5" />
+  </svg>
+);

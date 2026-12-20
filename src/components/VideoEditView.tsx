@@ -297,7 +297,7 @@ export const VideoEditView: React.FC<VideoEditViewProps> = ({
 
   // Sub-page top header helper
   const renderSubHeader = (title: string) => (
-    <header className="sticky top-0 z-20 video-edit-header flex items-center gap-3 px-3 h-[56px] shrink-0">
+    <header className="sticky top-0 z-20 video-edit-header flex items-center gap-3 px-3 h-[calc(56px+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] shrink-0">
       <button
         type="button"
         onClick={handleSubBack}
@@ -824,7 +824,7 @@ export const VideoEditView: React.FC<VideoEditViewProps> = ({
   return (
     <div className="video-edit-surface flex-1 w-full min-h-full flex flex-col">
       {/* Top Bar */}
-      <header className="sticky top-0 z-20 video-edit-header flex items-center justify-between px-3 h-[56px] shrink-0">
+      <header className="sticky top-0 z-20 video-edit-header flex items-center justify-between px-3 h-[calc(56px+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"

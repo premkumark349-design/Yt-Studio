@@ -154,7 +154,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
     return (
       <div data-theme-surface="analytics" className="space-y-4 pb-6">
-        <div className="sticky top-0 z-20 studio-subpage-header -mx-4 px-2 pt-1 pb-2">
+        <div className="sticky top-0 z-20 studio-subpage-header -mx-4 px-2 pt-[calc(4px+env(safe-area-inset-top))] pb-2">
           <div className="flex items-center justify-between h-[48px]">
             <div className="flex items-center gap-2 min-w-0">
               <button
@@ -647,7 +647,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   return (
     <div data-theme-surface="analytics" className="space-y-3.5 pb-4">
       {/* Sub-navigation bar: stays pinned while only the top Studio header scrolls away */}
-      <div className="sticky top-0 z-20 studio-subpage-header flex items-center gap-5 border-b border-[#e5e5e5] -mx-4 px-4 lg:-mx-6 lg:px-6 -mt-2 pt-2.5 overflow-x-auto no-scrollbar">
+      <div className="sticky top-0 z-20 studio-subpage-header flex items-center gap-5 border-b border-[#e5e5e5] -mx-4 px-4 lg:-mx-6 lg:px-6 -mt-2 pt-[calc(10px+env(safe-area-inset-top))] overflow-x-auto no-scrollbar">
         {subTabs.map((tab) => (
           <button
             key={tab.id}

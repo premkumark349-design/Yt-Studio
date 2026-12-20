@@ -10,7 +10,7 @@ import {
   ArrowUp,
   X,
 } from 'lucide-react';
-import { StudioCommentIcon } from './StudioIcons';
+import { StudioCommentIcon, StudioViewsIcon } from './StudioIcons';
 import {
   ChannelProfile,
   DashboardSectionId,
@@ -216,7 +216,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           />
                         )}
                         <span className="flex items-center gap-2">
-                          <svg aria-label="Views" viewBox="0 0 24 24" className="w-[19px] h-[19px] text-[#f1f1f1] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4v16h16" /><path d="M8.5 16.5v-4.5 M12.5 16.5V7 M16.5 16.5v-6.5" /></svg>
+                          <StudioViewsIcon className="w-[19px] h-[19px] text-[#f1f1f1] shrink-0" strokeWidth={1.9} />
                           {formatStudioNumber(video.views, layout.numberSystem)}
                         </span>
                         <span className="flex items-center gap-2">

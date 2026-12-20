@@ -279,7 +279,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
     return (
       <div className="space-y-3.5 pb-6">
         {/* Top bar pinned flush at top — exact screenshot match */}
-        <div className="sticky top-0 z-20 studio-subpage-header flex items-center justify-between -mx-4 px-2.5 lg:-mx-6 lg:px-4 -mt-2 h-[56px]">
+        <div className="sticky top-0 z-20 studio-subpage-header flex items-center justify-between -mx-4 px-2.5 lg:-mx-6 lg:px-4 -mt-2 h-[calc(56px+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)]">
           <button
             type="button"
             onClick={onBack}
@@ -550,7 +550,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
 
     return (
       <div className="space-y-4 pb-6">
-        <div className="sticky top-0 z-20 studio-subpage-header -mx-4 px-2 pt-1 pb-2">
+        <div className="sticky top-0 z-20 studio-subpage-header -mx-4 px-2 pt-[calc(4px+env(safe-area-inset-top))] pb-2">
           <div className="flex items-center justify-between h-[48px]">
             <div className="flex items-center gap-2 min-w-0">
               <button
@@ -707,7 +707,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
 
     return (
       <div className="space-y-4 pb-6">
-        <div className="sticky top-0 z-20 studio-subpage-header -mx-4 px-2 pt-1 pb-2">
+        <div className="sticky top-0 z-20 studio-subpage-header -mx-4 px-2 pt-[calc(4px+env(safe-area-inset-top))] pb-2">
           <div className="flex items-center justify-between h-[48px]">
             <div className="flex items-center gap-2 min-w-0">
               <button
@@ -817,7 +817,7 @@ export const VideoDetailView: React.FC<VideoDetailViewProps> = ({
   return (
     <div className="space-y-3.5 pb-6">
       {/* Top Video Analytics Header matching screenshot */}
-      <div className="sticky top-0 z-20 bg-[#0f0f0f]/95 backdrop-blur-md -mx-3 px-3 pt-1">
+      <div className="sticky top-0 z-20 bg-[#0f0f0f]/95 backdrop-blur-md -mx-3 px-3 pt-[calc(4px+env(safe-area-inset-top))]">
         <div className="flex items-center gap-2.5 py-2">
           <button
             type="button"

@@ -38,7 +38,7 @@ jobs:
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.studioanalyticspro.app",
-            "appName": "Studio Analytics Pro",
+            "appName": "YT Studio",
             "webDir": "dist",
             "server": {
               "androidScheme": "https"
