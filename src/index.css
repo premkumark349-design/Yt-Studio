@@ -472,11 +472,14 @@ html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-up-badge sv
 /* Subscriber count typography matching YouTube Sans style and compact screenshot proportions. */
 html [data-theme-surface="dashboard"] .dashboard-subscriber-count {
   font-family: var(--font-studio-sans);
-  font-size: 31px;
+  font-size: 27px;
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
   font-variant-numeric: proportional-nums;
+}
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-subscriber-count {
+  color: #0f0f0f !important;
 }
 
 /* Dashboard video title/caption strip: keep the thumbnail row pure white in Light Theme. */
