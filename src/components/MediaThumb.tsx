@@ -96,7 +96,7 @@ export const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
 
   const dims =
     size === 'dashboard'
-      ? 'w-[54px] h-[72px] rounded-[8px]'
+      ? 'w-[46px] h-[61px] rounded-[6px]'
       : size === 'xs'
       ? 'w-11 h-11 rounded-md'
       : size === 'sm'

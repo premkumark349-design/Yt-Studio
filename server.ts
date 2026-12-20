@@ -783,7 +783,17 @@ async function fetchYouTubeChannelData(rawUrl: string) {
         video.likes = stats.likes;
         video.comments = stats.comments;
         if (stats.views > 0) video.views = stats.views;
-        if (stats.duration) video.duration = stats.duration;
+        if (stats.duration) {
+          video.duration = stats.duration;
+          const parts = stats.duration.split(':').map((n) => parseInt(n, 10) || 0);
+          const totalSecs =
+            parts.length === 3
+              ? parts[0] * 3600 + parts[1] * 60 + parts[2]
+              : parts[0] * 60 + (parts[1] || 0);
+          if (totalSecs > 0) {
+            video.isShort = totalSecs <= 62;
+          }
+        }
       }
     }
   }
@@ -976,7 +986,7 @@ async function startServer() {
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false, ws: false },
       appType: 'spa',
     });
     app.use(vite.middlewares);

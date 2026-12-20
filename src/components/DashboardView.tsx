@@ -154,7 +154,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       const latestVideos = channel.videos.slice(0, 3);
       return (
         <section key="latestContent">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-2.5">
             <h2 className="text-[21px] font-bold text-[#f1f1f1] tracking-[-0.015em]">
               Latest published content
             </h2>
@@ -176,7 +176,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </p>
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {latestVideos.map((video) => {
                 const isExpanded = !!expandedIds[video.id];
                 const isLowViews = video.views <= 5;
@@ -188,27 +188,29 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onSelectVideo(video)}
-                      className="w-full text-left flex items-center gap-4 px-4 py-3.5 hover:bg-white/[0.02] transition-colors"
+                      className="w-full text-left flex items-center gap-3 px-3.5 py-2 hover:bg-white/[0.02] transition-colors"
                     >
-                      <VideoThumbnail
-                        src={video.thumbnail}
-                        title={video.title}
-                        palette={video.thumbnailPalette}
-                        isShort={video.isShort}
-                        size="dashboard"
-                      />
+                      <div className="w-[78px] shrink-0 flex items-center justify-center">
+                        <VideoThumbnail
+                          src={video.thumbnail}
+                          title={video.title}
+                          palette={video.thumbnailPalette}
+                          isShort={video.isShort}
+                          size="dashboard"
+                        />
+                      </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[15.5px] font-normal text-[#f1f1f1] truncate leading-snug">
+                        <div className="text-[15px] font-normal text-[#f1f1f1] truncate leading-snug">
                           {video.title}
                         </div>
-                        <div className="text-[14px] text-[#aaaaaa] mt-1.5 truncate">
+                        <div className="text-[13.5px] text-[#aaaaaa] mt-1 truncate">
                           {video.publishedLabel}
                         </div>
                       </div>
                     </button>
 
-                    <div className="mx-4 flex items-center justify-between py-3 border-t border-white/[0.08]">
-                      <div className="flex items-center gap-5 text-[14.5px] text-[#e5e5e5] tabular-nums">
+                    <div className="mx-4 flex items-center justify-between py-2 border-t border-white/[0.08]">
+                      <div className="flex items-center gap-5 text-[14px] text-[#e5e5e5] tabular-nums">
                         {channel.mode === 'monetized' && (
                           <CircleDollarSign
                             aria-label="Monetized"
@@ -216,17 +218,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           />
                         )}
                         <span className="flex items-center gap-2">
-                          <StudioViewsIcon className="w-[19px] h-[19px] text-[#f1f1f1] shrink-0" strokeWidth={1.9} />
+                          <StudioViewsIcon className="w-[18px] h-[18px] text-[#f1f1f1] shrink-0" strokeWidth={1.9} />
                           {formatStudioNumber(video.views, layout.numberSystem)}
                         </span>
                         <span className="flex items-center gap-2">
-                          <Heart className="w-[19px] h-[19px] text-[#f1f1f1] shrink-0" strokeWidth={1.85} />
+                          <Heart className="w-[18px] h-[18px] text-[#f1f1f1] shrink-0" strokeWidth={1.85} />
                           {video.likesUnavailable
                             ? '–'
                             : formatStudioNumber(video.likes, layout.numberSystem)}
                         </span>
                         <span className="flex items-center gap-2">
-                          <StudioCommentIcon className="w-[20px] h-[20px] text-[#f1f1f1] shrink-0" strokeWidth={1.75} />
+                          <StudioCommentIcon className="w-[19px] h-[19px] text-[#f1f1f1] shrink-0" strokeWidth={1.75} />
                           {formatStudioNumber(
                             video.comments,
                             layout.numberSystem
@@ -237,7 +239,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         type="button"
                         onClick={() => toggleExpand(video.id)}
                         aria-label={isExpanded ? 'Collapse metrics' : 'Expand metrics'}
-                        className="dashboard-expand-button w-8 h-8 -mr-1.5 flex items-center justify-center rounded-full text-[#aaaaaa] hover:text-white hover:bg-white/5 transition-colors"
+                        className="dashboard-expand-button w-7 h-7 -mr-1 flex items-center justify-center rounded-full text-[#aaaaaa] hover:text-white hover:bg-white/5 transition-colors"
                       >
                         {isExpanded ? (
                           <ChevronUp className="w-5 h-5" strokeWidth={1.9} />

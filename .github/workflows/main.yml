@@ -40,12 +40,14 @@ jobs:
             "appId": "com.studioanalyticspro.app",
             "appName": "YT Studio",
             "webDir": "dist",
+            "backgroundColor": "#FFFFFF",
             "server": {
               "androidScheme": "https"
             }
           }
           EOF
           npx cap add android
+          node scripts/configure-android-edge-to-edge.mjs
           npx cap sync android
 
       - name: Generate Android launcher icon
