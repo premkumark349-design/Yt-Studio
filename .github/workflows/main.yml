@@ -28,7 +28,7 @@ jobs:
         run: npm install --legacy-peer-deps
 
       - name: Install Capacitor Android tools
-        run: npm install --no-save --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+        run: npm install --no-save --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 sharp @capacitor/assets
 
       - name: Build web app
         run: npm run build
@@ -50,7 +50,6 @@ jobs:
 
       - name: Generate Android launcher icon
         run: |
-          npm install --no-save --legacy-peer-deps sharp @capacitor/assets
           mkdir -p assets
           node -e "require('sharp')('assets/icon.svg').resize(1024, 1024).png().toFile('assets/icon.png')"
           npx capacitor-assets generate --android --iconBackgroundColor '#FFFFFF' --iconBackgroundColorDark '#FFFFFF'
