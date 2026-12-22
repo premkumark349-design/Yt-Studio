@@ -152,55 +152,54 @@ export const EarnView: React.FC<EarnViewProps> = ({
           </h1>
         </div>
 
-        {/* Payment status and next-payment progress */}
-        <div className="space-y-6">
-          <div className="rounded-[26px] bg-[#242424] px-5 py-5 space-y-3.5">
-            <div className="text-[18px] font-bold leading-snug text-[#ffffff]">
-              A payment is headed your way!
+        {/* Payment & Monthly Earnings Hero Block (Dark Theme) */}
+        <div className="bg-[#181818] rounded-2xl p-4 border border-white/[0.06] space-y-4">
+          {/* Your payment was sent / $0.00 */}
+          <div className="pb-3.5 border-b border-white/[0.08]">
+            <div className="text-[13px] font-medium text-[#cccccc]">
+              {statusLabel}
             </div>
-            <div className="text-[15px] text-[#aaaaaa]">
-              Expect a payment {earnings.nextPayoutDate}
-            </div>
-            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 pt-1">
-              <span className="text-[36px] font-bold leading-none tracking-tight tabular-nums text-[#ffffff]">
-                {formatCurrency(earnings.balanceAmount, earnings.currency)}
-              </span>
-              <span className="text-[15px] text-[#aaaaaa]">minus taxes</span>
+            <div className="text-[36px] font-bold text-[#ffffff] tabular-nums tracking-tight leading-none mt-1.5">
+              {formatCurrency(paymentSentAmount, earnings.currency)}
             </div>
           </div>
 
-          <div className="space-y-2.5">
-            <div className="text-[16px] leading-snug text-[#aaaaaa]">
-              Progress towards your next payment
+          {/* November earnings (i) / $738.04 / Teal Progress Bar / Payment minimum */}
+          <div>
+            <div className="flex items-center gap-1.5 text-[13px] text-[#aaaaaa]">
+              <span>{monthLabel}</span>
+              <button
+                type="button"
+                onClick={() => setShowEarningsInfo((v) => !v)}
+                aria-label="Earnings information"
+                className="text-[#aaaaaa] hover:text-white transition-colors"
+              >
+                <Info className="w-3.5 h-3.5" />
+              </button>
             </div>
-            <div className="text-[36px] font-bold leading-none tracking-tight tabular-nums text-[#ffffff]">
+            <div className="text-[20px] font-bold text-[#ffffff] tabular-nums tracking-tight mt-0.5">
               {formatCurrency(monthAmount, earnings.currency)}
             </div>
-            <div className="mt-3 h-[9px] w-full overflow-hidden rounded-full bg-[#2f2f2f]">
-              <div
-                className="h-full rounded-full bg-[#2ec4b6] transition-all duration-300"
-                style={{ width: `${barPct}%` }}
-              />
-            </div>
-            <div className="text-[15px] text-[#aaaaaa] tabular-nums">
-              Payment minimum: {formatCurrency(threshold, earnings.currency)}
-            </div>
+
             {showEarningsInfo && (
-              <div className="rounded-xl bg-[#242424] px-3 py-2 text-[12px] leading-snug text-[#cccccc]">
+              <div className="mt-2 bg-[#242424] rounded-lg px-3 py-2 text-[11.5px] text-[#cccccc] leading-snug">
                 Finalized earnings are transferred to AdSense for YouTube
                 between the 7th and 12th of each month. Next payout:{' '}
                 {earnings.nextPayoutDate}.
               </div>
             )}
-            <button
-              type="button"
-              onClick={() => setShowEarningsInfo((v) => !v)}
-              aria-label="Earnings information"
-              className="inline-flex items-center gap-1.5 text-[12px] text-[#aaaaaa] hover:text-white transition-colors"
-            >
-              <Info className="h-3.5 w-3.5" />
-              Earnings information
-            </button>
+
+            {/* Full-width Teal Progress Bar */}
+            <div className="mt-3.5 h-[5px] w-full bg-[#2f2f2f] rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#26a69a] transition-all duration-300"
+                style={{ width: `${barPct}%` }}
+              />
+            </div>
+
+            <div className="mt-2 text-[12.5px] text-[#aaaaaa] tabular-nums">
+              Payment minimum: {formatCurrency(threshold, earnings.currency)}
+            </div>
           </div>
         </div>
 
