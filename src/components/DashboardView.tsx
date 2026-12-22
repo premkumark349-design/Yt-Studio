@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ArrowDownCircle,
   Heart,
-  CircleDollarSign,
   ArrowUp,
   X,
 } from 'lucide-react';
@@ -211,12 +210,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                     <div className="mx-4 flex items-center justify-between py-2 border-t border-white/[0.08]">
                       <div className="flex items-center gap-5 text-[14px] text-[#e5e5e5] tabular-nums">
-                        {channel.mode === 'monetized' && (
-                          <CircleDollarSign
-                            aria-label="Monetized"
-                            className="w-[18px] h-[18px] text-[#2ba640] shrink-0"
-                          />
-                        )}
                         <span className="flex items-center gap-2">
                           <StudioViewsIcon className="w-[18px] h-[18px] text-[#f1f1f1] shrink-0" strokeWidth={1.9} />
                           {formatStudioNumber(video.views, layout.numberSystem)}
