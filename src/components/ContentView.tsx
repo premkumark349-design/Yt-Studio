@@ -8,7 +8,6 @@ import {
   SlidersHorizontal,
   ChevronDown,
   MoreVertical,
-  CircleDollarSign,
   X,
   Share2,
   Play,
@@ -121,7 +120,6 @@ export const ContentView: React.FC<ContentViewProps> = ({
     return list;
   }, [channel.videos, formatFilter, visibilityFilter, viewsFilter, sortBy, query]);
 
-  const isMonetized = channel.mode === 'monetized';
   const isCompact = layout.density === 'compact';
 
   const hasActiveFilter =
@@ -435,13 +433,6 @@ export const ContentView: React.FC<ContentViewProps> = ({
                         <Link2 className="content-icon w-[17px] h-[17px] text-[#aaaaaa] shrink-0" strokeWidth={1.75} />
                       ) : (
                         <Lock className="content-icon w-[17px] h-[17px] text-[#aaaaaa] shrink-0" strokeWidth={1.75} />
-                      )}
-
-                      {isMonetized && (
-                        <CircleDollarSign
-                          aria-label="Monetized"
-                          className="w-[17px] h-[17px] text-[#2ba640] shrink-0"
-                        />
                       )}
 
                       <span className="flex items-center gap-1">
