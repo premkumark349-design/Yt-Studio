@@ -1372,7 +1372,7 @@ export default function App() {
       </div>
 
       {showMonetizationWelcome && activeChannel.mode === 'monetized' && (
-        <div className="fixed inset-0 z-[100] h-[100dvh] w-screen overflow-hidden bg-[#17121d]">
+        <div className="monetization-welcome-overlay fixed inset-0 z-[100] h-[100dvh] w-screen overflow-hidden bg-[#17121d]">
           <div className="relative flex h-full min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#31005f] via-[#26003f] to-[#171717] px-6 pb-[max(28px,env(safe-area-inset-bottom))] pt-[max(42px,env(safe-area-inset-top))] text-center text-white">
             {/* Festive hand-drawn accents from the reference screen */}
             <div className="pointer-events-none absolute left-[8%] top-[11%] -rotate-12 text-5xl font-light text-white">〰</div>
