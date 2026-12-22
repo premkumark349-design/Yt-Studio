@@ -110,34 +110,36 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       ];
 
       return (
-        <section key="channelAnalytics">
-          <div className="flex items-baseline justify-between mb-3">
-            <h2 className="text-[21px] font-bold text-[#f1f1f1] tracking-[-0.015em]">
+        <section key="channelAnalytics" className="pb-[4px]">
+          <div className="flex items-baseline justify-between mb-[12px]">
+            <h2 className="text-[18.5px] font-bold leading-[1.2] text-[#f1f1f1] tracking-[-0.015em]">
               Channel analytics
             </h2>
             <button
               type="button"
               onClick={() => onNavigateTab('analytics')}
-              className="text-[14px] text-[#aaaaaa] hover:text-white transition-colors"
+              className="text-[13px] text-[#aaaaaa] hover:text-white transition-colors"
             >
               {channel.analytics.dateRangeLabel}
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-[9px]">
             {metricCards.map((m) => (
               <button
                 key={m.label}
                 type="button"
                 onClick={() => onNavigateTab('analytics')}
-                className={`dashboard-metric-card text-left bg-[#1a1a1a] hover:bg-[#232323] active:scale-[0.99] transition-all rounded-[14px] ${cardPad} border border-white/[0.05]`}
+                className={`dashboard-metric-card text-left bg-[#1a1a1a] hover:bg-[#232323] active:scale-[0.99] transition-all rounded-[12px] ${
+                  isCompact ? 'px-3.5 pt-[13px] pb-[14px]' : 'px-4 pt-[16px] pb-[17px]'
+                } border border-white/[0.06]`}
               >
-                <div className="text-[13.5px] text-[#aaaaaa] truncate">
+                <div className="dashboard-metric-label text-[12.5px] leading-[1.2] font-normal text-[#aaaaaa] truncate">
                   {m.label}
                 </div>
                 <div
-                  className={`mt-2 font-studio-sans font-bold tracking-[-0.02em] text-[#ffffff] leading-none ${
-                    isCompact ? 'text-[23px]' : 'text-[25px]'
+                  className={`dashboard-metric-value mt-[7px] font-studio-sans font-bold tracking-[-0.015em] text-[#ffffff] leading-[1.15] ${
+                    isCompact ? 'text-[18px]' : 'text-[19.5px]'
                   }`}
                 >
                   {m.value}
@@ -154,18 +156,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       return (
         <section key="latestContent">
           <div className="flex items-center justify-between mb-2.5">
-            <h2 className="text-[21px] font-bold text-[#f1f1f1] tracking-[-0.015em]">
+            <h2 className="text-[18.5px] font-bold leading-[1.2] text-[#f1f1f1] tracking-[-0.015em]">
               Latest published content
             </h2>
-            {channel.videos.length > 3 && (
-              <button
-                type="button"
-                onClick={() => onNavigateTab('content')}
-                className="text-[13.5px] text-[#aaaaaa] hover:text-white transition-colors"
-              >
-                View all
-              </button>
-            )}
           </div>
 
           {latestVideos.length === 0 ? (

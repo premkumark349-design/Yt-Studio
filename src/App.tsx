@@ -632,6 +632,126 @@ export default function App() {
     setPullDistance(damped);
   };
 
+  const getRealisticViewBump = (views: number, idx: number, isFocused: boolean): number => {
+    const recencyFactor = isFocused ? 1 : idx === 0 ? 1 : idx === 1 ? 0.55 : idx === 2 ? 0.3 : 0.08;
+    if (views <= 20) return isFocused || idx === 0 ? 1 : 0;
+    if (views < 500) {
+      return Math.max(
+        isFocused || idx === 0 ? 1 : 0,
+        Math.round((1 + Math.random() * 4) * recencyFactor)
+      );
+    }
+    if (views < 5000) {
+      return Math.max(
+        isFocused || idx === 0 ? 3 : 0,
+        Math.round((6 + Math.random() * 18) * recencyFactor)
+      );
+    }
+    if (views < 50000) {
+      return Math.max(
+        isFocused || idx === 0 ? 15 : 0,
+        Math.round((30 + Math.random() * 110) * recencyFactor)
+      );
+    }
+    if (views < 500000) {
+      return Math.max(
+        isFocused || idx === 0 ? 40 : 0,
+        Math.round((80 + Math.random() * 240) * recencyFactor)
+      );
+    }
+    return Math.max(
+      isFocused || idx === 0 ? 90 : 0,
+      Math.round((140 + Math.random() * 480) * recencyFactor)
+    );
+  };
+
+  const applyRealisticRefreshBump = (targetChannelId: string, targetVideoId: string | null) => {
+    setChannels((prev) =>
+      prev.map((ch) => {
+        if (ch.id !== targetChannelId) return ch;
+
+        let totalAddedViews = 0;
+        let totalAddedLikes = 0;
+
+        const nextVideos = ch.videos.map((video, idx) => {
+          const isFocused = !!targetVideoId && video.id === targetVideoId;
+          const shouldBump =
+            isFocused || idx < 3 || Math.random() < 0.35;
+          if (!shouldBump) return video;
+
+          const viewBump = getRealisticViewBump(video.views, idx, isFocused);
+          if (viewBump <= 0) return video;
+
+          const likeBump =
+            !video.likesUnavailable && Math.random() < 0.45
+              ? Math.max(1, Math.round(viewBump * (0.008 + Math.random() * 0.018)))
+              : 0;
+
+          totalAddedViews += viewBump;
+          totalAddedLikes += likeBump;
+
+          const nextRealtimeBars =
+            video.realtime48hBars && video.realtime48hBars.length > 0
+              ? video.realtime48hBars.map((val, bIdx, arr) =>
+                  bIdx === arr.length - 1 ? val + viewBump : val
+                )
+              : video.realtime48hBars;
+
+          return {
+            ...video,
+            views: video.views + viewBump,
+            realtimeViews48h: video.realtimeViews48h + viewBump,
+            likes: video.likes + likeBump,
+            realtime48hBars: nextRealtimeBars,
+          };
+        });
+
+        if (totalAddedViews <= 0) {
+          totalAddedViews = Math.max(5, Math.round(8 + Math.random() * 20));
+        }
+
+        const watchHoursBump =
+          Math.random() < Math.min(0.85, totalAddedViews * 0.004)
+            ? Math.max(1, Math.round(totalAddedViews * 0.003))
+            : 0;
+        const engagedBump = Math.round(totalAddedViews * (0.48 + Math.random() * 0.14));
+        const subBump =
+          !ch.subscribersUnavailable && totalAddedViews >= 40 && Math.random() < 0.25 ? 1 : 0;
+
+        const nextViewsSeries =
+          ch.analytics.viewsSeries.length > 0
+            ? ch.analytics.viewsSeries.map((val, i, arr) =>
+                i === arr.length - 1 ? val + totalAddedViews : val
+              )
+            : ch.analytics.viewsSeries;
+
+        const nextRealtimeBars =
+          ch.analytics.realtime48hBars.length > 0
+            ? ch.analytics.realtime48hBars.map((val, i, arr) =>
+                i === arr.length - 1 ? val + totalAddedViews : val
+              )
+            : ch.analytics.realtime48hBars;
+
+        return {
+          ...ch,
+          subscribers: ch.subscribers + subBump,
+          videos: nextVideos,
+          analytics: {
+            ...ch.analytics,
+            views28d: ch.analytics.views28d + totalAddedViews,
+            realtimeViews48h: ch.analytics.realtimeViews48h + totalAddedViews,
+            engagedViews28d: ch.analytics.engagedViews28d + engagedBump,
+            watchTimeHours28d: ch.analytics.watchTimeHours28d + watchHoursBump,
+            likes28d: ch.analytics.likes28d + totalAddedLikes,
+            subscribers28d: ch.analytics.subscribers28d + subBump,
+            viewsSeries: nextViewsSeries,
+            realtime48hBars: nextRealtimeBars,
+          },
+        };
+      })
+    );
+  };
+
   const handleTouchEnd = () => {
     const reached = pullActiveRef.current && pullDistanceRef.current >= PULL_THRESHOLD;
     pullStartYRef.current = null;
@@ -639,6 +759,8 @@ export default function App() {
     pullActiveRef.current = false;
 
     if (reached) {
+      const targetChannelId = activeChannelId;
+      const targetVideoId = selectedVideoId;
       setIsRefreshing(true);
       pullDistanceRef.current = PULL_THRESHOLD;
       setPullDistance(PULL_THRESHOLD);
@@ -646,6 +768,7 @@ export default function App() {
         window.clearTimeout(refreshTimerRef.current);
       }
       refreshTimerRef.current = window.setTimeout(() => {
+        applyRealisticRefreshBump(targetChannelId, targetVideoId);
         setIsRefreshing(false);
         pullDistanceRef.current = 0;
         setPullDistance(0);
@@ -1324,8 +1447,8 @@ export default function App() {
           <main
             className={`flex-1 min-w-0 px-4 pt-2 ${
               useMobileFrame
-                ? 'pb-[78px]'
-                : 'pb-[80px] lg:pb-8 lg:px-6 lg:max-w-4xl lg:mx-auto'
+                ? 'pb-[64px]'
+                : 'pb-[68px] lg:pb-8 lg:px-6 lg:max-w-4xl lg:mx-auto'
             }`}
           >
             {renderMainContent()}
@@ -1340,7 +1463,7 @@ export default function App() {
             useMobileFrame
               ? 'sticky bottom-0 left-0 right-0'
               : 'fixed bottom-0 left-0 right-0 lg:hidden'
-          } z-30 min-h-[62px] pb-[env(safe-area-inset-bottom)] bg-white border-t border-[#e6e6e6] grid grid-cols-5 items-center shrink-0`}
+          } z-30 min-h-[49px] pb-[env(safe-area-inset-bottom)] bg-white border-t border-[#e5e5e5] grid grid-cols-5 items-stretch shrink-0`}
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -1353,14 +1476,12 @@ export default function App() {
                 onClick={() => navigateToTab(item.id)}
                 data-nav-item
                 aria-current={isActive ? 'page' : undefined}
-                className={`h-[62px] min-w-0 flex flex-col items-center justify-center gap-[3px] px-1 transition-colors duration-150 ${
+                className={`h-[49px] min-w-0 flex flex-col items-center justify-start pt-[3px] pb-[5px] gap-0 px-1 transition-colors duration-150 ${
                   isActive ? 'text-[#0f0f0f] font-medium' : 'text-[#0f0f0f] font-normal'
                 }`}
               >
-                <span className="w-[28px] h-[28px] flex items-center justify-center shrink-0">
-                  <Icon active={isActive} className="w-[25px] h-[25px] shrink-0" />
-                </span>
-                <span className="block max-w-full whitespace-nowrap overflow-hidden text-ellipsis text-center text-[11.5px] leading-[1.2] tracking-[-0.01em]">
+                <Icon active={isActive} className="w-[26px] h-[26px] shrink-0" />
+                <span className="block max-w-full whitespace-nowrap overflow-hidden text-ellipsis text-center text-[11.5px] leading-[1.15] tracking-[-0.01em]">
                   {item.label}
                 </span>
               </button>

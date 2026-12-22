@@ -55,6 +55,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   >('All');
   const [showTopContentDetail, setShowTopContentDetail] = useState(false);
   const [showRealtimeDetail, setShowRealtimeDetail] = useState(false);
+  const [activeMetricDetail, setActiveMetricDetail] = useState<
+    null | 'views' | 'watchTime' | 'subs'
+  >(null);
+  const [metricRange, setMetricRange] = useState<string>('28D');
+  const [metricHoverIdx, setMetricHoverIdx] = useState<number | null>(null);
   const [rtWindow, setRtWindow] = useState<'60 MIN' | '48 HRS'>('48 HRS');
   const [rtType, setRtType] = useState<'All' | 'Videos' | 'Shorts'>('All');
   const [isSubLoading, setIsSubLoading] = useState(false);
@@ -73,6 +78,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   React.useEffect(() => {
     if (!onRegisterBack) return;
     onRegisterBack(() => {
+      if (activeMetricDetail) {
+        runSubLoad(() => setActiveMetricDetail(null), 240);
+        return true;
+      }
       if (showRealtimeDetail) {
         runSubLoad(() => setShowRealtimeDetail(false), 240);
         return true;
@@ -84,7 +93,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       return false;
     });
     return () => onRegisterBack(null);
-  }, [onRegisterBack, showRealtimeDetail, showTopContentDetail]);
+  }, [onRegisterBack, activeMetricDetail, showRealtimeDetail, showTopContentDetail]);
 
   const runSubLoad = (action?: () => void, ms = 360) => {
     action?.();
@@ -127,6 +136,460 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       : topContentPeriod === 'Nov'
       ? 0.85
       : 1;
+
+  // Overview KPI drill-down: Views, Watch time (hours), Subscribers
+  if (activeMetricDetail) {
+    const rangeMultiplier =
+      metricRange === '7D'
+        ? 0.28
+        : metricRange === '90D'
+        ? 2.15
+        : metricRange === '365D'
+        ? 4.4
+        : metricRange === 'Dec'
+        ? 0.62
+        : metricRange === 'Nov'
+        ? 0.78
+        : 1;
+
+    const meta =
+      activeMetricDetail === 'views'
+        ? {
+            title: 'Views',
+            label: 'Views',
+            baseTotal: analytics.views28d,
+            baseSeries: analytics.viewsSeries,
+            signed: false,
+            decimals: 0,
+            comparisonText: '',
+          }
+        : activeMetricDetail === 'watchTime'
+        ? {
+            title: 'Watch time (hours)',
+            label: 'Watch time (hours)',
+            baseTotal: analytics.watchTimeHours28d,
+            baseSeries: analytics.watchTimeSeries,
+            signed: false,
+            decimals: 1,
+            comparisonText: '',
+          }
+        : {
+            title: 'Subscribers',
+            label: 'Subscribers',
+            baseTotal: analytics.subscribers28d,
+            baseSeries: analytics.subscribersSeries,
+            signed: true,
+            decimals: 0,
+            comparisonText:
+              metricRange === '7D'
+                ? '184% more than previous 7 days'
+                : metricRange === '90D'
+                ? '242% more than previous 90 days'
+                : metricRange === '365D'
+                ? '318% more than previous 365 days'
+                : metricRange === 'Dec'
+                ? '148% more than previous month'
+                : metricRange === 'Nov'
+                ? '96% more than previous month'
+                : '556% more than previous 28 days',
+          };
+
+    const displayedTotal =
+      meta.decimals > 0
+        ? Math.max(0, Number((meta.baseTotal * rangeMultiplier).toFixed(1)))
+        : Math.max(0, Math.round(meta.baseTotal * rangeMultiplier));
+
+    const formattedTotal = (() => {
+      const sign = meta.signed && displayedTotal > 0 ? '+' : '';
+      if (meta.decimals > 0) {
+        return `${sign}${displayedTotal.toLocaleString(
+          layout.numberSystem === 'indian' ? 'en-IN' : 'en-US',
+          { minimumFractionDigits: 1, maximumFractionDigits: 1 }
+        )}`;
+      }
+      return `${sign}${displayedTotal.toLocaleString(
+        layout.numberSystem === 'indian' ? 'en-IN' : 'en-US'
+      )}`;
+    })();
+
+    // Build a crisp 28-point daily series proportional to displayedTotal
+    const targetPts = metricRange === '7D' ? 7 : 28;
+    const rawSource = meta.baseSeries && meta.baseSeries.length >= 2 ? meta.baseSeries : [];
+    const dailyWeights =
+      activeMetricDetail === 'views'
+        ? [
+            0.22, 0.34, 0.19, 0.03, 0.06, 0.12, 0.38, 0.05, 0.04, 0.05, 0.25, 0.14, 0.28, 0.72,
+            0.18, 0.36, 0.44, 0.12, 0.08, 0.18, 0.58, 0.41, 0.84, 0.56, 0.06, 1.0, 0.19, 0.62,
+          ]
+        : activeMetricDetail === 'watchTime'
+        ? [
+            0.18, 0.32, 0.16, 0.04, 0.06, 0.1, 0.36, 0.06, 0.04, 0.05, 0.22, 0.15, 0.31, 0.68,
+            0.24, 0.42, 0.26, 0.11, 0.09, 0.28, 0.69, 0.34, 0.41, 0.35, 0.07, 1.0, 0.14, 0.49,
+          ]
+        : [
+            0.09, 0.07, 0.05, 0.02, 0.02, 0.02, 0.18, 0.04, 0.02, 0.04, 0.06, 0.06, 0.24, 0.48,
+            0.22, 0.31, 0.44, 0.41, 1.0, 0.47, 0.45, 0.48, 0.17, 0.12, 0.07, 0.91, 0.16, 0.43,
+          ];
+
+    const seriesPoints = (() => {
+      if (rawSource.length >= 14 && metricRange === '28D') {
+        const sSum = rawSource.reduce((a, b) => a + Math.max(0, b), 0);
+        const sMax = Math.max(...rawSource, 0);
+        if (sSum > 0 && sMax < sSum * 0.45) {
+          const factor = displayedTotal / sSum;
+          return rawSource.map((v) => Math.max(0, v * factor));
+        }
+      }
+      const sliced = dailyWeights.slice(dailyWeights.length - targetPts);
+      const wSum = sliced.reduce((a, b) => a + b, 0) || 1;
+      return sliced.map((w) => (w / wSum) * displayedTotal);
+    })();
+
+    const rawMax = Math.max(...seriesPoints, meta.decimals > 0 ? 3 : 3);
+    const topVal = (() => {
+      if (meta.decimals > 0 && rawMax < 10) return Math.ceil(rawMax / 3) * 3;
+      if (rawMax <= 3) return 3;
+      if (rawMax <= 12) return Math.ceil(rawMax / 3) * 3;
+      if (rawMax <= 120) return Math.ceil(rawMax / 30) * 30;
+      if (rawMax <= 300) return Math.ceil(rawMax / 30) * 30;
+      if (rawMax <= 1500) return Math.ceil(rawMax / 300) * 300;
+      if (rawMax <= 6000) return Math.ceil(rawMax / 1500) * 1500;
+      if (rawMax <= 18000) return Math.ceil(rawMax / 3000) * 3000;
+      if (rawMax <= 54000) return Math.ceil(rawMax / 9000) * 9000;
+      const step = Math.pow(10, Math.floor(Math.log10(rawMax / 3)));
+      return Math.ceil(rawMax / (step * 3)) * (step * 3);
+    })();
+
+    const yTicks = [topVal, (topVal * 2) / 3, topVal / 3, 0];
+    const chartW = 320;
+    const chartH = 190;
+    const padL = 44;
+    const padR = 8;
+    const padT = 14;
+    const padB = 24;
+    const cw = chartW - padL - padR;
+    const ch = chartH - padT - padB;
+    const getX = (i: number) =>
+      padL + (i / Math.max(1, seriesPoints.length - 1)) * cw;
+    const getY = (val: number) =>
+      padT + ch - (Math.max(0, Math.min(topVal, val)) / Math.max(topVal, 0.01)) * ch;
+    const polyPts = seriesPoints
+      .map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`)
+      .join(' ');
+
+    const formatTick = (n: number) => {
+      if (n <= 0) return meta.decimals > 0 ? '0.0' : '0';
+      if (topVal >= 1000) {
+        return `${(n / 1000).toFixed(1)}K`;
+      }
+      if (meta.decimals > 0 && !Number.isInteger(Number(n.toFixed(1)))) {
+        return n.toFixed(1);
+      }
+      return String(Math.round(n));
+    };
+
+    const xLabels =
+      metricRange === '7D'
+        ? ['Day 1', 'Day 3', 'Day 5', 'Today']
+        : metricRange === '90D'
+        ? ['Sep 23', 'Oct 23', 'Nov 22', 'Dec 21']
+        : metricRange === '365D'
+        ? ['Dec 25', 'Apr 26', 'Aug 26', 'Dec 21']
+        : metricRange === 'Dec'
+        ? ['Dec 1', 'Dec 8', 'Dec 15', 'Dec 21']
+        : metricRange === 'Nov'
+        ? ['Nov 1', 'Nov 10', 'Nov 20', 'Nov 30']
+        : [analytics.chartStartLabel || 'Nov 24', 'Dec 3', 'Dec 12', analytics.chartEndLabel || 'Dec 21'];
+
+    const rowItems = [...channel.videos]
+      .map((v) => {
+        const videoVal =
+          activeMetricDetail === 'views'
+            ? Math.round(v.views * rangeMultiplier)
+            : activeMetricDetail === 'watchTime'
+            ? Math.max(
+                1,
+                Math.round(
+                  (v.views * (v.isShort ? 0.004 : 0.045)) * rangeMultiplier
+                )
+              )
+            : Math.max(0, Math.round((v.subsGained || v.views * 0.002) * rangeMultiplier));
+        return { video: v, value: videoVal };
+      })
+      .sort((a, b) => b.value - a.value);
+
+    const shareDenominator = Math.max(
+      displayedTotal,
+      rowItems.reduce((sum, item) => sum + item.value, 0) > 0
+        ? Math.max(...rowItems.map((i) => i.value))
+        : 1,
+      1
+    );
+
+    const handleChartPointer = (clientX: number, el: SVGSVGElement) => {
+      const rect = el.getBoundingClientRect();
+      const relX = ((clientX - rect.left) / rect.width) * chartW;
+      const clamped = Math.max(padL, Math.min(padL + cw, relX));
+      const idx = Math.round(((clamped - padL) / cw) * (seriesPoints.length - 1));
+      setMetricHoverIdx(Math.max(0, Math.min(seriesPoints.length - 1, idx)));
+    };
+
+    const chartAccent = layout.accentColor === '#3ea6ff' ? '#0ea5d9' : layout.accentColor;
+
+    return (
+      <div data-theme-surface="analytics" className="space-y-4 pb-6">
+        <div className="sticky top-0 z-20 studio-subpage-header -mx-4 px-2 pt-[calc(4px+env(safe-area-inset-top))] pb-2">
+          <div className="flex items-center justify-between h-[48px]">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => runSubLoad(() => setActiveMetricDetail(null), 240)}
+                className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full shrink-0"
+                aria-label="Back to Analytics"
+              >
+                <ArrowLeft className="w-[22px] h-[22px]" strokeWidth={2} />
+              </button>
+              <h2 className="studio-subpage-title text-[20px] font-medium tracking-[-0.01em] truncate">
+                {meta.title}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenAskStudio?.()}
+              aria-label="Ask Studio"
+              className="video-edit-icon-btn w-10 h-10 flex items-center justify-center rounded-full shrink-0"
+            >
+              <svg viewBox="0 0 24 24" className="w-[21px] h-[21px] fill-current" aria-hidden="true">
+                <path d="M12 2.5C12.75 7.7 16.3 11.25 21.5 12C16.3 12.75 12.75 16.3 12 21.5C11.25 16.3 7.7 12.75 2.5 12C7.7 11.25 11.25 7.7 12 2.5Z" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-2 pt-1">
+            {(['7D', '28D', '90D', '365D'] as const).map((tf) => (
+              <button
+                key={tf}
+                type="button"
+                onClick={() => {
+                  if (tf === metricRange) return;
+                  setMetricHoverIdx(null);
+                  runSubLoad(() => setMetricRange(tf), 320);
+                }}
+                className={`studio-filter-chip px-3.5 py-1.5 rounded-[10px] text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  metricRange === tf ? 'is-active' : ''
+                }`}
+              >
+                {tf}
+              </button>
+            ))}
+            <span className="studio-pill-divider w-[1px] h-6 mx-0.5 shrink-0" />
+            {(['Dec', 'Nov'] as const).map((mo) => (
+              <button
+                key={mo}
+                type="button"
+                onClick={() => {
+                  if (mo === metricRange) return;
+                  setMetricHoverIdx(null);
+                  runSubLoad(() => setMetricRange(mo), 320);
+                }}
+                className={`studio-filter-chip px-3.5 py-1.5 rounded-[10px] text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  metricRange === mo ? 'is-active' : ''
+                }`}
+              >
+                {mo}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {isSubLoading ? (
+          <div className="flex items-center justify-center min-h-[58vh]">
+            <svg viewBox="0 0 24 24" className="studio-view-spinner w-9 h-9 animate-spin" aria-label="Loading">
+              <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeDasharray="40 20" />
+            </svg>
+          </div>
+        ) : (
+          <div className="space-y-6 pt-1">
+            <div className="relative select-none touch-pan-y">
+              {metricHoverIdx !== null && (
+                <div className="studio-chart-tooltip absolute -top-5 right-1 text-[11px] px-2 py-0.5 rounded-md border shadow-sm tabular-nums z-10 pointer-events-none">
+                  <span className="font-semibold" style={{ color: chartAccent }}>
+                    {meta.decimals > 0
+                      ? seriesPoints[metricHoverIdx].toFixed(1)
+                      : formatStudioNumber(Math.round(seriesPoints[metricHoverIdx]), layout.numberSystem)}
+                  </span>
+                </div>
+              )}
+              <svg
+                viewBox={`0 0 ${chartW} ${chartH}`}
+                className="w-full overflow-visible"
+                onMouseMove={(e) => handleChartPointer(e.clientX, e.currentTarget)}
+                onMouseLeave={() => setMetricHoverIdx(null)}
+                onTouchMove={(e) => {
+                  if (e.touches[0]) handleChartPointer(e.touches[0].clientX, e.currentTarget);
+                }}
+                onTouchEnd={() => setMetricHoverIdx(null)}
+              >
+                {yTicks.map((t, i) => (
+                  <g key={i}>
+                    <line
+                      x1={padL}
+                      y1={getY(t)}
+                      x2={chartW - padR}
+                      y2={getY(t)}
+                      className="studio-chart-grid"
+                      strokeWidth="0.9"
+                    />
+                    <text
+                      x={padL - 8}
+                      y={getY(t) + 3.5}
+                      textAnchor="end"
+                      fontSize="10.5"
+                      className="studio-chart-axis tabular-nums"
+                    >
+                      {formatTick(t)}
+                    </text>
+                  </g>
+                ))}
+
+                <polyline
+                  points={polyPts}
+                  fill="none"
+                  stroke={chartAccent}
+                  strokeWidth="2.1"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+
+                {metricHoverIdx !== null && (
+                  <g>
+                    <line
+                      x1={getX(metricHoverIdx)}
+                      y1={padT}
+                      x2={getX(metricHoverIdx)}
+                      y2={padT + ch}
+                      className="studio-chart-cursor"
+                      strokeWidth="1"
+                      strokeDasharray="2 2"
+                    />
+                    <circle
+                      cx={getX(metricHoverIdx)}
+                      cy={getY(seriesPoints[metricHoverIdx])}
+                      r="3.8"
+                      fill={chartAccent}
+                      className="studio-chart-dot-stroke"
+                      strokeWidth="1.8"
+                    />
+                  </g>
+                )}
+
+                {xLabels.map((lbl, idx) => {
+                  const ratio = idx / (xLabels.length - 1);
+                  const anchor = idx === 0 ? 'start' : idx === xLabels.length - 1 ? 'end' : 'middle';
+                  return (
+                    <text
+                      key={lbl + idx}
+                      x={padL + ratio * cw}
+                      y={chartH - 4}
+                      textAnchor={anchor}
+                      fontSize="10.5"
+                      className="studio-chart-axis"
+                    >
+                      {lbl}
+                    </text>
+                  );
+                })}
+              </svg>
+            </div>
+
+            <div className="space-y-2 pb-5 border-b border-[#e5e5e5]">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: chartAccent }}
+                  />
+                  <span className="text-[16px] font-semibold text-[#0f0f0f] truncate">
+                    {meta.label}
+                  </span>
+                </div>
+                <span className="text-[16.5px] font-semibold text-[#0f0f0f] tabular-nums shrink-0">
+                  {formattedTotal}
+                </span>
+              </div>
+              {meta.comparisonText && (
+                <div className="pl-5 text-[13.5px] font-medium text-[#0f7d18]">
+                  {meta.comparisonText}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="text-[18px] font-bold text-[#0f0f0f] tracking-tight">
+                Top content
+              </h3>
+              {rowItems.length === 0 ? (
+                <div className="studio-muted-card rounded-xl p-5 text-center text-[13px]">
+                  No content available yet.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {rowItems.slice(0, 8).map(({ video: v, value }) => {
+                    const barPct = Math.max(
+                      3,
+                      Math.min(100, (value / shareDenominator) * 100)
+                    );
+                    const valueText =
+                      activeMetricDetail === 'views'
+                        ? formatStudioNumber(value, layout.numberSystem)
+                        : value.toLocaleString(
+                            layout.numberSystem === 'indian' ? 'en-IN' : 'en-US'
+                          );
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => onSelectVideo(v)}
+                        className="w-full text-left flex items-center gap-3 hover:bg-[#f7f7f7] rounded-lg p-1 -mx-1 transition-colors"
+                      >
+                        <VideoThumbnail
+                          src={v.thumbnail}
+                          title={v.title}
+                          palette={v.thumbnailPalette}
+                          isShort={v.isShort}
+                          size="xs"
+                          className="!w-[42px] !h-[54px] !rounded-[6px] shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-[15px] text-[#0f0f0f] truncate">
+                              {v.title}
+                            </span>
+                            <span className="text-[15px] font-medium text-[#0f0f0f] tabular-nums shrink-0">
+                              {valueText}
+                            </span>
+                          </div>
+                          <div className="mt-2 h-[6px] w-full rounded-full bg-[#f2f2f2] overflow-hidden">
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${barPct}%`,
+                                backgroundColor: chartAccent,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   // Channel Realtime drill-down matching recording 00:55–01:04
   if (showRealtimeDetail) {
@@ -461,8 +924,28 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             {overviewCards.map((card, idx) => (
               <div
                 key={card.id}
-                onClick={() => setOverviewDot(idx)}
-                className={`min-w-[86%] sm:min-w-[46%] lg:min-w-[32%] snap-start bg-white rounded-xl ${cardPad} border border-[#e5e5e5]`}
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  setOverviewDot(idx);
+                  if (card.id === 'views' || card.id === 'watchTime' || card.id === 'subs') {
+                    setMetricRange('28D');
+                    setMetricHoverIdx(null);
+                    runSubLoad(() => setActiveMetricDetail(card.id as 'views' | 'watchTime' | 'subs'), 320);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setOverviewDot(idx);
+                    if (card.id === 'views' || card.id === 'watchTime' || card.id === 'subs') {
+                      setMetricRange('28D');
+                      setMetricHoverIdx(null);
+                      runSubLoad(() => setActiveMetricDetail(card.id as 'views' | 'watchTime' | 'subs'), 320);
+                    }
+                  }
+                }}
+                className={`min-w-[86%] sm:min-w-[46%] lg:min-w-[32%] snap-start bg-white rounded-xl ${cardPad} border border-[#e5e5e5] cursor-pointer active:opacity-90 transition-opacity`}
               >
                 <div>
                   <div className="text-[12.5px] text-[#606060]">
@@ -593,7 +1076,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             </div>
             <div className="w-[54%] pt-2">
               <RealtimeBarChart
-                bars={analytics.realtime48hBars}
+                bars={buildRealtimeBars(
+                  analytics.realtime48hBars,
+                  analytics.realtimeViews48h,
+                  48
+                )}
                 color={layout.accentColor}
               />
             </div>

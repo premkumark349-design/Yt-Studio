@@ -442,7 +442,17 @@ html[data-theme="light"] [data-theme-surface="dashboard"] {
   background-color: #ffffff !important;
   box-shadow: none !important;
 }
-html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-metric-card,
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-metric-card {
+  background-color: #ffffff !important;
+  border: 1px solid #e5e5e5 !important;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06) !important;
+}
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-metric-card .dashboard-metric-label {
+  color: #606060 !important;
+}
+html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-metric-card .dashboard-metric-value {
+  color: #0f0f0f !important;
+}
 html[data-theme="light"] [data-theme-surface="dashboard"] .dashboard-video-card {
   background-color: #ffffff !important;
   border: 1px solid rgba(0, 0, 0, 0.05) !important;

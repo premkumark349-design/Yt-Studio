@@ -755,24 +755,24 @@ export const MiniRealtimeBars: React.FC<MiniRealtimeBarsProps> = ({
 };
 
 const REALTIME_SPIKE_SHAPE_48 = [
-  0.0004, 0.0002, 0.0006, 0.0004, 0.0002, 0.0002, 0.0008, 0.0005, 0.0003, 0.0006,
-  0.0004, 0.0002, 0.0008, 0.0006, 0.0004, 0.0003, 0.0007, 0.0005, 0.0004, 0.0006,
-  0.0008, 0.0005, 0.0003, 0.0006, 0.0004, 0.0002, 0.0007, 0.0004, 0.0003, 0.0006,
-  0.0008, 0.001, 0.002, 0.004, 0.048, 0.011, 0.004, 0.006, 0.009, 0.186,
-  0.012, 0.088, 0.409, 0.172, 0.01, 0.004, 0.003, 0.002,
+  0.19, 0.04, 0.04, 0.04, 0.03, 0.02, 0.02, 0.02, 0.02, 0.02,
+  0.02, 0.03, 0.14, 0.03, 0.03, 0.03, 0.03, 0.03, 0.09, 0.07,
+  0.16, 0.27, 0.26, 0.42, 0.40, 0.39, 1.00, 0.59, 0.13, 0.09,
+  0.08, 0.06, 0.07, 0.11, 0.08, 0.24, 0.10, 0.12, 0.11, 0.10,
+  0.23, 0.20, 0.13, 0.15, 0.31, 0.44, 0.29, 0.15,
 ];
 
 const REALTIME_SPIKE_SHAPE_28 = [
-  0.004, 0.002, 0.008, 0.004, 0.006, 0.012, 0.005, 0.015, 0.008, 0.022,
-  0.014, 0.018, 0.032, 0.016, 0.042, 0.028, 0.064, 0.036, 0.095, 0.052,
-  0.118, 0.074, 0.145, 0.068, 0.082, 0.034, 0.018, 0.012,
+  0.18, 0.08, 0.14, 0.10, 0.22, 0.16, 0.12, 0.26, 0.34, 0.20,
+  0.28, 0.42, 0.30, 0.22, 0.38, 0.62, 0.48, 0.36, 0.88, 0.54,
+  0.32, 0.40, 0.56, 0.72, 0.46, 0.38, 0.44, 0.26,
 ];
 
 /**
  * Ensures the realtime bar series matches the displayed total views cleanly.
- * If stored bars are empty or far below/above totalViews (e.g. demo bars summing
- * to 45 beneath 22,002 views), scales them to sum accurately to totalViews using
- * a screenshot-matched surge distribution.
+ * If stored bars are empty, overly sparse/spiky, or far below/above totalViews,
+ * scales them to sum accurately to totalViews using a fuller, screenshot-matched
+ * activity wave distribution.
  */
 export function buildRealtimeBars(
   rawBars: number[],
@@ -784,9 +784,14 @@ export function buildRealtimeBars(
 
   const valid = Array.isArray(rawBars) ? rawBars.map((v) => Math.max(0, Number(v) || 0)) : [];
   const rawSum = valid.reduce((acc, v) => acc + v, 0);
+  const maxBar = Math.max(...valid, 0);
+  const nonZeroCount = valid.filter((v) => v > 0).length;
+  const isTooSparseOrSpiky =
+    valid.length >= 10 &&
+    (nonZeroCount < valid.length * 0.65 || maxBar > rawSum * 0.22);
 
-  // Use stored bars directly if they already match totalViews reasonably closely
-  if (valid.length >= 2 && rawSum > 0) {
+  // Use stored bars directly if they already match totalViews and look reasonably full
+  if (valid.length >= 2 && rawSum > 0 && !isTooSparseOrSpiky) {
     const ratio = safeTotal / rawSum;
     if (ratio >= 0.45 && ratio <= 2.2 && valid.length === targetCount) {
       return valid.map((v) => Math.round(v * ratio));
