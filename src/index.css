@@ -801,3 +801,10 @@ html[data-theme="light"] .edge-back-pill.is-ready {
 }
 
 
+
+
+/* Keep the Partner welcome screen's white text intact in Light Theme only. */
+html[data-theme="light"] .monetization-welcome-overlay,
+html[data-theme="light"] .monetization-welcome-overlay [class*="text-white"] {
+  color: #ffffff !important;
+}
