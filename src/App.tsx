@@ -632,6 +632,126 @@ export default function App() {
     setPullDistance(damped);
   };
 
+  const getRealisticViewBump = (views: number, idx: number, isFocused: boolean): number => {
+    const recencyFactor = isFocused ? 1 : idx === 0 ? 1 : idx === 1 ? 0.55 : idx === 2 ? 0.3 : 0.08;
+    if (views <= 20) return isFocused || idx === 0 ? 1 : 0;
+    if (views < 500) {
+      return Math.max(
+        isFocused || idx === 0 ? 1 : 0,
+        Math.round((1 + Math.random() * 4) * recencyFactor)
+      );
+    }
+    if (views < 5000) {
+      return Math.max(
+        isFocused || idx === 0 ? 3 : 0,
+        Math.round((6 + Math.random() * 18) * recencyFactor)
+      );
+    }
+    if (views < 50000) {
+      return Math.max(
+        isFocused || idx === 0 ? 15 : 0,
+        Math.round((30 + Math.random() * 110) * recencyFactor)
+      );
+    }
+    if (views < 500000) {
+      return Math.max(
+        isFocused || idx === 0 ? 40 : 0,
+        Math.round((80 + Math.random() * 240) * recencyFactor)
+      );
+    }
+    return Math.max(
+      isFocused || idx === 0 ? 90 : 0,
+      Math.round((140 + Math.random() * 480) * recencyFactor)
+    );
+  };
+
+  const applyRealisticRefreshBump = (targetChannelId: string, targetVideoId: string | null) => {
+    setChannels((prev) =>
+      prev.map((ch) => {
+        if (ch.id !== targetChannelId) return ch;
+
+        let totalAddedViews = 0;
+        let totalAddedLikes = 0;
+
+        const nextVideos = ch.videos.map((video, idx) => {
+          const isFocused = !!targetVideoId && video.id === targetVideoId;
+          const shouldBump =
+            isFocused || idx < 3 || Math.random() < 0.35;
+          if (!shouldBump) return video;
+
+          const viewBump = getRealisticViewBump(video.views, idx, isFocused);
+          if (viewBump <= 0) return video;
+
+          const likeBump =
+            !video.likesUnavailable && Math.random() < 0.45
+              ? Math.max(1, Math.round(viewBump * (0.008 + Math.random() * 0.018)))
+              : 0;
+
+          totalAddedViews += viewBump;
+          totalAddedLikes += likeBump;
+
+          const nextRealtimeBars =
+            video.realtime48hBars && video.realtime48hBars.length > 0
+              ? video.realtime48hBars.map((val, bIdx, arr) =>
+                  bIdx === arr.length - 1 ? val + viewBump : val
+                )
+              : video.realtime48hBars;
+
+          return {
+            ...video,
+            views: video.views + viewBump,
+            realtimeViews48h: video.realtimeViews48h + viewBump,
+            likes: video.likes + likeBump,
+            realtime48hBars: nextRealtimeBars,
+          };
+        });
+
+        if (totalAddedViews <= 0) {
+          totalAddedViews = Math.max(5, Math.round(8 + Math.random() * 20));
+        }
+
+        const watchHoursBump =
+          Math.random() < Math.min(0.85, totalAddedViews * 0.004)
+            ? Math.max(1, Math.round(totalAddedViews * 0.003))
+            : 0;
+        const engagedBump = Math.round(totalAddedViews * (0.48 + Math.random() * 0.14));
+        const subBump =
+          !ch.subscribersUnavailable && totalAddedViews >= 40 && Math.random() < 0.25 ? 1 : 0;
+
+        const nextViewsSeries =
+          ch.analytics.viewsSeries.length > 0
+            ? ch.analytics.viewsSeries.map((val, i, arr) =>
+                i === arr.length - 1 ? val + totalAddedViews : val
+              )
+            : ch.analytics.viewsSeries;
+
+        const nextRealtimeBars =
+          ch.analytics.realtime48hBars.length > 0
+            ? ch.analytics.realtime48hBars.map((val, i, arr) =>
+                i === arr.length - 1 ? val + totalAddedViews : val
+              )
+            : ch.analytics.realtime48hBars;
+
+        return {
+          ...ch,
+          subscribers: ch.subscribers + subBump,
+          videos: nextVideos,
+          analytics: {
+            ...ch.analytics,
+            views28d: ch.analytics.views28d + totalAddedViews,
+            realtimeViews48h: ch.analytics.realtimeViews48h + totalAddedViews,
+            engagedViews28d: ch.analytics.engagedViews28d + engagedBump,
+            watchTimeHours28d: ch.analytics.watchTimeHours28d + watchHoursBump,
+            likes28d: ch.analytics.likes28d + totalAddedLikes,
+            subscribers28d: ch.analytics.subscribers28d + subBump,
+            viewsSeries: nextViewsSeries,
+            realtime48hBars: nextRealtimeBars,
+          },
+        };
+      })
+    );
+  };
+
   const handleTouchEnd = () => {
     const reached = pullActiveRef.current && pullDistanceRef.current >= PULL_THRESHOLD;
     pullStartYRef.current = null;
@@ -639,6 +759,8 @@ export default function App() {
     pullActiveRef.current = false;
 
     if (reached) {
+      const targetChannelId = activeChannelId;
+      const targetVideoId = selectedVideoId;
       setIsRefreshing(true);
       pullDistanceRef.current = PULL_THRESHOLD;
       setPullDistance(PULL_THRESHOLD);
@@ -646,6 +768,7 @@ export default function App() {
         window.clearTimeout(refreshTimerRef.current);
       }
       refreshTimerRef.current = window.setTimeout(() => {
+        applyRealisticRefreshBump(targetChannelId, targetVideoId);
         setIsRefreshing(false);
         pullDistanceRef.current = 0;
         setPullDistance(0);
