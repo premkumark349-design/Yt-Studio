@@ -494,16 +494,26 @@ async function fetchYouTubeApiJson(endpoint: string, params: Record<string, stri
   }
 }
 
-async function fetchOfficialChannelStats(channelId: string): Promise<number | null> {
-  if (!process.env.YOUTUBE_API_KEY || !channelId) return null;
+async function fetchOfficialChannelStats(channelId: string): Promise<{ subscribers: number | null; views: number | null }> {
+  if (!process.env.YOUTUBE_API_KEY || !channelId) {
+    return { subscribers: null, views: null };
+  }
   const data = await fetchYouTubeApiJson('channels', {
     part: 'statistics',
     id: channelId,
   });
   const item = data?.items?.[0];
-  if (!item || item.statistics?.hiddenSubscriberCount === true) return null;
-  const count = Number(item.statistics?.subscriberCount);
-  return Number.isFinite(count) && count >= 0 ? count : null;
+  if (!item) return { subscribers: null, views: null };
+  const rawSubscribers = item.statistics?.hiddenSubscriberCount === true
+    ? null
+    : Number(item.statistics?.subscriberCount);
+  const rawViews = Number(item.statistics?.viewCount);
+  return {
+    subscribers: rawSubscribers !== null && Number.isFinite(rawSubscribers) && rawSubscribers >= 0
+      ? rawSubscribers
+      : null,
+    views: Number.isFinite(rawViews) && rawViews >= 0 ? rawViews : null,
+  };
 }
 
 function formatVideoDuration(totalSeconds: number): string {
@@ -625,6 +635,7 @@ async function fetchYouTubeChannelData(rawUrl: string) {
   let avatar = '';
   let description = '';
   let subscribers: number | null = null;
+  let totalChannelViews: number | null = null;
   let totalVideos = 0;
 
   if (ytData) {
@@ -728,8 +739,13 @@ async function fetchYouTubeChannelData(rawUrl: string) {
 
   // Prefer official YouTube Data API statistics when a server-side key is configured.
   if (channelId && process.env.YOUTUBE_API_KEY) {
-    const officialSubscribers = await fetchOfficialChannelStats(channelId);
-    if (officialSubscribers !== null) subscribers = officialSubscribers;
+    const officialStats = await fetchOfficialChannelStats(channelId);
+    if (officialStats.subscribers !== null) subscribers = officialStats.subscribers;
+    if (officialStats.views !== null) totalChannelViews = officialStats.views;
+  }
+  if (totalChannelViews === null) {
+    const channelViewsMatch = html.match(/"viewCount"\\s*:\\s*"([0-9]+)"/);
+    if (channelViewsMatch) totalChannelViews = Number(channelViewsMatch[1]);
   }
 
   // Fetch recent videos via YouTube RSS Feed (fast, reliable, includes exact view counts!)
@@ -821,10 +837,18 @@ async function fetchYouTubeChannelData(rawUrl: string) {
   const totalRecentViews = videos.reduce((sum, v) => sum + v.views, 0);
   const totalRecentLikes = videos.reduce((sum, v) => sum + (v.likes ?? 0), 0);
   const totalRecentComments = videos.reduce((sum, v) => sum + v.comments, 0);
-  const estimatedWatchHours = Math.max(
-    1,
-    Math.round(totalRecentViews * 0.0085) // realistic average view duration estimate
-  );
+  const watchSeconds = videos.reduce((sum, video) => {
+    const parts = video.duration.split(':').map((part) => Number(part) || 0);
+    const durationSeconds = parts.length === 3
+      ? parts[0] * 3600 + parts[1] * 60 + parts[2]
+      : parts.length === 2 ? parts[0] * 60 + parts[1] : 0;
+    // Use a capped 30.6-second average view, limited to 30% of shorter videos.
+    const averageViewSeconds = durationSeconds > 0
+      ? Math.min(30.6, durationSeconds * 0.3)
+      : 30.6;
+    return sum + video.views * averageViewSeconds;
+  }, 0);
+  const calculatedWatchHours = Math.round(watchSeconds / 3600);
 
   return {
     channelId,
@@ -835,9 +859,10 @@ async function fetchYouTubeChannelData(rawUrl: string) {
     subscribers,
     totalVideos: totalVideos || videos.length,
     totalRecentViews,
+    totalChannelViews: totalChannelViews ?? totalRecentViews,
     totalRecentLikes,
     totalRecentComments,
-    estimatedWatchHours,
+    estimatedWatchHours: calculatedWatchHours,
     videos,
     fetchedAt: new Date().toISOString(),
   };
