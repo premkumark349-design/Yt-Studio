@@ -220,8 +220,8 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
         })
       );
 
-      const views28d = Math.max(data.totalRecentViews || 0, 100);
-      const watchHours = Math.max(data.estimatedWatchHours || 1, 1);
+      const views28d = Math.max(Number(data.totalChannelViews ?? data.totalRecentViews) || 0, 0);
+      const watchHours = Math.max(Number(data.estimatedWatchHours) || 0, 0);
       const hasSubscriberCount =
         data.subscribers !== null &&
         data.subscribers !== undefined &&
@@ -262,6 +262,7 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
         fetchedFromUrl: ytUrl.trim(),
         analytics: {
           ...activeChannel.analytics,
+          dateRangeLabel: 'Lifetime',
           views28d,
           watchTimeHours28d: watchHours,
           subscribers28d: subs28d,
