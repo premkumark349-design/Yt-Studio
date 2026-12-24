@@ -744,7 +744,7 @@ async function fetchYouTubeChannelData(rawUrl: string) {
     if (officialStats.views !== null) totalChannelViews = officialStats.views;
   }
   if (totalChannelViews === null) {
-    const channelViewsMatch = html.match(/"viewCount"\\s*:\\s*"([0-9]+)"/);
+    const channelViewsMatch = html.match(/"viewCount"\s*:\s*"([0-9]+)"/);
     if (channelViewsMatch) totalChannelViews = Number(channelViewsMatch[1]);
   }
 
