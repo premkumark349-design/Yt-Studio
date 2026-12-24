@@ -120,7 +120,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               onClick={() => onNavigateTab('analytics')}
               className="text-[12.5px] text-[#aaaaaa] hover:text-white transition-colors"
             >
-              Last 28 days
+              {channel.analytics.dateRangeLabel}
             </button>
           </div>
 
