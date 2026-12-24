@@ -89,9 +89,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {
                 label: 'Subscribers',
                 value: formatStudioNumber(
-                  channel.analytics.subscribers28d,
-                  layout.numberSystem,
-                  { signed: true }
+                  channel.subscribers,
+                  layout.numberSystem
                 ),
               },
             ]
