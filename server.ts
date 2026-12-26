@@ -834,6 +834,30 @@ async function fetchYouTubeChannelData(rawUrl: string) {
     });
   }
 
+  // Fill unavailable likes using the channel's average likes-per-view rate.
+  // Prefer real counts from this channel; use a conservative 3% baseline only
+  // when YouTube hides likes for every fetched video.
+  const videosWithRealLikes = videos.filter(
+    (video) =>
+      video.likes !== null &&
+      Number.isFinite(video.likes) &&
+      video.likes >= 0 &&
+      video.views > 0
+  );
+  const averageLikesPerView =
+    videosWithRealLikes.length > 0
+      ? videosWithRealLikes.reduce(
+          (sum, video) => sum + (video.likes as number) / video.views,
+          0
+        ) / videosWithRealLikes.length
+      : 0.03;
+
+  for (const video of videos) {
+    if (video.likes === null) {
+      video.likes = Math.max(0, Math.round(video.views * averageLikesPerView));
+    }
+  }
+
   const totalRecentViews = videos.reduce((sum, v) => sum + v.views, 0);
   const totalRecentLikes = videos.reduce((sum, v) => sum + (v.likes ?? 0), 0);
   const totalRecentComments = videos.reduce((sum, v) => sum + v.comments, 0);
