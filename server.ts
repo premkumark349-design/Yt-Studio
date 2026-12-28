@@ -861,19 +861,28 @@ async function fetchYouTubeChannelData(rawUrl: string) {
   const totalRecentViews = videos.reduce((sum, v) => sum + v.views, 0);
   const totalRecentLikes = videos.reduce((sum, v) => sum + (v.likes ?? 0), 0);
   const totalRecentComments = videos.reduce((sum, v) => sum + v.comments, 0);
-  const watchSeconds = videos.reduce((sum, video) => {
-    const parts = video.duration.split(':').map((part) => Number(part) || 0);
+  const effectiveChannelViews = totalChannelViews ?? totalRecentViews;
+  const recentWatchSeconds = videos.reduce((sum, video) => {
+    const parts = (video.duration || '').split(':').map((part) => Number(part) || 0);
     const durationSeconds = parts.length === 3
       ? parts[0] * 3600 + parts[1] * 60 + parts[2]
       : parts.length === 2 ? parts[0] * 60 + parts[1] : 0;
     // Use a capped 30.6-second average view, limited to 30% of shorter videos.
     const averageViewSeconds = durationSeconds > 0
       ? Math.min(30.6, durationSeconds * 0.3)
-      : 30.6;
-    return sum + video.views * averageViewSeconds;
+      : video.isShort ? 15 : 30.6;
+    return sum + Math.max(0, Number(video.views) || 0) * averageViewSeconds;
   }, 0);
-  const calculatedWatchHours = watchSeconds > 0
-    ? Math.max(0.1, Math.round((watchSeconds / 3600) * 10) / 10)
+  const avgSecondsPerView =
+    totalRecentViews > 0 && recentWatchSeconds > 0
+      ? recentWatchSeconds / totalRecentViews
+      : 18;
+  const totalWatchSeconds =
+    effectiveChannelViews > 0
+      ? Math.max(recentWatchSeconds, effectiveChannelViews * avgSecondsPerView)
+      : recentWatchSeconds;
+  const calculatedWatchHours = totalWatchSeconds > 0
+    ? Math.max(0.1, Math.round((totalWatchSeconds / 3600) * 10) / 10)
     : 0;
 
   return {

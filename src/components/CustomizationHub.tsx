@@ -221,7 +221,34 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
       );
 
       const views28d = Math.max(Number(data.totalChannelViews ?? data.totalRecentViews) || 0, 0);
-      const watchHours = Math.max(Number(data.estimatedWatchHours) || 0, 0);
+      const rawWatchHours = Number(data.estimatedWatchHours);
+      const watchHours = (() => {
+        if (Number.isFinite(rawWatchHours) && rawWatchHours > 0) {
+          return Math.round(rawWatchHours * 10) / 10;
+        }
+        if (views28d <= 0) return 0;
+        const recentViews = importedVideos.reduce((sum, v) => sum + Math.max(0, v.views), 0);
+        const estSeconds = importedVideos.reduce((sum, v) => {
+          const parts = (v.duration || '').split(':').map((p) => Number(p) || 0);
+          const durSec =
+            parts.length === 3
+              ? parts[0] * 3600 + parts[1] * 60 + parts[2]
+              : parts.length === 2
+              ? parts[0] * 60 + parts[1]
+              : 0;
+          const avgSec = durSec > 0
+            ? Math.min(30.6, durSec * 0.3)
+            : v.isShort
+            ? 15
+            : 30.6;
+          return sum + Math.max(0, v.views) * avgSec;
+        }, 0);
+        const totalSeconds =
+          estSeconds > 0 && recentViews > 0
+            ? Math.max(estSeconds, (estSeconds / recentViews) * views28d)
+            : views28d * 18;
+        return Math.max(0.1, Math.round((totalSeconds / 3600) * 10) / 10);
+      })();
       const hasSubscriberCount =
         data.subscribers !== null &&
         data.subscribers !== undefined &&
@@ -561,6 +588,14 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
                   <button
                     type="button"
                     onClick={() => {
+                      const fallbackViews =
+                        activeChannel.analytics.views28d > 0
+                          ? activeChannel.analytics.views28d
+                          : 1200;
+                      const fallbackWatchHours =
+                        activeChannel.analytics.watchTimeHours28d > 0
+                          ? activeChannel.analytics.watchTimeHours28d
+                          : Math.max(0.1, Math.round(((fallbackViews * 18) / 3600) * 10) / 10);
                       const custom: ChannelProfile = {
                         ...activeChannel,
                         id: `custom-${Date.now()}`,
@@ -568,6 +603,15 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
                         handle: `@mychannel${channels.length + 1}`,
                         avatar: '',
                         subscribers: 500,
+                        analytics: {
+                          ...activeChannel.analytics,
+                          views28d: fallbackViews,
+                          watchTimeHours28d: fallbackWatchHours,
+                          watchTimeSeries:
+                            activeChannel.analytics.watchTimeHours28d > 0
+                              ? activeChannel.analytics.watchTimeSeries
+                              : generateSeriesForTotal(fallbackWatchHours, 'spiky'),
+                        },
                       };
                       onAddChannel(custom);
                     }}
