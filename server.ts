@@ -872,7 +872,9 @@ async function fetchYouTubeChannelData(rawUrl: string) {
       : 30.6;
     return sum + video.views * averageViewSeconds;
   }, 0);
-  const calculatedWatchHours = Math.round(watchSeconds / 3600);
+  const calculatedWatchHours = watchSeconds > 0
+    ? Math.max(0.1, Math.round((watchSeconds / 3600) * 10) / 10)
+    : 0;
 
   return {
     channelId,
