@@ -14,6 +14,7 @@ import {
   LayoutTemplate,
   Sparkles,
   Tv,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import { ChannelProfile, LayoutConfig } from '../types/studio';
@@ -35,6 +36,8 @@ export const EarnView: React.FC<EarnViewProps> = ({
   onUpdateMonetizationStage,
 }) => {
   const [showEarningsInfo, setShowEarningsInfo] = useState(false);
+  const [nextMilestoneIdx, setNextMilestoneIdx] = useState(0);
+  const [futureMilestoneIdx, setFutureMilestoneIdx] = useState(0);
   const [activeWaySheet, setActiveWaySheet] = useState<{
     key?: keyof ChannelProfile['earnings']['activeWays'];
     title: string;
@@ -45,9 +48,8 @@ export const EarnView: React.FC<EarnViewProps> = ({
 
   // Full-screen YouTube-style Partner Program application progress page.
   if (
-    channel.mode === 'monetized' &&
-    (channel.monetizationApplicationStage === 'application' ||
-      channel.monetizationApplicationStage === 'review')
+    channel.monetizationApplicationStage === 'application' ||
+    channel.monetizationApplicationStage === 'review'
   ) {
     const inReview = channel.monetizationApplicationStage === 'review';
     return (
@@ -323,7 +325,7 @@ export const EarnView: React.FC<EarnViewProps> = ({
     );
   }
 
-  // NON-MONETIZED MODE — YouTube Partner onboarding layout.
+  // NON-MONETIZED MODE — Exact YouTube Studio "Become a YouTube Partner" recording layout.
   const { eligibility } = channel;
   const uploads = eligibility.videosUploadedLast90Days ?? Math.min(channel.videos.length, 3);
   const firstSubsGoal = eligibility.milestone1SubsGoal || 500;
@@ -332,120 +334,467 @@ export const EarnView: React.FC<EarnViewProps> = ({
   const fullSubsGoal = eligibility.milestone2SubsGoal || 1000;
   const fullWatchGoal = 4000;
   const fullShortsGoal = 10000000;
-  const watchPct = Math.min(100, (eligibility.watchHoursQualified / firstWatchGoal) * 100);
-  const shortsPct = Math.min(100, (eligibility.shortsViewsQualified / firstShortsGoal) * 100);
-  const fullWatchPct = Math.min(100, (eligibility.watchHoursQualified / fullWatchGoal) * 100);
-  const fullShortsPct = Math.min(100, (eligibility.shortsViewsQualified / fullShortsGoal) * 100);
+  const watchHoursVal = Math.max(0, Math.round(eligibility.watchHoursQualified || 0));
+  const shortsViewsVal = Math.max(0, Math.round(eligibility.shortsViewsQualified || 0));
+  const meetsMilestone1 =
+    !channel.subscribersUnavailable &&
+    channel.subscribers >= firstSubsGoal &&
+    uploads >= 3 &&
+    (watchHoursVal >= firstWatchGoal || shortsViewsVal >= firstShortsGoal);
+  const meetsMilestone2 =
+    !channel.subscribersUnavailable &&
+    channel.subscribers >= fullSubsGoal &&
+    (watchHoursVal >= fullWatchGoal || shortsViewsVal >= fullShortsGoal);
+  const canApply = meetsMilestone1 || meetsMilestone2;
 
-  const progress = (value: number, goal: number) => (
-    <div className="h-[5px] w-full overflow-hidden rounded-full bg-[#2f2f2f]">
-      <div className="h-full rounded-full bg-[#065fd4]" style={{ width: `${Math.max(value > 0 ? 1.5 : 0, Math.min(100, value / goal * 100))}%` }} />
-    </div>
-  );
+  const handleCarouselScroll = (
+    e: React.UIEvent<HTMLDivElement>,
+    count: number,
+    setter: (idx: number) => void
+  ) => {
+    const el = e.currentTarget;
+    const maxScroll = Math.max(1, el.scrollWidth - el.clientWidth);
+    const ratio = Math.max(0, Math.min(1, el.scrollLeft / maxScroll));
+    setter(Math.round(ratio * (count - 1)));
+  };
 
-  const eligibilityNotice = (
-    <div className="flex items-start gap-2 rounded-xl bg-[#181818] px-3 py-3">
-      <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#aaaaaa]" />
-      <div className="text-[12px]">
-        <div className="font-medium text-[#f1f1f1]">Showing data as of: {eligibility.dataAsOf}</div>
-        <a href="https://support.google.com/youtube/answer/72851?hl=en" target="_blank" rel="noreferrer" className="mt-0.5 inline-block text-[#3ea6ff] underline">Learn more about YPP eligibility</a>
+  const renderProgress = (value: number, goal: number) => {
+    const pct = goal > 0 ? Math.min(100, Math.max(0, (value / goal) * 100)) : 0;
+    const visualPct = value > 0 ? Math.max(1.5, pct) : 0;
+    return (
+      <div className="earn-partner-track h-[6px] w-full overflow-hidden rounded-full">
+        <div
+          className="earn-partner-fill h-full rounded-full transition-all duration-300"
+          style={{ width: `${visualPct}%` }}
+        />
+      </div>
+    );
+  };
+
+  const renderInfoCard = () => (
+    <div className="earn-partner-info-box rounded-[12px] px-4 py-4">
+      <div className="flex items-start gap-3">
+        <Info className="mt-[2px] h-[20px] w-[20px] shrink-0" strokeWidth={1.85} />
+        <div className="min-w-0">
+          <div className="text-[15.5px] font-semibold leading-snug">
+            Showing data as of: {eligibility.dataAsOf}
+          </div>
+          <a
+            href="https://support.google.com/youtube/answer/72851?hl=en"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-block text-[14.5px] font-normal underline underline-offset-2"
+          >
+            Learn more
+          </a>
+        </div>
       </div>
     </div>
   );
 
-  const metric = (label: string, value: number, goal: number, suffix: string, period: string, pct: number) => (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-3 text-[12.5px] tabular-nums">
-        <span className="font-medium text-[#f1f1f1]">{label}</span>
-        <span className="shrink-0 text-[#aaaaaa]">{formatStudioNumber(value, layout.numberSystem)} / {goal.toLocaleString()}{suffix}</span>
+  const renderMetricRow = (
+    leftLabel: string,
+    rightGoal: string,
+    value: number,
+    goal: number,
+    period?: string
+  ) => (
+    <div className="space-y-2.5">
+      <div className="flex items-baseline justify-between gap-3 text-[15px] tabular-nums">
+        <span className="font-medium leading-snug">{leftLabel}</span>
+        <span className="earn-partner-muted shrink-0 font-normal">{rightGoal}</span>
       </div>
-      {progress(value, goal)}
-      <div className="text-[11px] text-[#aaaaaa]">{period}</div>
+      {renderProgress(value, goal)}
+      {period && <div className="earn-partner-muted text-[13.5px] leading-tight">{period}</div>}
     </div>
   );
+
+  const MembershipsIllustration = () => (
+    <svg viewBox="0 0 112 96" className="mx-auto h-[84px] w-[96px]" aria-hidden="true">
+      <path d="M56 6 C68 6 73 20 83 25 C94 31 104 33 102 45 C100 57 88 62 85 73 C82 84 74 91 63 87 C53 84 48 80 39 85 C29 90 19 82 21 71 C23 60 12 52 13 41 C14 30 26 28 35 21 C43 14 46 6 56 6Z" fill="#d9f9d4" opacity="0.7" />
+      <path d="M56 14 L67 34 L89 37 L73 53 L77 75 L56 64 L35 75 L39 53 L23 37 L45 34 Z" fill="#1ed74d" stroke="#0f0f0f" strokeWidth="2.6" strokeLinejoin="round" />
+      <circle cx="49" cy="48" r="2.2" fill="#0f0f0f" />
+      <circle cx="63" cy="48" r="2.2" fill="#0f0f0f" />
+      <path d="M51 54 Q56 59 61 54" fill="none" stroke="#0f0f0f" strokeWidth="2.3" strokeLinecap="round" />
+      <path d="M22 18 L24 23 L29 25 L24 27 L22 32 L20 27 L15 25 L20 23 Z" fill="#1ed74d" />
+      <circle cx="88" cy="22" r="2.5" fill="#1ed74d" />
+      <path d="M89 68 L94 65" stroke="#0f0f0f" strokeWidth="2" strokeLinecap="round" />
+      <path d="M18 60 L23 58" stroke="#0f0f0f" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+
+  const SupersIllustration = () => (
+    <svg viewBox="0 0 112 96" className="mx-auto h-[84px] w-[96px]" aria-hidden="true">
+      <ellipse cx="56" cy="40" rx="34" ry="26" fill="#ede4ff" opacity="0.85" />
+      <path d="M56 52 L56 80" stroke="#0f0f0f" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M56 80 Q68 62 84 62 Q76 80 56 80Z" fill="#0f0f0f" />
+      <path d="M36 22 C44 10 68 10 76 22 C84 34 74 52 56 54 C38 52 28 34 36 22Z" fill="#c084fc" stroke="#0f0f0f" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M26 26 C32 22 38 26 38 34 C32 38 24 34 26 26Z" fill="#c084fc" stroke="#0f0f0f" strokeWidth="2.2" />
+      <path d="M86 26 C80 22 74 26 74 34 C80 38 88 34 86 26Z" fill="#c084fc" stroke="#0f0f0f" strokeWidth="2.2" />
+      <circle cx="49" cy="33" r="2.2" fill="#0f0f0f" />
+      <circle cx="63" cy="33" r="2.2" fill="#0f0f0f" />
+      <path d="M51 39 Q56 44 61 39" fill="none" stroke="#0f0f0f" strokeWidth="2.3" strokeLinecap="round" />
+      <path d="M77 18 L81 13" stroke="#0f0f0f" strokeWidth="2" strokeLinecap="round" />
+      <path d="M40 72 Q56 64 72 72" fill="none" stroke="#c084fc" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+    </svg>
+  );
+
+  const ShoppingIllustration = () => (
+    <svg viewBox="0 0 112 96" className="mx-auto h-[84px] w-[96px]" aria-hidden="true">
+      <circle cx="56" cy="50" r="34" fill="#d9f2ff" opacity="0.85" />
+      <path d="M44 33 C44 20 68 20 68 33" fill="none" stroke="#0f0f0f" strokeWidth="2.6" strokeLinecap="round" />
+      <rect x="33" y="32" width="46" height="44" rx="7" fill="#38bdf8" stroke="#0f0f0f" strokeWidth="2.6" />
+      <path d="M33 44 H79" stroke="#0f0f0f" strokeWidth="2.2" />
+      <circle cx="48" cy="56" r="2.3" fill="#0f0f0f" />
+      <circle cx="64" cy="56" r="2.3" fill="#0f0f0f" />
+      <path d="M50 62 Q56 68 62 62" fill="none" stroke="#0f0f0f" strokeWidth="2.3" strokeLinecap="round" />
+      <path d="M77 24 L82 18 M84 30 L89 28" stroke="#0f0f0f" strokeWidth="2" strokeLinecap="round" />
+      <rect x="26" y="42" width="12" height="16" rx="3" transform="rotate(-14 26 42)" fill="#7dd3fc" stroke="#0f0f0f" strokeWidth="2" />
+    </svg>
+  );
+
+  const WatchAdsIllustration = () => (
+    <svg viewBox="0 0 112 96" className="mx-auto h-[84px] w-[96px]" aria-hidden="true">
+      <circle cx="56" cy="48" r="35" fill="#ffedd5" opacity="0.85" />
+      <path d="M26 52 C26 30 44 18 66 20 C76 22 80 34 78 52 L84 68 L26 68 Z" fill="#ff6a00" stroke="#0f0f0f" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M40 28 C44 26 50 34 52 50 M56 24 C60 22 66 34 68 50" fill="none" stroke="#0f0f0f" strokeWidth="2.2" />
+      <circle cx="38" cy="70" r="8" fill="#ffffff" stroke="#0f0f0f" strokeWidth="2.4" />
+      <circle cx="72" cy="70" r="8" fill="#ffffff" stroke="#0f0f0f" strokeWidth="2.4" />
+      <path d="M46 42 L48 44 M62 40 L64 42" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M22 24 L27 28 M84 18 L87 13" stroke="#ff6a00" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  );
+
+  const ShortsAdsIllustration = () => (
+    <svg viewBox="0 0 112 96" className="mx-auto h-[84px] w-[96px]" aria-hidden="true">
+      <circle cx="56" cy="48" r="34" fill="#fef9c3" />
+      <path d="M56 14 C74 14 90 26 92 44 C94 64 78 80 56 80 C34 80 20 66 22 46 C24 26 38 14 56 14Z" fill="#fde047" stroke="#0f0f0f" strokeWidth="2.5" />
+      <rect x="40" y="31" width="32" height="34" rx="7" transform="rotate(-10 56 48)" fill="#0f0f0f" />
+      <polygon points="52,40 65,48 52,56" fill="#ffffff" transform="rotate(-10 56 48)" />
+      <path d="M30 22 L35 28 M82 22 L77 28 M86 62 L80 59" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  );
+
+  const nextMilestoneCards = [
+    {
+      title: 'Memberships',
+      desc: 'Create a fan club of members paying monthly for access to exclusive perks',
+      art: <MembershipsIllustration />,
+    },
+    {
+      title: 'Supers',
+      desc: 'Engage with fans who show support through one-time, interactive purchases',
+      art: <SupersIllustration />,
+    },
+    {
+      title: 'Shopping',
+      desc: 'Share product you love and help viewers shop',
+      art: <ShoppingIllustration />,
+    },
+  ];
+
+  const futureMilestoneCards = [
+    {
+      title: 'Watch Page Ads',
+      desc: 'Earn from ads and YouTube Premium on the Watch Page',
+      art: <WatchAdsIllustration />,
+    },
+    {
+      title: 'Shorts Feed Ads',
+      desc: 'Earn from ads and YouTube Premium in the Shorts Feed',
+      art: <ShortsAdsIllustration />,
+    },
+  ];
 
   return (
-    <div data-theme-surface="earn" className="-mx-3 -mt-2.5 min-h-screen bg-[#0f0f0f] px-3 pb-8 pt-3 text-[#f1f1f1]">
-      <div className="space-y-5">
+    <div
+      data-theme-surface="earn"
+      className="earn-partner-surface -mx-4 -mt-2 min-h-[calc(100dvh-110px)] px-4 pb-8 pt-3"
+    >
+      <div className="space-y-6">
         <div className="pt-1">
-          <h1 className="text-[21px] font-bold leading-tight tracking-tight">Become a YouTube Partner</h1>
+          <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.02em]">
+            Become a YouTube Partner
+          </h1>
         </div>
 
-        <section className="space-y-2">
-          <div className="flex items-center gap-1.5 text-[11px] text-[#aaaaaa]"><span>Next milestone</span><Lock className="h-3 w-3" /></div>
-          <h2 className="text-[14px] font-bold">Start your earning journey</h2>
-          <p className="text-[11.5px] leading-snug text-[#aaaaaa]">Earn income while connecting with your fans and gain access to support forums and creator tools</p>
-          <div className="flex gap-2.5 overflow-x-auto pb-1">
-            <div className="min-w-[145px] flex-1 rounded-xl border border-white/[0.08] p-3 text-center shadow-sm">
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-[#173522] text-[#4ade80]"><Sparkles className="h-7 w-7" /></div>
-              <div className="text-[13px] font-bold">Memberships</div>
-              <p className="mt-1 text-[10.5px] leading-snug text-[#aaaaaa]">Create a fan club of members paying monthly for access to exclusive perks</p>
-            </div>
-            <div className="min-w-[145px] flex-1 rounded-xl border border-white/[0.08] p-3 text-center shadow-sm">
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-[#2b2040] text-[#c4a5ff]"><HeartHandshake className="h-7 w-7" /></div>
-              <div className="text-[13px] font-bold">Supers</div>
-              <p className="mt-1 text-[10.5px] leading-snug text-[#aaaaaa]">Engage with fans who show support through one-time, interactive purchases</p>
-            </div>
-          </div>
-        </section>
-
+        {/* Next milestone carousel */}
         <section className="space-y-3">
-          <h3 className="text-[14px] font-bold">Eligibility</h3>
-          {eligibilityNotice}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[12.5px]"><span className="font-medium">{uploads} video uploads</span><span className="text-[#aaaaaa]">3</span></div>
-            {progress(uploads, 3)}
-            <div className="text-[11px] text-[#aaaaaa]">last 90 days</div>
-          </div>
-          {channel.subscribersUnavailable ? (
-            <div className="text-[11px] text-[#aaaaaa]">Subscriber count unavailable — refresh channel data to check this requirement.</div>
-          ) : metric("Subscribers", channel.subscribers, firstSubsGoal, "", "channel total", 0)}
-          <div className="py-0.5 text-center text-[11px] text-[#aaaaaa]">and one of the following</div>
-          {metric("Qualified watch hours", eligibility.watchHoursQualified, firstWatchGoal, "", "last 365 days", watchPct)}
-          {metric("Qualified Shorts views", eligibility.shortsViewsQualified, firstShortsGoal, "", "last 90 days", shortsPct)}
-          <div className="space-y-2 border-t border-white/[0.08] pt-3">
-            <div className="flex items-center gap-2 text-[12.5px] font-semibold"><Lock className="h-4 w-4 text-[#aaaaaa]" />2-Step Verification</div>
-            <a href="https://support.google.com/accounts/answer/185839?hl=en" target="_blank" rel="noreferrer" className="block w-full rounded-full bg-[#2a2a2a] py-2.5 text-center text-[12px] font-semibold text-[#f1f1f1]">Set up 2-Step Verification</a>
-            <div className="text-center text-[10.5px] text-[#aaaaaa]">Complete 2-step verification in your Google Account to apply</div>
-          </div>
-        </section>
-
-        <section className="space-y-2.5 border-t border-white/[0.08] pt-4">
-          <div className="flex items-center gap-1.5 text-[11px] text-[#aaaaaa]"><span>Future milestone</span><Lock className="h-3 w-3" /></div>
-          <h2 className="text-[14px] font-bold">Continue to grow</h2>
-          <p className="text-[11.5px] leading-snug text-[#aaaaaa]">Unlock even more ways to earn — including the option to show ads on videos</p>
-          <div className="flex gap-2.5 overflow-x-auto pb-1">
-            <div className="min-w-[145px] flex-1 rounded-xl border border-white/[0.08] p-3 text-center shadow-sm">
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-[#3a261b] text-[#fb923c]"><PlaySquare className="h-7 w-7" /></div>
-              <div className="text-[13px] font-bold">Watch Page Ads</div>
-              <p className="mt-1 text-[10.5px] leading-snug text-[#aaaaaa]">Earn from ads and YouTube Premium on the Watch Page</p>
+          <div>
+            <div className="earn-partner-muted flex items-center gap-1.5 text-[13.5px]">
+              <span>Next milestone</span>
+              <Lock className="h-[14px] w-[14px]" strokeWidth={1.9} />
             </div>
-            <div className="min-w-[145px] flex-1 rounded-xl border border-white/[0.08] p-3 text-center shadow-sm">
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-[#3b3217] text-[#facc15]"><Tv className="h-7 w-7" /></div>
-              <div className="text-[13px] font-bold">Shorts Feed Ads</div>
-              <p className="mt-1 text-[10.5px] leading-snug text-[#aaaaaa]">Earn from ads and YouTube Premium in the Shorts Feed</p>
-            </div>
+            <h2 className="mt-1 text-[20px] font-bold leading-tight tracking-[-0.015em]">
+              Start your earning journey
+            </h2>
+            <p className="earn-partner-muted mt-1.5 text-[14.5px] leading-[1.4]">
+              Earn income while connecting with your fans and gain access to support forums and creator tools
+            </p>
+          </div>
+
+          <div
+            onScroll={(e) => handleCarouselScroll(e, nextMilestoneCards.length, setNextMilestoneIdx)}
+            className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto no-scrollbar px-4 pt-1 pb-1"
+          >
+            {nextMilestoneCards.map((card) => (
+              <div
+                key={card.title}
+                className="earn-partner-card w-[63%] min-w-[218px] max-w-[250px] shrink-0 snap-start rounded-[14px] px-5 py-6 text-center"
+              >
+                <div className="mb-4">{card.art}</div>
+                <div className="text-[18.5px] font-bold leading-snug">{card.title}</div>
+                <p className="earn-partner-muted mt-2 text-[14px] leading-[1.38]">
+                  {card.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-center gap-2 pt-0.5" aria-hidden="true">
+            {nextMilestoneCards.map((card, idx) => (
+              <span
+                key={card.title}
+                className={`earn-partner-dot h-[7px] w-[7px] rounded-full transition-colors ${
+                  idx === nextMilestoneIdx ? 'is-active' : ''
+                }`}
+              />
+            ))}
           </div>
         </section>
 
-        <section className="space-y-3">
-          <h3 className="text-[14px] font-bold">Eligibility</h3>
-          {eligibilityNotice}
-          {!channel.subscribersUnavailable && metric("Subscribers", channel.subscribers, fullSubsGoal, "", "channel total", 0)}
-          {metric("Qualified watch hours", eligibility.watchHoursQualified, fullWatchGoal, "", "last 365 days", fullWatchPct)}
-          {metric("Qualified Shorts views", eligibility.shortsViewsQualified, fullShortsGoal, "", "last 90 days", fullShortsPct)}
+        {/* Eligibility — Milestone 1 */}
+        <section className="space-y-5 pt-1">
+          <h3 className="text-[20px] font-bold leading-tight tracking-[-0.015em]">
+            Eligibility
+          </h3>
+
+          {renderInfoCard()}
+
+          <div className="space-y-5">
+            {!channel.subscribersUnavailable ? (
+              renderMetricRow(
+                `${formatStudioNumber(channel.subscribers, layout.numberSystem)} subscribers`,
+                firstSubsGoal.toLocaleString('en-US'),
+                channel.subscribers,
+                firstSubsGoal
+              )
+            ) : (
+              <div className="earn-partner-muted text-[13.5px]">
+                Subscriber count unavailable — refresh channel data to check this requirement.
+              </div>
+            )}
+
+            {renderMetricRow(
+              `${uploads} video uploads`,
+              '3',
+              uploads,
+              3,
+              'last 90 days'
+            )}
+
+            <div className="earn-partner-muted py-0.5 text-center text-[13.5px]">
+              and one of the following
+            </div>
+
+            {renderMetricRow(
+              `${formatStudioNumber(watchHoursVal, layout.numberSystem)} qualified watch hours`,
+              firstWatchGoal.toLocaleString('en-US'),
+              watchHoursVal,
+              firstWatchGoal,
+              'last 365 days'
+            )}
+
+            {renderMetricRow(
+              `${formatStudioNumber(shortsViewsVal, layout.numberSystem)} qualified Shorts views`,
+              '3M',
+              shortsViewsVal,
+              firstShortsGoal,
+              'last 90 days'
+            )}
+          </div>
+
+          <p className="earn-partner-muted text-[14px] leading-snug pt-0.5">
+            Some benefits may have additional eligibility criteria
+          </p>
         </section>
 
-        <section className="space-y-1 border-t border-white/[0.08] pt-3">
-          <h3 className="mb-2 text-[14px] font-bold">Creator resources &amp; tools</h3>
-          {[
-            { label: "YouTube Creator Support", icon: MessageCircle, href: "https://support.google.com/youtube/answer/6249136?hl=en" },
-            { label: "Copyright Match Tool", icon: Copyright, href: "https://support.google.com/youtube/answer/7648743?hl=en" },
-            { label: "Video end screens", icon: LayoutTemplate, href: "https://support.google.com/youtube/answer/6388789?hl=en" },
-          ].map(item => {
-            const Icon = item.icon;
-            return <a key={item.label} href={item.href} target="_blank" rel="noreferrer" className="flex items-center justify-between border-b border-white/[0.08] py-3 text-[12.5px] hover:bg-white/[0.04]"><span className="flex items-center gap-3"><Icon className="h-4 w-4 text-[#aaaaaa]" />{item.label}</span><ChevronRight className="h-4 w-4 text-[#aaaaaa]" /></a>;
-          })}
+        {/* Next steps */}
+        <section className="space-y-3.5 pt-1">
+          <h3 className="text-[20px] font-bold leading-tight tracking-[-0.015em]">
+            Next steps
+          </h3>
+
+          <a
+            href="https://support.google.com/accounts/answer/185839?hl=en"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="earn-partner-row -mx-2 flex items-center justify-between rounded-xl px-2 py-2.5 transition-colors"
+          >
+            <span className="flex items-center gap-4 text-[16px] font-medium">
+              <ShieldCheck className="h-[22px] w-[22px] shrink-0" strokeWidth={1.75} />
+              2-Step Verification
+            </span>
+            <ChevronRight className="h-[20px] w-[20px] shrink-0" strokeWidth={1.9} />
+          </a>
+
+          <a
+            href="https://support.google.com/youtube/answer/72851?hl=en"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="earn-partner-pill-btn block w-full rounded-full py-3 text-center text-[15px] font-medium transition-opacity active:opacity-80"
+          >
+            Learn more about applying
+          </a>
+
+          <div className="space-y-2.5 pt-1">
+            <button
+              type="button"
+              disabled={!canApply}
+              onClick={() => {
+                if (canApply) onUpdateMonetizationStage('application');
+              }}
+              className={`block w-full rounded-full py-3 text-center text-[15px] font-medium transition-opacity ${
+                canApply
+                  ? 'earn-partner-pill-primary cursor-pointer active:opacity-85'
+                  : 'earn-partner-pill-disabled cursor-not-allowed'
+              }`}
+            >
+              Apply now
+            </button>
+            <p className="earn-partner-muted text-center text-[13.5px]">
+              {canApply
+                ? "You're eligible to apply for the YouTube Partner Program"
+                : 'Complete 2-step verification to apply'}
+            </p>
+          </div>
+        </section>
+
+        {/* Future milestone carousel */}
+        <section className="earn-partner-divider space-y-3 border-t pt-6">
+          <div>
+            <div className="earn-partner-muted flex items-center gap-1.5 text-[13.5px]">
+              <span>Future milestone</span>
+              <Lock className="h-[14px] w-[14px]" strokeWidth={1.9} />
+            </div>
+            <h2 className="mt-1 text-[20px] font-bold leading-tight tracking-[-0.015em]">
+              Continue to grow
+            </h2>
+            <p className="earn-partner-muted mt-1.5 text-[14.5px] leading-[1.4]">
+              Unlock even more ways to earn — including the option to show ads on videos
+            </p>
+          </div>
+
+          <div
+            onScroll={(e) => handleCarouselScroll(e, futureMilestoneCards.length, setFutureMilestoneIdx)}
+            className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto no-scrollbar px-4 pt-1 pb-1"
+          >
+            {futureMilestoneCards.map((card) => (
+              <div
+                key={card.title}
+                className="earn-partner-card w-[63%] min-w-[218px] max-w-[250px] shrink-0 snap-start rounded-[14px] px-5 py-6 text-center"
+              >
+                <div className="mb-4">{card.art}</div>
+                <div className="text-[18.5px] font-bold leading-snug">{card.title}</div>
+                <p className="earn-partner-muted mt-2 text-[14px] leading-[1.38]">
+                  {card.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-center gap-2 pt-0.5" aria-hidden="true">
+            {futureMilestoneCards.map((card, idx) => (
+              <span
+                key={card.title}
+                className={`earn-partner-dot h-[7px] w-[7px] rounded-full transition-colors ${
+                  idx === futureMilestoneIdx ? 'is-active' : ''
+                }`}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* Eligibility — Milestone 2 */}
+        <section className="space-y-5 pt-1">
+          <h3 className="text-[20px] font-bold leading-tight tracking-[-0.015em]">
+            Eligibility
+          </h3>
+
+          {renderInfoCard()}
+
+          <div className="space-y-5">
+            {!channel.subscribersUnavailable &&
+              renderMetricRow(
+                `${formatStudioNumber(channel.subscribers, layout.numberSystem)} subscribers`,
+                fullSubsGoal.toLocaleString('en-US'),
+                channel.subscribers,
+                fullSubsGoal
+              )}
+
+            <div className="earn-partner-muted py-0.5 text-center text-[13.5px]">
+              and one of the following
+            </div>
+
+            {renderMetricRow(
+              `${formatStudioNumber(watchHoursVal, layout.numberSystem)} qualified watch hours`,
+              fullWatchGoal.toLocaleString('en-US'),
+              watchHoursVal,
+              fullWatchGoal,
+              'last 365 days'
+            )}
+
+            {renderMetricRow(
+              `${formatStudioNumber(shortsViewsVal, layout.numberSystem)} qualified Shorts views`,
+              '10M',
+              shortsViewsVal,
+              fullShortsGoal,
+              'last 90 days'
+            )}
+          </div>
+        </section>
+
+        {/* Creator resources & tools */}
+        <section className="earn-partner-divider space-y-2 border-t pt-6">
+          <h3 className="mb-3 text-[20px] font-bold leading-tight tracking-[-0.015em]">
+            Creator resources &amp; tools
+          </h3>
+          <div>
+            {[
+              {
+                label: 'YouTube Creator Support',
+                icon: MessageCircle,
+                href: 'https://support.google.com/youtube/answer/6249136?hl=en',
+              },
+              {
+                label: 'Copyright Match Tool',
+                icon: Copyright,
+                href: 'https://support.google.com/youtube/answer/7648743?hl=en',
+              },
+              {
+                label: 'Video end screens',
+                icon: LayoutTemplate,
+                href: 'https://support.google.com/youtube/answer/6388789?hl=en',
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="earn-partner-row -mx-2 flex items-center justify-between rounded-xl px-2 py-3.5 text-[15.5px] transition-colors"
+                >
+                  <span className="flex items-center gap-4">
+                    <Icon className="h-[21px] w-[21px] shrink-0" strokeWidth={1.75} />
+                    <span>{item.label}</span>
+                  </span>
+                  <ChevronRight className="h-[20px] w-[20px] shrink-0" strokeWidth={1.9} />
+                </a>
+              );
+            })}
+          </div>
         </section>
       </div>
     </div>

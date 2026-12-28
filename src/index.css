@@ -818,3 +818,98 @@ html[data-theme="light"] .monetization-welcome-overlay,
 html[data-theme="light"] .monetization-welcome-overlay [class*="text-white"] {
   color: #ffffff !important;
 }
+
+/* Earn (Non-monetized) — matched to YouTube Studio mobile recording */
+.earn-partner-surface {
+  background-color: #0f0f0f;
+  color: #f1f1f1;
+}
+.earn-partner-muted {
+  color: #aaaaaa;
+}
+.earn-partner-card {
+  background-color: #181818;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.earn-partner-info-box {
+  background-color: #1f1f1f;
+  color: #f1f1f1;
+}
+.earn-partner-track {
+  background-color: #303030;
+}
+.earn-partner-fill {
+  background-color: #3ea6ff;
+}
+.earn-partner-pill-btn {
+  background-color: #272727;
+  color: #f1f1f1;
+}
+.earn-partner-pill-disabled {
+  background-color: #212121;
+  color: #717171;
+}
+.earn-partner-pill-primary {
+  background-color: #f1f1f1;
+  color: #0f0f0f;
+}
+.earn-partner-divider {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.earn-partner-dot {
+  background-color: #4a4a4a;
+}
+.earn-partner-dot.is-active {
+  background-color: #f1f1f1;
+}
+.earn-partner-row:active {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="light"] .earn-partner-surface {
+  background-color: #ffffff !important;
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .earn-partner-muted {
+  color: #606060 !important;
+}
+html[data-theme="light"] .earn-partner-card {
+  background-color: #ffffff !important;
+  border: 1px solid #e5e5e5 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+html[data-theme="light"] .earn-partner-info-box {
+  background-color: #f2f2f2 !important;
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .earn-partner-track {
+  background-color: #e5e5e5 !important;
+}
+html[data-theme="light"] .earn-partner-fill {
+  background-color: #1a73e8 !important;
+}
+html[data-theme="light"] .earn-partner-pill-btn {
+  background-color: #f2f2f2 !important;
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .earn-partner-pill-disabled {
+  background-color: #ebebeb !important;
+  color: #909090 !important;
+}
+html[data-theme="light"] .earn-partner-pill-primary {
+  background-color: #0f0f0f !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .earn-partner-divider {
+  border-color: #e5e5e5 !important;
+}
+html[data-theme="light"] .earn-partner-dot {
+  background-color: #d6d6d6 !important;
+}
+html[data-theme="light"] .earn-partner-dot.is-active {
+  background-color: #0f0f0f !important;
+}
+html[data-theme="light"] .earn-partner-row:active {
+  background-color: rgba(0, 0, 0, 0.04) !important;
+}
+
