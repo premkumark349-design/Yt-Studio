@@ -954,4 +954,58 @@ html[data-theme="light"] .accounts-modal-icon-btn:hover {
   background-color: rgba(0, 0, 0, 0.05) !important;
 }
 
+/* Account profile page — matched to YouTube Studio mobile screenshot */
+.account-page-surface {
+  background-color: #0f0f0f;
+  color: #f1f1f1;
+}
+.account-page-muted {
+  color: #aaaaaa;
+}
+.account-page-chip {
+  background-color: #272727;
+  color: #f1f1f1;
+}
+.account-page-chip:active {
+  background-color: #353535;
+}
+.account-page-divider {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.account-page-row:active {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+.account-page-disclaimer {
+  background-color: #1f1f1f;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #d0d0d0;
+}
+
+html[data-theme="light"] .account-page-surface {
+  background-color: #ffffff !important;
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .account-page-muted {
+  color: #606060 !important;
+}
+html[data-theme="light"] .account-page-chip {
+  background-color: #f2f2f2 !important;
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .account-page-chip:active {
+  background-color: #e5e5e5 !important;
+}
+html[data-theme="light"] .account-page-divider {
+  border-color: #e5e5e5 !important;
+}
+html[data-theme="light"] .account-page-row:active {
+  background-color: rgba(0, 0, 0, 0.04) !important;
+}
+html[data-theme="light"] .account-page-disclaimer {
+  background-color: #f7f7f7 !important;
+  border-color: #e5e5e5 !important;
+  color: #303030 !important;
+}
+
+
 

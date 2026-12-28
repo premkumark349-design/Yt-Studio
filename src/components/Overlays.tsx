@@ -22,6 +22,10 @@ import {
   SquarePen,
   Play,
   Megaphone,
+  ArrowUpRight,
+  Mail,
+  Pencil,
+  CircleUser,
   Bell,
 } from 'lucide-react';
 import { ChannelProfile, LayoutConfig } from '../types/studio';
@@ -160,6 +164,7 @@ interface AccountOverlayProps {
   layout: LayoutConfig;
   onSelectChannel: (id: string) => void;
   onManageAccounts?: () => void;
+  onOpenAskStudio?: () => void;
   onClose: () => void;
 }
 
@@ -217,9 +222,10 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
   layout,
   onSelectChannel,
   onManageAccounts,
+  onOpenAskStudio,
   onClose,
 }) => {
-  const [showSwitcher, setShowSwitcher] = useState(true);
+  const [showSwitcher, setShowSwitcher] = useState(false);
   const [showDisclaimer, setShowDisclaimer] = useState(false);
 
   const otherChannels = channels.filter((c) => c.id !== activeChannel.id);
@@ -232,67 +238,99 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
   };
 
   return (
-    <div className="space-y-4 pb-6">
-      <div className="flex items-center gap-3 -mx-3 px-3 py-1.5">
+    <div className="account-page-surface -mx-4 -mt-2 min-h-[calc(100dvh-105px)] pb-8">
+      {/* Top Bar */}
+      <div className="flex items-center justify-between px-2.5 pt-[calc(6px+env(safe-area-inset-top))] pb-2">
         <button
           type="button"
           onClick={onClose}
-          className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full hover:bg-white/10"
+          className="account-page-row flex h-10 w-10 items-center justify-center rounded-full transition-colors"
           aria-label="Back"
         >
-          <ArrowLeft className="w-5 h-5 text-white" />
+          <ArrowLeft className="h-[22px] w-[22px]" strokeWidth={2} />
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenAskStudio?.()}
+          className="account-page-row flex h-10 w-10 items-center justify-center rounded-full transition-colors"
+          aria-label="Ask Studio"
+        >
+          <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] fill-current" aria-hidden="true">
+            <path d="M12 2.5C12.75 7.7 16.3 11.25 21.5 12C16.3 12.75 12.75 16.3 12 21.5C11.25 16.3 7.7 12.75 2.5 12C7.7 11.25 11.25 7.7 12 2.5Z" />
+          </svg>
         </button>
       </div>
 
       {/* Profile Header */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-4 px-4 pt-3 pb-5">
         <ChannelAvatar
           src={activeChannel.avatar}
           name={activeChannel.name}
           accent={activeChannel.avatarAccent}
-          size="md"
+          size="xl"
+          className="!h-[78px] !w-[78px] !border-0 shrink-0"
         />
         <div className="min-w-0 flex-1">
-          <div className="text-[17px] font-bold text-white truncate">
+          <div className="truncate text-[23px] font-bold leading-tight tracking-[-0.015em]">
             {activeChannel.name}
           </div>
-          <div className="text-[12.5px] text-[#aaaaaa] truncate">
+          <div className="account-page-muted mt-0.5 truncate text-[15px] leading-snug">
             {activeChannel.handle}
           </div>
         </div>
+        <button
+          type="button"
+          onClick={() => onManageAccounts?.()}
+          aria-label="Edit channel"
+          className="account-page-row flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors"
+        >
+          <Pencil className="h-[21px] w-[21px]" strokeWidth={1.85} />
+        </button>
       </div>
 
       {/* Action chips */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-3 overflow-x-auto no-scrollbar px-4 pb-5">
         <button
           type="button"
           onClick={() => setShowSwitcher(true)}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#272727] hover:bg-[#333333] text-[12.5px] font-medium text-white whitespace-nowrap"
+          className="account-page-chip flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-medium whitespace-nowrap transition-colors"
         >
-          <Users className="w-3.5 h-3.5" />
+          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="7" y="4" width="13" height="13" rx="2" />
+            <path d="M4 8v10a2 2 0 0 0 2 2h10" />
+            <circle cx="13.5" cy="9.2" r="2" />
+            <path d="M10.2 14.5c.6-1.5 1.8-2.2 3.3-2.2s2.7.7 3.3 2.2" />
+          </svg>
           Switch account
         </button>
-        <div className="px-3.5 py-2 rounded-full bg-[#272727] text-[12.5px] font-medium text-white whitespace-nowrap">
+        <button
+          type="button"
+          onClick={() => onManageAccounts?.()}
+          className="account-page-chip flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-medium whitespace-nowrap transition-colors"
+        >
+          <svg viewBox="0 0 24 24" className="h-[17px] w-[17px] shrink-0 fill-current" aria-hidden="true">
+            <path d="M21.35 11.1H12v3.2h5.35c-.23 1.48-1.6 4.35-5.35 4.35-3.22 0-5.85-2.67-5.85-5.95s2.63-5.95 5.85-5.95c1.83 0 3.06.78 3.76 1.45l2.56-2.46C16.67 4.2 14.54 3.2 12 3.2 6.92 3.2 2.8 7.32 2.8 12.4S6.92 21.6 12 21.6c6.93 0 9.6-4.86 9.6-7.38 0-.5-.05-.88-.12-1.26-.04-.25-.1-.58-.13-1.86Z" />
+          </svg>
           Google Account
-        </div>
+        </button>
       </div>
 
       {/* YouTube Studio Accounts switcher modal */}
       {showSwitcher && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-5 py-8"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 pt-[max(28px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]"
           onClick={() => setShowSwitcher(false)}
           role="dialog"
           aria-modal="true"
           aria-label="Accounts"
         >
           <div
-            className="accounts-modal-surface flex w-full max-w-[360px] max-h-[82dvh] flex-col overflow-hidden rounded-[6px] shadow-[0_12px_36px_rgba(0,0,0,0.32)]"
+            className="accounts-modal-surface flex w-[80%] min-w-[270px] max-w-[300px] max-h-[89.5dvh] flex-col overflow-hidden rounded-[3px] shadow-[0_12px_36px_rgba(0,0,0,0.34)]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="accounts-modal-divider flex shrink-0 items-center justify-between border-b px-5 py-3.5">
-              <h2 className="text-[20px] font-bold leading-tight tracking-[-0.015em]">
+            <div className="flex shrink-0 items-center justify-between px-6 pt-5 pb-3">
+              <h2 className="text-[19px] font-bold leading-tight tracking-[-0.015em]">
                 Accounts
               </h2>
               <button
@@ -304,17 +342,24 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
                 aria-label="Add account"
                 className="accounts-modal-icon-btn -mr-2 flex h-9 w-9 items-center justify-center rounded-full transition-colors"
               >
-                <Plus className="h-[22px] w-[22px]" strokeWidth={1.75} />
+                <Plus className="h-[22px] w-[22px]" strokeWidth={1.65} />
               </button>
             </div>
 
             {/* Scrollable accounts body */}
             <div className="flex-1 overflow-y-auto overscroll-contain">
-              {/* Active account */}
-              <div className="accounts-modal-divider border-b px-5 py-3.5">
-                <div className="accounts-modal-muted mb-2.5 truncate text-[14.5px] font-medium">
+              {/* Active account owner + email */}
+              <div className="accounts-modal-divider mx-6 border-b pt-1 pb-3">
+                <div className="truncate text-[14.5px] font-normal leading-snug">
+                  {activeChannel.name}
+                </div>
+                <div className="accounts-modal-muted truncate text-[13.5px] font-normal leading-snug">
                   {getDeterministicChannelEmail(activeChannel)}
                 </div>
+              </div>
+
+              {/* Active channel row */}
+              <div className="accounts-modal-divider border-b px-6 py-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -322,47 +367,47 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
                     setShowSwitcher(false);
                     onClose();
                   }}
-                  className="accounts-modal-row -mx-2 flex w-[calc(100%+16px)] items-center gap-3.5 rounded-lg px-2 py-2 text-left transition-colors"
+                  className="accounts-modal-row -mx-2 flex w-[calc(100%+16px)] items-center gap-3.5 rounded-lg px-2 py-1 text-left transition-colors"
                 >
                   <ChannelAvatar
                     src={activeChannel.avatar}
                     name={activeChannel.name}
                     accent={activeChannel.avatarAccent}
                     size="md"
-                    className="!h-[44px] !w-[44px] !border-0 shrink-0"
+                    className="!h-[42px] !w-[42px] !border-0 shrink-0"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[16.5px] font-normal leading-snug">
+                    <div className="truncate text-[16px] font-normal leading-tight">
                       {activeChannel.name}
                     </div>
-                    <div className="accounts-modal-muted truncate text-[13.5px] leading-snug">
+                    <div className="accounts-modal-muted mt-0.5 truncate text-[12.5px] leading-tight">
                       {activeChannel.handle}
                     </div>
-                    <div className="accounts-modal-muted truncate text-[13.5px] tabular-nums leading-snug">
+                    <div className="accounts-modal-muted truncate text-[12.5px] tabular-nums leading-tight">
                       {formatSubsLine(activeChannel)}
                     </div>
                   </div>
                   <Check
-                    className="accounts-modal-check h-[22px] w-[22px] shrink-0"
-                    strokeWidth={2.1}
+                    className="accounts-modal-check h-[20px] w-[20px] shrink-0"
+                    strokeWidth={2}
                   />
                 </button>
               </div>
 
               {/* Other accounts */}
-              <div className="px-5 py-4">
-                <h3 className="mb-3 text-[19px] font-bold leading-tight tracking-[-0.015em]">
+              <div className="px-6 py-3.5">
+                <h3 className="mb-3 text-[18px] font-bold leading-tight tracking-[-0.015em]">
                   Other accounts
                 </h3>
                 {otherChannels.length === 0 ? (
-                  <p className="accounts-modal-muted py-2 text-[14px]">
+                  <p className="accounts-modal-muted py-2 text-[13.5px]">
                     No other accounts added yet. Tap + to add a channel.
                   </p>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="space-y-3.5">
                     {otherChannels.map((ch) => (
-                      <div key={ch.id} className="space-y-2">
-                        <div className="accounts-modal-muted truncate text-[14.5px] font-medium">
+                      <div key={ch.id} className="space-y-1.5">
+                        <div className="accounts-modal-muted truncate text-[13.5px] font-medium">
                           {getDeterministicChannelEmail(ch)}
                         </div>
                         <button
@@ -372,20 +417,20 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
                             setShowSwitcher(false);
                             onClose();
                           }}
-                          className="accounts-modal-row -mx-2 flex w-[calc(100%+16px)] items-center gap-3.5 rounded-lg px-2 py-2 text-left transition-colors"
+                          className="accounts-modal-row -mx-2 flex w-[calc(100%+16px)] items-center gap-3.5 rounded-lg px-2 py-1 text-left transition-colors"
                         >
                           <ChannelAvatar
                             src={ch.avatar}
                             name={ch.name}
                             accent={ch.avatarAccent}
-                            size="md"
-                            className="!h-[44px] !w-[44px] !border-0 shrink-0"
+                            size="sm"
+                            className="!h-[36px] !w-[36px] !border-0 shrink-0"
                           />
                           <div className="min-w-0 flex-1">
-                            <div className="truncate text-[16px] font-normal leading-snug">
+                            <div className="truncate text-[15px] font-normal leading-tight">
                               {ch.name}
                             </div>
-                            <div className="accounts-modal-muted truncate text-[13.5px] tabular-nums leading-snug">
+                            <div className="accounts-modal-muted mt-0.5 truncate text-[12.5px] tabular-nums leading-tight">
                               {formatSubsLine(ch)}
                             </div>
                           </div>
@@ -398,14 +443,14 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="accounts-modal-divider shrink-0 border-t px-5 py-3.5">
+            <div className="accounts-modal-divider shrink-0 border-t px-6 py-3.5">
               <button
                 type="button"
                 onClick={() => {
                   setShowSwitcher(false);
                   onManageAccounts?.();
                 }}
-                className="accounts-modal-muted text-[15.5px] font-normal transition-opacity active:opacity-70"
+                className="accounts-modal-muted text-[14.5px] font-normal transition-opacity active:opacity-70"
               >
                 Manage accounts
               </button>
@@ -414,52 +459,103 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
         </div>
       )}
 
-      {/* Account Menu */}
-      <div className="border-t border-white/[0.08] pt-2 space-y-0.5">
+      {/* Account Menu — Section 1 */}
+      <div className="account-page-divider border-t py-1.5">
         {[
           { label: 'Settings', icon: Settings },
-          { label: 'Account status', icon: ShieldCheck },
-          { label: 'Send feedback', icon: MessageSquarePlus },
-          { label: 'Help Centre', icon: HelpCircle },
-          { label: 'YouTube', icon: ExternalLink },
-          { label: 'Privacy policy', icon: Lock },
-          { label: 'Terms of Service', icon: FileText },
+          { label: 'Account status', icon: CircleUser },
         ].map((row) => {
           const Icon = row.icon;
           return (
-            <div
+            <button
               key={row.label}
-              className="w-full flex items-center justify-between py-3 px-2 -mx-2 rounded-lg"
+              type="button"
+              className="account-page-row flex w-full items-center justify-between px-4 py-3.5 text-left transition-colors"
             >
-              <span className="flex items-center gap-3.5 text-[14px] text-[#f1f1f1]">
-                <Icon className="w-5 h-5 text-[#cccccc]" />
+              <span className="flex items-center gap-4 text-[17px] font-normal">
+                <Icon className="h-[22px] w-[22px] shrink-0" strokeWidth={1.8} />
                 {row.label}
               </span>
-              <ChevronRight className="w-4 h-4 text-[#aaaaaa]" />
-            </div>
+              <ChevronRight className="h-[20px] w-[20px] shrink-0" strokeWidth={1.9} />
+            </button>
           );
         })}
+      </div>
+
+      {/* Account Menu — Section 2 */}
+      <div className="account-page-divider border-t py-1.5">
+        <button
+          type="button"
+          className="account-page-row flex w-full items-center justify-between px-4 py-3.5 text-left transition-colors"
+        >
+          <span className="flex items-center gap-4 text-[17px] font-normal">
+            <Mail className="h-[22px] w-[22px] shrink-0" strokeWidth={1.8} />
+            Send feedback
+          </span>
+          <ChevronRight className="h-[20px] w-[20px] shrink-0" strokeWidth={1.9} />
+        </button>
+
+        <button
+          type="button"
+          className="account-page-row flex w-full items-center justify-between px-4 py-3.5 text-left transition-colors"
+        >
+          <span className="flex items-center gap-4 text-[17px] font-normal">
+            <HelpCircle className="h-[22px] w-[22px] shrink-0" strokeWidth={1.8} />
+            Help Center
+          </span>
+          <ChevronRight className="h-[20px] w-[20px] shrink-0" strokeWidth={1.9} />
+        </button>
+
+        <a
+          href="https://www.youtube.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="account-page-row flex w-full items-center justify-between px-4 py-3.5 text-left transition-colors"
+        >
+          <span className="flex items-center gap-4 text-[17px] font-normal">
+            <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+              <rect x="2.5" y="5" width="19" height="14" rx="4" />
+              <polygon points="10,9.2 15.6,12 10,14.8" fill="currentColor" stroke="none" />
+            </svg>
+            YouTube
+          </span>
+          <ArrowUpRight className="h-[20px] w-[20px] shrink-0" strokeWidth={1.9} />
+        </a>
+
+        <button
+          type="button"
+          className="account-page-row flex w-full items-center justify-between px-4 py-3.5 text-left transition-colors"
+        >
+          <span className="text-[17px] font-normal">Privacy Policy</span>
+          <ChevronRight className="h-[20px] w-[20px] shrink-0" strokeWidth={1.9} />
+        </button>
+
+        <button
+          type="button"
+          className="account-page-row flex w-full items-center justify-between px-4 py-3.5 text-left transition-colors"
+        >
+          <span className="text-[17px] font-normal">Terms of Service</span>
+          <ChevronRight className="h-[20px] w-[20px] shrink-0" strokeWidth={1.9} />
+        </button>
+
         <button
           type="button"
           onClick={() => setShowDisclaimer((value) => !value)}
           aria-expanded={showDisclaimer}
-          className="w-full flex items-center justify-between py-3 px-2 -mx-2 rounded-lg hover:bg-white/[0.05] text-left"
+          className="account-page-row flex w-full items-center justify-between px-4 py-3.5 text-left transition-colors"
         >
-          <span className="flex items-center gap-3.5 text-[14px] text-[#f1f1f1]">
-            <FileText className="w-5 h-5 text-[#cccccc]" />
-            Disclaimer
-          </span>
-          <ChevronRight className="w-4 h-4 text-[#aaaaaa]" />
+          <span className="text-[17px] font-normal">Disclaimer</span>
+          <ChevronRight className="h-[20px] w-[20px] shrink-0" strokeWidth={1.9} />
         </button>
       </div>
 
       {showDisclaimer && (
         <section
           aria-label="App disclaimer"
-          className="rounded-xl border border-white/10 bg-[#1f1f1f] p-4 space-y-3"
+          className="account-page-disclaimer mx-4 mt-2 rounded-xl border p-4 space-y-3"
         >
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-[15px] font-bold text-white">Disclaimer</h3>
+            <h3 className="text-[15px] font-bold">Disclaimer</h3>
             <button
               type="button"
               onClick={() => setShowDisclaimer(false)}

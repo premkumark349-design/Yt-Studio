@@ -1048,6 +1048,7 @@ export default function App() {
             setActiveOverlay('none');
             setCustomizeOpen(true);
           }}
+          onOpenAskStudio={() => setAskStudioOpen(true)}
           onClose={() => setActiveOverlay('none')}
         />
       );
