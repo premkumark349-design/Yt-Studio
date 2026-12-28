@@ -713,7 +713,10 @@ export default function App() {
           totalAddedViews = Math.max(5, Math.round(8 + Math.random() * 20));
         }
 
-        const watchHoursBump = Number(totalAddedWatchHours.toFixed(1));
+        // Keep the simulated refresh movement visible at one-decimal precision.
+        // When views increase, add at least 0.1 hour so the dashboard does not remain at 0.0.
+        const watchHoursBump =
+          totalAddedViews > 0 ? Math.max(0.1, Number(totalAddedWatchHours.toFixed(1))) : 0;
         const engagedBump = Math.round(totalAddedViews * (0.48 + Math.random() * 0.14));
         const subBump =
           !ch.subscribersUnavailable && totalAddedViews >= 40 && Math.random() < 0.25 ? 1 : 0;
