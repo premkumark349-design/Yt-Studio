@@ -672,6 +672,7 @@ export default function App() {
 
         let totalAddedViews = 0;
         let totalAddedLikes = 0;
+        let totalAddedWatchHours = 0;
 
         const nextVideos = ch.videos.map((video, idx) => {
           const isFocused = !!targetVideoId && video.id === targetVideoId;
@@ -689,6 +690,8 @@ export default function App() {
 
           totalAddedViews += viewBump;
           totalAddedLikes += likeBump;
+          // Estimate watch time from new views using the app's existing per-view assumptions.
+          totalAddedWatchHours += viewBump * (video.isShort ? 0.004 : 0.045);
 
           const nextRealtimeBars =
             video.realtime48hBars && video.realtime48hBars.length > 0
@@ -710,10 +713,7 @@ export default function App() {
           totalAddedViews = Math.max(5, Math.round(8 + Math.random() * 20));
         }
 
-        const watchHoursBump =
-          Math.random() < Math.min(0.85, totalAddedViews * 0.004)
-            ? Math.max(1, Math.round(totalAddedViews * 0.003))
-            : 0;
+        const watchHoursBump = Number(totalAddedWatchHours.toFixed(1));
         const engagedBump = Math.round(totalAddedViews * (0.48 + Math.random() * 0.14));
         const subBump =
           !ch.subscribersUnavailable && totalAddedViews >= 40 && Math.random() < 0.25 ? 1 : 0;
@@ -742,6 +742,11 @@ export default function App() {
             realtimeViews48h: ch.analytics.realtimeViews48h + totalAddedViews,
             engagedViews28d: ch.analytics.engagedViews28d + engagedBump,
             watchTimeHours28d: ch.analytics.watchTimeHours28d + watchHoursBump,
+            watchTimeSeries: ch.analytics.watchTimeSeries.length > 0
+              ? ch.analytics.watchTimeSeries.map((val, i, arr) =>
+                  i === arr.length - 1 ? val + watchHoursBump : val
+                )
+              : ch.analytics.watchTimeSeries,
             likes28d: ch.analytics.likes28d + totalAddedLikes,
             subscribers28d: ch.analytics.subscribers28d + subBump,
             viewsSeries: nextViewsSeries,
