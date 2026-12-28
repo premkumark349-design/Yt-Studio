@@ -913,3 +913,45 @@ html[data-theme="light"] .earn-partner-row:active {
   background-color: rgba(0, 0, 0, 0.04) !important;
 }
 
+/* Accounts switcher modal — matched to YouTube Studio mobile screenshot */
+.accounts-modal-surface {
+  background-color: #212121;
+  color: #f1f1f1;
+}
+.accounts-modal-divider {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.accounts-modal-muted {
+  color: #aaaaaa;
+}
+.accounts-modal-check {
+  color: #3ea6ff;
+}
+.accounts-modal-row:active {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+.accounts-modal-icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="light"] .accounts-modal-surface {
+  background-color: #ffffff !important;
+  color: #0f0f0f !important;
+}
+html[data-theme="light"] .accounts-modal-divider {
+  border-color: #e5e5e5 !important;
+}
+html[data-theme="light"] .accounts-modal-muted {
+  color: #606060 !important;
+}
+html[data-theme="light"] .accounts-modal-check {
+  color: #1a73e8 !important;
+}
+html[data-theme="light"] .accounts-modal-row:active {
+  background-color: rgba(0, 0, 0, 0.04) !important;
+}
+html[data-theme="light"] .accounts-modal-icon-btn:hover {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+

@@ -159,7 +159,56 @@ interface AccountOverlayProps {
   activeChannel: ChannelProfile;
   layout: LayoutConfig;
   onSelectChannel: (id: string) => void;
+  onManageAccounts?: () => void;
   onClose: () => void;
+}
+
+const RANDOM_EMAIL_WORDS = [
+  'creator',
+  'studio',
+  'ytclips',
+  'mediahub',
+  'daily',
+  'gaming',
+  'vlogs',
+  'official',
+  'channel',
+  'shorts',
+  'tech',
+  'pro',
+];
+
+function getDeterministicChannelEmail(ch: ChannelProfile): string {
+  const seed = `${ch.id}|${ch.handle || ''}|${ch.name || ''}`;
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const h = hash >>> 0;
+  const cleanBase = (ch.handle || ch.name || 'user')
+    .replace(/^@/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+    .slice(0, 12);
+  const style = h % 3;
+  if (style === 0 && cleanBase.length >= 4) {
+    const digits = String((h % 8999) + 100);
+    return `${cleanBase}${digits}@gmail.com`;
+  }
+  if (style === 1 && cleanBase.length >= 3) {
+    const word = RANDOM_EMAIL_WORDS[(h >>> 4) % RANDOM_EMAIL_WORDS.length];
+    return `${cleanBase.slice(0, 8)}${word}@gmail.com`;
+  }
+  const alpha = 'abcdefghjkmnpqrstuvwxyz';
+  let prefix = '';
+  let n = h;
+  const len = 7 + (h % 3);
+  for (let i = 0; i < len; i++) {
+    prefix += alpha[n % alpha.length];
+    n = Math.floor(n / 7) + (i * 13);
+  }
+  return `${prefix}${h % 97 > 45 ? String(h % 99) : ''}@gmail.com`;
 }
 
 export const AccountOverlay: React.FC<AccountOverlayProps> = ({
@@ -167,10 +216,20 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
   activeChannel,
   layout,
   onSelectChannel,
+  onManageAccounts,
   onClose,
 }) => {
-  const [showSwitcher, setShowSwitcher] = useState(false);
+  const [showSwitcher, setShowSwitcher] = useState(true);
   const [showDisclaimer, setShowDisclaimer] = useState(false);
+
+  const otherChannels = channels.filter((c) => c.id !== activeChannel.id);
+
+  const formatSubsLine = (ch: ChannelProfile) => {
+    if (ch.subscribersUnavailable) return 'Subscribers hidden';
+    if (ch.subscribers <= 0) return 'No subscribers';
+    if (ch.subscribers === 1) return '1 subscriber';
+    return `${formatExactSubscribers(ch.subscribers, layout.numberSystem)} subscribers`;
+  };
 
   return (
     <div className="space-y-4 pb-6">
@@ -207,7 +266,7 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
         <button
           type="button"
-          onClick={() => setShowSwitcher((v) => !v)}
+          onClick={() => setShowSwitcher(true)}
           className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#272727] hover:bg-[#333333] text-[12.5px] font-medium text-white whitespace-nowrap"
         >
           <Users className="w-3.5 h-3.5" />
@@ -218,37 +277,140 @@ export const AccountOverlay: React.FC<AccountOverlayProps> = ({
         </div>
       </div>
 
+      {/* YouTube Studio Accounts switcher modal */}
       {showSwitcher && (
-        <div className="bg-[#1f1f1f] rounded-xl p-2.5 border border-white/[0.06] space-y-1.5">
-          {channels.map((ch) => (
-            <button
-              key={ch.id}
-              type="button"
-              onClick={() => {
-                onSelectChannel(ch.id);
-                setShowSwitcher(false);
-              }}
-              className="w-full flex items-center gap-2.5 p-2 rounded-lg hover:bg-white/5 text-left"
-            >
-              <ChannelAvatar
-                src={ch.avatar}
-                name={ch.name}
-                accent={ch.avatarAccent}
-                size="sm"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="text-[13px] font-semibold text-white truncate">
-                  {ch.name}
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-5 py-8"
+          onClick={() => setShowSwitcher(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Accounts"
+        >
+          <div
+            className="accounts-modal-surface flex w-full max-w-[360px] max-h-[82dvh] flex-col overflow-hidden rounded-[6px] shadow-[0_12px_36px_rgba(0,0,0,0.32)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="accounts-modal-divider flex shrink-0 items-center justify-between border-b px-5 py-3.5">
+              <h2 className="text-[20px] font-bold leading-tight tracking-[-0.015em]">
+                Accounts
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSwitcher(false);
+                  onManageAccounts?.();
+                }}
+                aria-label="Add account"
+                className="accounts-modal-icon-btn -mr-2 flex h-9 w-9 items-center justify-center rounded-full transition-colors"
+              >
+                <Plus className="h-[22px] w-[22px]" strokeWidth={1.75} />
+              </button>
+            </div>
+
+            {/* Scrollable accounts body */}
+            <div className="flex-1 overflow-y-auto overscroll-contain">
+              {/* Active account */}
+              <div className="accounts-modal-divider border-b px-5 py-3.5">
+                <div className="accounts-modal-muted mb-2.5 truncate text-[14.5px] font-medium">
+                  {getDeterministicChannelEmail(activeChannel)}
                 </div>
-                <div className="text-[11px] text-[#aaaaaa] tabular-nums">
-                  {formatExactSubscribers(ch.subscribers, layout.numberSystem)} subs
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectChannel(activeChannel.id);
+                    setShowSwitcher(false);
+                    onClose();
+                  }}
+                  className="accounts-modal-row -mx-2 flex w-[calc(100%+16px)] items-center gap-3.5 rounded-lg px-2 py-2 text-left transition-colors"
+                >
+                  <ChannelAvatar
+                    src={activeChannel.avatar}
+                    name={activeChannel.name}
+                    accent={activeChannel.avatarAccent}
+                    size="md"
+                    className="!h-[44px] !w-[44px] !border-0 shrink-0"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[16.5px] font-normal leading-snug">
+                      {activeChannel.name}
+                    </div>
+                    <div className="accounts-modal-muted truncate text-[13.5px] leading-snug">
+                      {activeChannel.handle}
+                    </div>
+                    <div className="accounts-modal-muted truncate text-[13.5px] tabular-nums leading-snug">
+                      {formatSubsLine(activeChannel)}
+                    </div>
+                  </div>
+                  <Check
+                    className="accounts-modal-check h-[22px] w-[22px] shrink-0"
+                    strokeWidth={2.1}
+                  />
+                </button>
               </div>
-              {ch.id === activeChannel.id && (
-                <Check className="w-4 h-4 text-[#3ea6ff]" />
-              )}
-            </button>
-          ))}
+
+              {/* Other accounts */}
+              <div className="px-5 py-4">
+                <h3 className="mb-3 text-[19px] font-bold leading-tight tracking-[-0.015em]">
+                  Other accounts
+                </h3>
+                {otherChannels.length === 0 ? (
+                  <p className="accounts-modal-muted py-2 text-[14px]">
+                    No other accounts added yet. Tap + to add a channel.
+                  </p>
+                ) : (
+                  <div className="space-y-4">
+                    {otherChannels.map((ch) => (
+                      <div key={ch.id} className="space-y-2">
+                        <div className="accounts-modal-muted truncate text-[14.5px] font-medium">
+                          {getDeterministicChannelEmail(ch)}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectChannel(ch.id);
+                            setShowSwitcher(false);
+                            onClose();
+                          }}
+                          className="accounts-modal-row -mx-2 flex w-[calc(100%+16px)] items-center gap-3.5 rounded-lg px-2 py-2 text-left transition-colors"
+                        >
+                          <ChannelAvatar
+                            src={ch.avatar}
+                            name={ch.name}
+                            accent={ch.avatarAccent}
+                            size="md"
+                            className="!h-[44px] !w-[44px] !border-0 shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-[16px] font-normal leading-snug">
+                              {ch.name}
+                            </div>
+                            <div className="accounts-modal-muted truncate text-[13.5px] tabular-nums leading-snug">
+                              {formatSubsLine(ch)}
+                            </div>
+                          </div>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="accounts-modal-divider shrink-0 border-t px-5 py-3.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSwitcher(false);
+                  onManageAccounts?.();
+                }}
+                className="accounts-modal-muted text-[15.5px] font-normal transition-opacity active:opacity-70"
+              >
+                Manage accounts
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

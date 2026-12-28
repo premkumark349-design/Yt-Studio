@@ -1044,6 +1044,10 @@ export default function App() {
           activeChannel={activeChannel}
           layout={layout}
           onSelectChannel={handleSelectChannel}
+          onManageAccounts={() => {
+            setActiveOverlay('none');
+            setCustomizeOpen(true);
+          }}
           onClose={() => setActiveOverlay('none')}
         />
       );
