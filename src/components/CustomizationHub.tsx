@@ -323,8 +323,9 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
           watchHoursQualified: Math.min(4000, watchHours),
           shortsViewsQualified: views28d,
         },
-        videos:
-          importedVideos.length > 0 ? importedVideos : activeChannel.videos,
+        // Never inherit the previous active channel's videos when an import
+        // returns an empty feed. An empty result must remain empty for this channel.
+        videos: importedVideos,
         comments:
           importedVideos.length > 0
             ? importedVideos.slice(0, 3).map((v, i) => ({
@@ -345,7 +346,7 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
                 liked: false,
                 replies: [],
               }))
-            : activeChannel.comments,
+            : [],
       };
 
       onAddChannel(newChannel);
