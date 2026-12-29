@@ -178,6 +178,11 @@ export const CustomizationHub: React.FC<CustomizationHubProps> = ({
       if (!res.ok) {
         throw new Error(data.error || 'Failed to fetch channel.');
       }
+      if (!Array.isArray(data.videos) || data.videos.length === 0) {
+        throw new Error(
+          'Channel was found, but no videos from this channel could be verified. Please check the channel link and try again.'
+        );
+      }
 
       const palettes = [
         'from-sky-600 via-cyan-600 to-blue-700',
