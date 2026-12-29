@@ -790,6 +790,90 @@ async function fetchYouTubeChannelData(rawUrl: string) {
     }
   }
 
+  // If RSS is unavailable or empty, read video renderers from this exact channel page.
+  // Only accept renderers whose owner browseId explicitly matches the resolved channelId.
+  if (videos.length === 0 && channelId && ytData) {
+    const seenVideoIds = new Set<string>();
+    const collectChannelVideos = (value: unknown, depth = 0): void => {
+      if (value == null || depth > 28 || videos.length >= 12) return;
+      if (Array.isArray(value)) {
+        for (const item of value) collectChannelVideos(item, depth + 1);
+        return;
+      }
+      if (typeof value !== 'object') return;
+      const record = value as Record<string, any>;
+      const renderer =
+        record.videoRenderer ||
+        record.gridVideoRenderer ||
+        record.reelItemRenderer ||
+        record.compactVideoRenderer;
+      if (renderer && typeof renderer === 'object') {
+        const ownerSources = [
+          renderer.ownerText,
+          renderer.shortBylineText,
+          renderer.longBylineText,
+          renderer.channelName,
+        ];
+        const ownerIds: string[] = [];
+        const scanOwner = (owner: unknown, ownerDepth = 0): void => {
+          if (!owner || ownerDepth > 10) return;
+          if (Array.isArray(owner)) {
+            for (const item of owner) scanOwner(item, ownerDepth + 1);
+            return;
+          }
+          if (typeof owner !== 'object') return;
+          const ownerRecord = owner as Record<string, any>;
+          const browseId = ownerRecord.browseEndpoint?.browseId;
+          if (typeof browseId === 'string') ownerIds.push(browseId);
+          for (const child of Object.values(ownerRecord)) scanOwner(child, ownerDepth + 1);
+        };
+        for (const source of ownerSources) scanOwner(source);
+        const rendererChannelId =
+          typeof renderer.channelId === 'string' ? renderer.channelId : '';
+        const ownerMatches =
+          rendererChannelId === channelId || ownerIds.includes(channelId);
+        const videoId = typeof renderer.videoId === 'string' ? renderer.videoId : '';
+        if (ownerMatches && /^[A-Za-z0-9_-]{11}$/.test(videoId) && !seenVideoIds.has(videoId)) {
+          seenVideoIds.add(videoId);
+          const title =
+            renderer.title?.runs?.map((run: any) => run.text || '').join('') ||
+            renderer.title?.simpleText ||
+            'Untitled Video';
+          const thumbnailItems = renderer.thumbnail?.thumbnails || renderer.thumbnail?.sources || [];
+          const thumbnailCandidate = Array.isArray(thumbnailItems)
+            ? thumbnailItems[thumbnailItems.length - 1]?.url || ''
+            : '';
+          const thumbUrl = isAllowedImageUrl(thumbnailCandidate)
+            ? thumbnailCandidate
+            : `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+          const publishedAt =
+            renderer.publishedTimeText?.simpleText ||
+            renderer.publishedTimeText?.runs?.map((run: any) => run.text || '').join('') ||
+            '';
+          const viewsText =
+            renderer.viewCountText?.simpleText ||
+            renderer.viewCountText?.runs?.map((run: any) => run.text || '').join('') ||
+            renderer.shortViewCountText?.simpleText ||
+            '0';
+          videos.push({
+            id: videoId,
+            title: decodeXmlEntities(String(title)),
+            thumbnail: thumbUrl,
+            views: parseAbbreviatedNumber(String(viewsText)),
+            likes: null,
+            comments: 0,
+            publishedAt: '',
+            publishedLabel: String(publishedAt || 'Recently'),
+            isShort: Boolean(renderer.navigationEndpoint?.commandMetadata?.webCommandMetadata?.url?.includes('/shorts/')),
+            duration: '',
+          });
+        }
+      }
+      for (const child of Object.values(record)) collectChannelVideos(child, depth + 1);
+    };
+    collectChannelVideos(ytData);
+  }
+
   // Use official YouTube Data API statistics when configured; retain HTML parsing as fallback.
   if (videos.length > 0 && process.env.YOUTUBE_API_KEY) {
     const officialStats = await fetchOfficialVideoStats(videos.map((video) => video.id));
