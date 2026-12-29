@@ -88,10 +88,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           ? [
               {
                 label: 'Subscribers',
-                value: formatStudioNumber(
-                  channel.subscribers,
-                  layout.numberSystem
-                ),
+                value: channel.subscribersUnavailable
+                  ? '—'
+                  : formatStudioNumber(
+                      channel.subscribers,
+                      layout.numberSystem
+                    ),
               },
             ]
           : []),

@@ -206,23 +206,39 @@ const CommunityNavIcon = ({ active, ...props }: NavIconProps) => (
 
 const EarnNavIcon = ({ active, ...props }: NavIconProps) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
-    <circle
-      cx="12"
-      cy="12"
-      r="9"
-      fill={active ? 'currentColor' : 'none'}
-      stroke="currentColor"
-      strokeWidth="1.85"
-    />
-    <path
-      d="M14.7 9.1c0-1.1-1.1-1.8-2.6-1.8-1.5 0-2.5.7-2.5 1.8 0 2.6 5.2 1.1 5.2 3.9 0 1.2-1.1 2-2.7 2-1.6 0-2.7-.8-2.7-2M12.1 5.7v12.6"
-      fill="none"
-      stroke={active ? '#ffffff' : 'currentColor'}
-      strokeWidth="1.85"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={active ? 'nav-cutout-stroke' : undefined}
-    />
+    {active ? (
+      <>
+        <circle cx="12" cy="12" r="10" fill="currentColor" />
+        <path
+          d="M14.35 10.05c-.22-.82-1.05-1.3-2.3-1.3-1.38 0-2.42.58-2.42 1.62 0 1.08.88 1.5 2.42 1.85 1.58.36 2.52.86 2.52 2.08 0 1.12-1.06 1.72-2.55 1.72-1.38 0-2.4-.52-2.62-1.52M12 6.4v2.45M12 15.45v2.15"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="1.82"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="nav-cutout-stroke"
+        />
+      </>
+    ) : (
+      <>
+        <circle
+          cx="12"
+          cy="12"
+          r="9.25"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+        />
+        <path
+          d="M14.2 10.15c-.2-.77-.99-1.22-2.16-1.22-1.3 0-2.27.54-2.27 1.52 0 1.02.83 1.41 2.27 1.74 1.49.34 2.38.81 2.38 1.96 0 1.05-1 1.62-2.4 1.62-1.3 0-2.26-.49-2.46-1.43M12 6.7v2.3M12 15.25v2.05"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.62"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </>
+    )}
   </svg>
 );
 
@@ -1490,7 +1506,9 @@ export default function App() {
                 data-nav-item
                 aria-current={isActive ? 'page' : undefined}
                 className={`h-[49px] min-w-0 flex flex-col items-center justify-start pt-[3px] pb-[5px] gap-0 px-1 transition-colors duration-150 ${
-                  isActive ? 'text-[#0f0f0f] font-medium' : 'text-[#0f0f0f] font-normal'
+                  isActive
+                    ? `text-[#0f0f0f] ${item.id === 'earn' ? 'font-normal' : 'font-medium'}`
+                    : 'text-[#0f0f0f] font-normal'
                 }`}
               >
                 <Icon active={isActive} className="w-[26px] h-[26px] shrink-0" />

@@ -44,28 +44,35 @@ function isAllowedImageUrl(urlStr: string): boolean {
   }
 }
 
+function normalizeYouTubeText(raw: string): string {
+  return raw.replace(/[\u00a0\u202f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').trim();
+}
+
 function parseAbbreviatedNumber(raw: string | undefined | null): number {
   if (!raw) return 0;
-  const cleaned = raw
+  const cleaned = normalizeYouTubeText(raw)
     .replace(/,/g, '')
     .replace(/subscribers?|views?|videos?|likes?|comments?/gi, '')
     .trim();
-  const match = cleaned.match(/([\d.]+)\s*(lakh|crore|cr|k|m|b)?/i);
+  const match = cleaned.match(/([\d.]+)\s*(thousand|million|billion|lakh|crore|cr|k|m|b)?/i);
   if (!match) return 0;
   const num = parseFloat(match[1]);
   if (Number.isNaN(num)) return 0;
   const unit = (match[2] || '').toLowerCase();
   switch (unit) {
     case 'k':
+    case 'thousand':
       return Math.round(num * 1_000);
     case 'lakh':
       return Math.round(num * 100_000);
     case 'm':
+    case 'million':
       return Math.round(num * 1_000_000);
     case 'crore':
     case 'cr':
       return Math.round(num * 10_000_000);
     case 'b':
+    case 'billion':
       return Math.round(num * 1_000_000_000);
     default:
       return Math.round(num);
@@ -74,9 +81,134 @@ function parseAbbreviatedNumber(raw: string | undefined | null): number {
 
 
 function parseSubscriberCountText(raw: string): number | null {
-  const match = raw.match(/([\d,.]+)\s*(lakh|crore|cr|k|m|b)?\s+subscribers?/i);
+  const normalized = normalizeYouTubeText(raw);
+  if (/^no\s+subscribers?$/i.test(normalized)) return 0;
+  const match = normalized.match(
+    /([\d,.]+)\s*(thousand|million|billion|lakh|crore|cr|k|m|b)?\s+subscribers?/i
+  );
   if (!match) return null;
-  return parseAbbreviatedNumber(match[1] + (match[2] || ''));
+  return parseAbbreviatedNumber(`${match[1]} ${match[2] || ''}`.trim());
+}
+
+function parseVideoCountText(raw: string): number | null {
+  const normalized = normalizeYouTubeText(raw);
+  if (/^no\s+videos?$/i.test(normalized)) return 0;
+  const match = normalized.match(
+    /([\d,.]+)\s*(thousand|million|billion|lakh|crore|cr|k|m|b)?\s+videos?/i
+  );
+  if (!match) return null;
+  return parseAbbreviatedNumber(`${match[1]} ${match[2] || ''}`.trim());
+}
+
+function extractIconName(node: unknown): string {
+  try {
+    const record = node as Record<string, any> | null | undefined;
+    const sources =
+      record?.ytIcon?.sources ||
+      record?.element?.type?.imageType?.image?.sources ||
+      record?.sources;
+    if (Array.isArray(sources) && sources.length > 0) {
+      return String(
+        sources[0]?.customImageSource?.youtubeIconSource?.clientResource?.icon ||
+          sources[0]?.clientResource?.imageName ||
+          ''
+      );
+    }
+  } catch {
+    // Ignore malformed icon nodes.
+  }
+  return '';
+}
+
+function parseCompactHeaderMetadataPart(part: Record<string, any>): {
+  handle: string;
+  subscribers: number | null;
+  videos: number | null;
+} {
+  let handle = '';
+  let subscribers: number | null = null;
+  let videos: number | null = null;
+
+  const content =
+    typeof part?.text?.content === 'string' ? normalizeYouTubeText(part.text.content) : '';
+  const accessibilityLabel =
+    typeof part?.accessibilityLabel === 'string'
+      ? normalizeYouTubeText(part.accessibilityLabel)
+      : '';
+  const leadingIcon = extractIconName(part?.leadingIcon);
+  const attachmentRuns = Array.isArray(part?.text?.attachmentRuns)
+    ? (part.text.attachmentRuns as Record<string, any>[])
+    : [];
+
+  if (content && /^@[a-zA-Z0-9._-]+$/.test(content)) {
+    handle = content;
+  }
+
+  // Modern YouTube compact header merges subscribers and videos with an inline icon run,
+  // e.g. content: "130K7", attachmentRuns: [{ startIndex: 4, icon: "YTICON_OUTLINE_VIDEO_S24" }],
+  // accessibilityLabel: "130 thousand subscribers, 7 videos".
+  const looksLikeSubscriberPart =
+    /PERSON|PEOPLE|SUBSCRIBER/i.test(leadingIcon) ||
+    /subscribers?/i.test(accessibilityLabel) ||
+    /subscribers?/i.test(content);
+
+  if (looksLikeSubscriberPart) {
+    const videoRun = attachmentRuns.find(
+      (run) =>
+        typeof run?.startIndex === 'number' &&
+        run.startIndex > 0 &&
+        /VIDEO/i.test(extractIconName(run))
+    );
+    const firstRun =
+      videoRun ||
+      attachmentRuns.find(
+        (run) => typeof run?.startIndex === 'number' && run.startIndex > 0 && run.startIndex < content.length
+      );
+
+    if (firstRun && content) {
+      const subChunk = content.slice(0, firstRun.startIndex).trim();
+      const vidChunk = content.slice(firstRun.startIndex + (Number(firstRun.length) || 0)).trim();
+      if (/^[\d,.]+\s*(?:thousand|million|billion|lakh|crore|cr|k|m|b)?$/i.test(subChunk)) {
+        subscribers = parseAbbreviatedNumber(subChunk);
+      }
+      if (
+        vidChunk &&
+        /^[\d,.]+\s*(?:thousand|million|billion|lakh|crore|cr|k|m|b)?$/i.test(vidChunk)
+      ) {
+        videos = parseAbbreviatedNumber(vidChunk);
+      }
+    }
+
+    if (subscribers === null && accessibilityLabel) {
+      subscribers = parseSubscriberCountText(accessibilityLabel);
+    }
+    if (subscribers === null && content) {
+      subscribers = parseSubscriberCountText(content);
+      if (
+        subscribers === null &&
+        /^[\d,.]+\s*(?:thousand|million|billion|lakh|crore|cr|k|m|b)?$/i.test(content) &&
+        /PERSON|PEOPLE|SUBSCRIBER/i.test(leadingIcon)
+      ) {
+        subscribers = parseAbbreviatedNumber(content);
+      }
+    }
+  }
+
+  if (videos === null && accessibilityLabel) {
+    videos = parseVideoCountText(accessibilityLabel);
+  }
+  if (videos === null && content) {
+    videos = parseVideoCountText(content);
+    if (
+      videos === null &&
+      /VIDEO/i.test(leadingIcon) &&
+      /^[\d,.]+\s*(?:thousand|million|billion|lakh|crore|cr|k|m|b)?$/i.test(content)
+    ) {
+      videos = parseAbbreviatedNumber(content);
+    }
+  }
+
+  return { handle, subscribers, videos };
 }
 
 function collectAllStrings(value: unknown, collector: string[], depth = 0): void {
@@ -562,6 +694,55 @@ async function fetchOfficialVideoStats(videoIds: string[]): Promise<Map<string, 
   return results;
 }
 
+const MAX_IMPORTED_VIDEOS = 25;
+
+async function fetchOfficialChannelUploads(
+  channelId: string,
+  maxResults = MAX_IMPORTED_VIDEOS
+): Promise<RawVideoItem[]> {
+  if (!process.env.YOUTUBE_API_KEY || !/^UC[a-zA-Z0-9_-]{22}$/.test(channelId)) return [];
+  const uploadsPlaylistId = `UU${channelId.slice(2)}`;
+  const clampedMax = Math.min(50, Math.max(1, maxResults));
+  const data = await fetchYouTubeApiJson('playlistItems', {
+    part: 'snippet,contentDetails',
+    playlistId: uploadsPlaylistId,
+    maxResults: String(clampedMax),
+  });
+  const items: RawVideoItem[] = [];
+  for (const item of data?.items || []) {
+    const snippet = item?.snippet || {};
+    const vidId = item?.contentDetails?.videoId || snippet?.resourceId?.videoId || '';
+    if (!/^[A-Za-z0-9_-]{11}$/.test(vidId)) continue;
+    const ownerChannelId = snippet?.videoOwnerChannelId || snippet?.channelId || '';
+    if (ownerChannelId && ownerChannelId !== channelId) continue;
+    const title = decodeXmlEntities(String(snippet?.title || 'Untitled Video'));
+    const thumbs = snippet?.thumbnails || {};
+    const thumbCandidate =
+      thumbs.maxres?.url ||
+      thumbs.standard?.url ||
+      thumbs.high?.url ||
+      thumbs.medium?.url ||
+      thumbs.default?.url ||
+      `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`;
+    const publishedAt = item?.contentDetails?.videoPublishedAt || snippet?.publishedAt || '';
+    items.push({
+      id: vidId,
+      title,
+      thumbnail: isAllowedImageUrl(thumbCandidate)
+        ? thumbCandidate
+        : `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`,
+      views: 0,
+      likes: null,
+      comments: 0,
+      publishedAt,
+      publishedLabel: publishedAt ? parseRelativeAge(publishedAt) : 'Recently',
+      isShort: /#shorts?|#youtubesh/i.test(title),
+      duration: '',
+    });
+  }
+  return items;
+}
+
 interface RawVideoItem {
   id: string;
   title: string;
@@ -669,17 +850,32 @@ async function fetchYouTubeChannelData(rawUrl: string) {
         if (typeof best === 'string' && isAllowedImageUrl(best)) avatar = best;
       }
 
+      const metaRows = headerVm?.metadata?.contentMetadataViewModel?.metadataRows;
+      if (Array.isArray(metaRows)) {
+        for (const row of metaRows) {
+          const parts = Array.isArray(row?.metadataParts) ? row.metadataParts : [];
+          for (const part of parts) {
+            if (!part || typeof part !== 'object') continue;
+            const parsed = parseCompactHeaderMetadataPart(part as Record<string, any>);
+            if (!handle && parsed.handle) handle = parsed.handle;
+            if (subscribers === null && parsed.subscribers !== null) subscribers = parsed.subscribers;
+            if (!totalVideos && parsed.videos !== null && parsed.videos > 0) totalVideos = parsed.videos;
+          }
+        }
+      }
+
       const metaStrings: string[] = [];
       walkMetadataStrings(headerVm?.metadata?.contentMetadataViewModel, metaStrings);
       for (const s of metaStrings) {
-        const trimmedS = s.trim();
+        const trimmedS = normalizeYouTubeText(s);
         if (!handle && /^@[a-zA-Z0-9._-]+$/.test(trimmedS)) handle = trimmedS;
         if (subscribers === null) {
           const parsedSubscribers = parseSubscriberCountText(trimmedS);
           if (parsedSubscribers !== null) subscribers = parsedSubscribers;
         }
-        if (!totalVideos && /^[\d.,]+\s*[KMBkmb]?\s+videos?$/i.test(trimmedS)) {
-          totalVideos = parseAbbreviatedNumber(trimmedS);
+        if (!totalVideos) {
+          const parsedVideos = parseVideoCountText(trimmedS);
+          if (parsedVideos !== null && parsedVideos > 0) totalVideos = parsedVideos;
         }
       }
     }
@@ -709,10 +905,22 @@ async function fetchYouTubeChannelData(rawUrl: string) {
     const ogImg = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i);
     if (ogImg && isAllowedImageUrl(ogImg[1])) avatar = ogImg[1];
   }
-  if (subscribers === null && ytData) {
-    const channelStrings: string[] = [];
-    collectAllStrings(ytData, channelStrings);
-    for (const value of channelStrings) {
+  // Check header subtree first so we never grab a featured/related channel's subscriber count.
+  if (subscribers === null && ytData?.header) {
+    const headerStrings: string[] = [];
+    collectAllStrings(ytData.header, headerStrings);
+    for (const value of headerStrings) {
+      const parsedSubscribers = parseSubscriberCountText(value);
+      if (parsedSubscribers !== null) {
+        subscribers = parsedSubscribers;
+        break;
+      }
+    }
+  }
+  if (subscribers === null && ytData?.microformat) {
+    const microStrings: string[] = [];
+    collectAllStrings(ytData.microformat, microStrings);
+    for (const value of microStrings) {
       const parsedSubscribers = parseSubscriberCountText(value);
       if (parsedSubscribers !== null) {
         subscribers = parsedSubscribers;
@@ -721,11 +929,15 @@ async function fetchYouTubeChannelData(rawUrl: string) {
     }
   }
   if (subscribers === null) {
-    const subFallback = html.match(/([\d.,]+\s*(?:lakh|crore|cr|k|m|b)?\s+subscribers?)/i);
+    const subFallback = html.match(
+      /([\d.,]+\s*(?:thousand|million|billion|lakh|crore|cr|k|m|b)?\s+subscribers?)/i
+    );
     if (subFallback) subscribers = parseSubscriberCountText(subFallback[1]);
   }
   if (!totalVideos) {
-    const vidFallback = html.match(/"([\d.,]+[KMBkmb]?)\s+videos?"/i);
+    const vidFallback = html.match(
+      /"([\d.,]+\s*(?:thousand|million|billion|lakh|crore|cr|k|m|b)?)\s+videos?"/i
+    );
     if (vidFallback) totalVideos = parseAbbreviatedNumber(vidFallback[1]);
   }
 
@@ -748,96 +960,187 @@ async function fetchYouTubeChannelData(rawUrl: string) {
     if (channelViewsMatch) totalChannelViews = Number(channelViewsMatch[1]);
   }
 
-  // Fetch recent videos via YouTube RSS Feed (fast, reliable, includes exact view counts!)
+  // Fetch recent videos via YouTube RSS Feed (channel_id first, then uploads playlist UU...).
   const videos: RawVideoItem[] = [];
-  if (channelId) {
-    try {
-      const rssXml = await safeFetchText(
-        `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
-        7000
-      );
-      const entryRegex = /<entry>([\s\S]*?)<\/entry>/g;
-      let match: RegExpExecArray | null;
-      while ((match = entryRegex.exec(rssXml)) !== null && videos.length < 12) {
-        const entry = match[1];
-        const vidId = entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1] || '';
-        const title = decodeXmlEntities(entry.match(/<title>([^<]+)<\/title>/)?.[1] || 'Untitled');
-        const publishedAt = entry.match(/<published>([^<]+)<\/published>/)?.[1] || '';
-        const viewsStr = entry.match(/<media:statistics[^>]+views="(\d+)"/)?.[1] || '0';
-        const thumbUrl =
-          entry.match(/<media:thumbnail[^>]+url="([^"]+)"/)?.[1] ||
-          (vidId ? `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg` : '');
+  const seenVideoIds = new Set<string>();
+  const parseRssXml = (rssXml: string) => {
+    const entryRegex = /<entry>([\s\S]*?)<\/entry>/g;
+    let match: RegExpExecArray | null;
+    while ((match = entryRegex.exec(rssXml)) !== null && videos.length < MAX_IMPORTED_VIDEOS) {
+      const entry = match[1];
+      const vidId = entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1] || '';
+      if (!/^[A-Za-z0-9_-]{11}$/.test(vidId) || seenVideoIds.has(vidId)) continue;
+      seenVideoIds.add(vidId);
+      const title = decodeXmlEntities(entry.match(/<title>([^<]+)<\/title>/)?.[1] || 'Untitled');
+      const publishedAt = entry.match(/<published>([^<]+)<\/published>/)?.[1] || '';
+      const viewsStr = entry.match(/<media:statistics[^>]+views="(\d+)"/)?.[1] || '0';
+      const thumbUrl =
+        entry.match(/<media:thumbnail[^>]+url="([^"]+)"/)?.[1] ||
+        `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`;
 
-        if (vidId) {
-          videos.push({
-            id: vidId,
-            title,
-            thumbnail: isAllowedImageUrl(thumbUrl)
-              ? thumbUrl
-              : `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`,
-            views: parseInt(viewsStr, 10) || 0,
-            likes: null,
-            comments: 0,
-            publishedAt,
-            publishedLabel: parseRelativeAge(publishedAt),
-            isShort: /#shorts?|#youtubesh/i.test(title),
-            duration: '',
-          });
-        }
+      videos.push({
+        id: vidId,
+        title,
+        thumbnail: isAllowedImageUrl(thumbUrl)
+          ? thumbUrl
+          : `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`,
+        views: parseInt(viewsStr, 10) || 0,
+        likes: null,
+        comments: 0,
+        publishedAt,
+        publishedLabel: parseRelativeAge(publishedAt),
+        isShort: /#shorts?|#youtubesh/i.test(title),
+        duration: '',
+      });
+    }
+  };
+
+  if (channelId) {
+    const rssUrls = [
+      `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
+      ...(channelId.startsWith('UC')
+        ? [`https://www.youtube.com/feeds/videos.xml?playlist_id=UU${channelId.slice(2)}`]
+        : []),
+    ];
+    for (const rssUrl of rssUrls) {
+      if (videos.length >= MAX_IMPORTED_VIDEOS) break;
+      try {
+        const rssXml = await safeFetchText(rssUrl, 7000);
+        parseRssXml(rssXml);
+        if (videos.length > 0) break;
+      } catch {
+        // Try next RSS/API/tab source.
       }
-    } catch {
-      // RSS feed unavailable, fall back to any videoRenderers in ytInitialData
     }
   }
 
-  // If RSS is unavailable or empty, read video renderers from this exact channel page.
-  // Only accept renderers whose owner browseId explicitly matches the resolved channelId.
-  if (videos.length === 0 && channelId && ytData) {
-    const seenVideoIds = new Set<string>();
-    const collectChannelVideos = (value: unknown, depth = 0): void => {
-      if (value == null || depth > 28 || videos.length >= 12) return;
+  // Top up beyond YouTube RSS's 15-item limit (or recover when RSS is empty)
+  // via the official Data API uploads playlist.
+  if (videos.length < MAX_IMPORTED_VIDEOS && channelId && process.env.YOUTUBE_API_KEY) {
+    const officialUploads = await fetchOfficialChannelUploads(channelId, MAX_IMPORTED_VIDEOS);
+    for (const item of officialUploads) {
+      if (videos.length >= MAX_IMPORTED_VIDEOS) break;
+      if (seenVideoIds.has(item.id)) continue;
+      seenVideoIds.add(item.id);
+      videos.push(item);
+    }
+  }
+
+  // Fallback 2: Parse video & Shorts renderers strictly from this channel's own page tabs.
+  const extractChannelTabVideos = (tabRoot: Record<string, any> | null, defaultIsShort = false) => {
+    if (!tabRoot || !channelId) return;
+    const pageExternalId = tabRoot?.metadata?.channelMetadataRenderer?.externalId;
+    if (typeof pageExternalId === 'string' && pageExternalId !== channelId) return;
+    const tabsRoot = tabRoot?.contents?.twoColumnBrowseResultsRenderer?.tabs || tabRoot;
+
+    const collect = (value: unknown, depth = 0): void => {
+      if (value == null || depth > 28 || videos.length >= MAX_IMPORTED_VIDEOS) return;
       if (Array.isArray(value)) {
-        for (const item of value) collectChannelVideos(item, depth + 1);
+        for (const item of value) collect(item, depth + 1);
         return;
       }
       if (typeof value !== 'object') return;
       const record = value as Record<string, any>;
+
+      // Modern YouTube Shorts shelf/grid renderer (shortsLockupViewModel)
+      const shortsVm = record.shortsLockupViewModel;
+      if (shortsVm && typeof shortsVm === 'object') {
+        const entityMatch =
+          typeof shortsVm.entityId === 'string'
+            ? shortsVm.entityId.match(/([A-Za-z0-9_-]{11})$/)
+            : null;
+        const vidId =
+          shortsVm.onTap?.innertubeCommand?.reelWatchEndpoint?.videoId ||
+          entityMatch?.[1] ||
+          '';
+        if (/^[A-Za-z0-9_-]{11}$/.test(vidId) && !seenVideoIds.has(vidId)) {
+          seenVideoIds.add(vidId);
+          const title =
+            shortsVm.overlayMetadata?.primaryText?.content ||
+            shortsVm.accessibilityText ||
+            'Untitled Short';
+          const viewsText = shortsVm.overlayMetadata?.secondaryText?.content || '0';
+          const thumbSources =
+            shortsVm.thumbnail?.sources || shortsVm.thumbnailViewModel?.image?.sources || [];
+          const thumbCandidate = Array.isArray(thumbSources)
+            ? thumbSources[thumbSources.length - 1]?.url || ''
+            : '';
+          videos.push({
+            id: vidId,
+            title: decodeXmlEntities(String(title)),
+            thumbnail: isAllowedImageUrl(thumbCandidate)
+              ? thumbCandidate
+              : `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`,
+            views: parseAbbreviatedNumber(String(viewsText)),
+            likes: null,
+            comments: 0,
+            publishedAt: '',
+            publishedLabel: 'Recently',
+            isShort: true,
+            duration: '',
+          });
+        }
+      }
+
+      // Modern video lockup renderer (lockupViewModel)
+      const lockupVm = record.lockupViewModel;
+      if (lockupVm && typeof lockupVm === 'object' && lockupVm.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO') {
+        const vidId = typeof lockupVm.contentId === 'string' ? lockupVm.contentId : '';
+        if (/^[A-Za-z0-9_-]{11}$/.test(vidId) && !seenVideoIds.has(vidId)) {
+          seenVideoIds.add(vidId);
+          const title =
+            lockupVm.metadata?.lockupMetadataViewModel?.title?.content || 'Untitled Video';
+          const thumbSources =
+            lockupVm.contentImage?.thumbnailViewModel?.image?.sources || [];
+          const thumbCandidate = Array.isArray(thumbSources)
+            ? thumbSources[thumbSources.length - 1]?.url || ''
+            : '';
+          const metaRows =
+            lockupVm.metadata?.lockupMetadataViewModel?.metadata?.contentMetadataViewModel?.metadataRows || [];
+          const metaStrings: string[] = [];
+          walkMetadataStrings(metaRows, metaStrings);
+          const viewsRaw = metaStrings.find((s) => /\bviews?\b/i.test(s)) || '0';
+          const ageRaw = metaStrings.find((s) => /\bago\b/i.test(s)) || 'Recently';
+          videos.push({
+            id: vidId,
+            title: decodeXmlEntities(String(title)),
+            thumbnail: isAllowedImageUrl(thumbCandidate)
+              ? thumbCandidate
+              : `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`,
+            views: parseAbbreviatedNumber(viewsRaw),
+            likes: null,
+            comments: 0,
+            publishedAt: '',
+            publishedLabel: ageRaw,
+            isShort: defaultIsShort,
+            duration: '',
+          });
+        }
+      }
+
+      // Classic video renderers on channel tabs (videoRenderer / gridVideoRenderer / reelItemRenderer / compactVideoRenderer)
       const renderer =
         record.videoRenderer ||
         record.gridVideoRenderer ||
         record.reelItemRenderer ||
         record.compactVideoRenderer;
       if (renderer && typeof renderer === 'object') {
-        const ownerSources = [
-          renderer.ownerText,
-          renderer.shortBylineText,
-          renderer.longBylineText,
-          renderer.channelName,
-        ];
-        const ownerIds: string[] = [];
-        const scanOwner = (owner: unknown, ownerDepth = 0): void => {
-          if (!owner || ownerDepth > 10) return;
-          if (Array.isArray(owner)) {
-            for (const item of owner) scanOwner(item, ownerDepth + 1);
-            return;
-          }
-          if (typeof owner !== 'object') return;
-          const ownerRecord = owner as Record<string, any>;
-          const browseId = ownerRecord.browseEndpoint?.browseId;
-          if (typeof browseId === 'string') ownerIds.push(browseId);
-          for (const child of Object.values(ownerRecord)) scanOwner(child, ownerDepth + 1);
-        };
-        for (const source of ownerSources) scanOwner(source);
         const rendererChannelId =
           typeof renderer.channelId === 'string' ? renderer.channelId : '';
-        const ownerMatches =
-          rendererChannelId === channelId || ownerIds.includes(channelId);
+        const explicitOwnerBrowseId =
+          renderer.ownerText?.runs?.[0]?.navigationEndpoint?.browseEndpoint?.browseId ||
+          renderer.shortBylineText?.runs?.[0]?.navigationEndpoint?.browseEndpoint?.browseId ||
+          '';
+        const mismatchedOwner =
+          (rendererChannelId && rendererChannelId !== channelId) ||
+          (explicitOwnerBrowseId && explicitOwnerBrowseId !== channelId);
         const videoId = typeof renderer.videoId === 'string' ? renderer.videoId : '';
-        if (ownerMatches && /^[A-Za-z0-9_-]{11}$/.test(videoId) && !seenVideoIds.has(videoId)) {
+        if (!mismatchedOwner && /^[A-Za-z0-9_-]{11}$/.test(videoId) && !seenVideoIds.has(videoId)) {
           seenVideoIds.add(videoId);
           const title =
             renderer.title?.runs?.map((run: any) => run.text || '').join('') ||
             renderer.title?.simpleText ||
+            renderer.headline?.simpleText ||
             'Untitled Video';
           const thumbnailItems = renderer.thumbnail?.thumbnails || renderer.thumbnail?.sources || [];
           const thumbnailCandidate = Array.isArray(thumbnailItems)
@@ -855,6 +1158,7 @@ async function fetchYouTubeChannelData(rawUrl: string) {
             renderer.viewCountText?.runs?.map((run: any) => run.text || '').join('') ||
             renderer.shortViewCountText?.simpleText ||
             '0';
+          const urlHint = renderer.navigationEndpoint?.commandMetadata?.webCommandMetadata?.url || '';
           videos.push({
             id: videoId,
             title: decodeXmlEntities(String(title)),
@@ -864,14 +1168,38 @@ async function fetchYouTubeChannelData(rawUrl: string) {
             comments: 0,
             publishedAt: '',
             publishedLabel: String(publishedAt || 'Recently'),
-            isShort: Boolean(renderer.navigationEndpoint?.commandMetadata?.webCommandMetadata?.url?.includes('/shorts/')),
+            isShort:
+              defaultIsShort ||
+              Boolean(record.reelItemRenderer) ||
+              (typeof urlHint === 'string' && urlHint.includes('/shorts/')),
             duration: '',
           });
         }
       }
-      for (const child of Object.values(record)) collectChannelVideos(child, depth + 1);
+
+      for (const child of Object.values(record)) collect(child, depth + 1);
     };
-    collectChannelVideos(ytData);
+    collect(tabsRoot);
+  };
+
+  if (videos.length < MAX_IMPORTED_VIDEOS && channelId && ytData) {
+    extractChannelTabVideos(ytData, false);
+  }
+  if (videos.length < MAX_IMPORTED_VIDEOS && channelId) {
+    const tabPages: { url: string; isShort: boolean }[] = [
+      { url: `https://www.youtube.com/channel/${channelId}/videos`, isShort: false },
+      { url: `https://www.youtube.com/channel/${channelId}/shorts`, isShort: true },
+    ];
+    for (const tabPage of tabPages) {
+      if (videos.length >= MAX_IMPORTED_VIDEOS) break;
+      try {
+        const tabHtml = await safeFetchText(tabPage.url, 8000);
+        const tabJson = extractBalancedJson(tabHtml, 'var ytInitialData =') as Record<string, any> | null;
+        extractChannelTabVideos(tabJson, tabPage.isShort);
+      } catch {
+        // Continue to next tab fallback.
+      }
+    }
   }
 
   // Use official YouTube Data API statistics when configured; retain HTML parsing as fallback.
@@ -902,20 +1230,24 @@ async function fetchYouTubeChannelData(rawUrl: string) {
 
   if (videos.length > 0) {
     const missingLikeVideos = videos.filter((video) => video.likes === null || !video.duration);
-    const enriched = await Promise.allSettled(
-      missingLikeVideos.map((v) => fetchVideoEngagement(v.id))
-    );
-    enriched.forEach((result, i) => {
-      if (result.status === 'fulfilled') {
-        const stats = result.value;
-        const video = missingLikeVideos[i];
-        video.likes = stats.likes;
-        video.comments = stats.comments;
-        if (typeof stats.views === 'number' && stats.views > video.views) video.views = stats.views;
-        if (stats.isShort !== undefined) video.isShort = stats.isShort;
-        if (stats.duration) video.duration = stats.duration;
-      }
-    });
+    const batchSize = 8;
+    for (let i = 0; i < missingLikeVideos.length; i += batchSize) {
+      const batch = missingLikeVideos.slice(i, i + batchSize);
+      const enriched = await Promise.allSettled(
+        batch.map((v) => fetchVideoEngagement(v.id))
+      );
+      enriched.forEach((result, idx) => {
+        if (result.status === 'fulfilled') {
+          const stats = result.value;
+          const video = batch[idx];
+          video.likes = stats.likes;
+          video.comments = stats.comments;
+          if (typeof stats.views === 'number' && stats.views > video.views) video.views = stats.views;
+          if (stats.isShort !== undefined) video.isShort = stats.isShort;
+          if (stats.duration) video.duration = stats.duration;
+        }
+      });
+    }
   }
 
   // Fill unavailable likes using the channel's average likes-per-view rate.
